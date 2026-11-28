@@ -399,22 +399,22 @@
       "prioridade": "alta",
       "estimativa": "P",
       "depende_de": [],
-      "status": "detalhada",
+      "status": "em_revisao",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Finalizar integracao de I18nService + SettingsStore em src/litegif/core/i18n.py e app.py (deteccao inicial do idioma do sistema com fallback en e persistencia da escolha manual) + testes em tests/test_i18n.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Conectar seletor de idioma Portugues/English em src/litegif/ui/main_window.py com retranslate() imediato em todas as views, botoes, rotulos e mensagens de erro sem reiniciar o aplicativo",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Validar cobertura 100% de chaves, textos nao vazios e placeholders equivalentes entre pt-BR.json e en.json via tests/test_i18n.py (RNF-06)",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -424,6 +424,20 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        },
+        {
+          "quando": "2026-11-28 19:08",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 19:11",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
         }
       ]
     }
