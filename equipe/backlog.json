@@ -220,22 +220,22 @@
       "depende_de": [
         "H-002"
       ],
-      "status": "detalhada",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Implementar FrameCache (LRU ate 30 quadros) e PlaybackController (reproduzir, pausar, seek na linha do tempo e duracao total) em src/litegif/core/playback.py + testes em tests/test_playback.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar EditorView em src/litegif/ui/editor_view.py e linha do tempo interativa em src/litegif/ui/widgets.py (canvas de pre-visualizacao, Play/Pause, duracao e cursor arrastavel) + chaves pt-BR.json/en.json",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Implementar acao Descartar com confirmacao na EditorView (apagando temporarios via SessionManager e retornando a CaptureView) + testes de integracao headless em tests/test_playback.py",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -245,6 +245,34 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        },
+        {
+          "quando": "2026-11-28 20:31",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 20:36",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 20:39",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 20:44",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": ""
         }
       ]
     },
@@ -598,6 +626,28 @@
       "historico": [
         {
           "quando": "2026-11-28 19:56",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-004",
+      "tipo": "bug",
+      "titulo": "Reproducao nao pausa automaticamente quando falha o carregamento de um quadro em disco",
+      "historia": "H-003",
+      "severidade": "media",
+      "passos": "1. Abrir gravacao na EditorView e clicar em Reproduzir. 2. Remover ou corromper o arquivo PNG do proximo quadro em disco durante a reproducao.",
+      "esperado": "Exibir error.editor.frame_load_failed e pausar automaticamente a reproducao cancelando o timer after().",
+      "obtido": "O erro e exibido, mas is_playing permanece True e _on_playback_tick() continua reagendando o timer ate a pessoa clicar em Pausar ou Descartar (contorno).",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-28 20:44",
           "de": null,
           "para": "detalhada",
           "agente": "Analista de QA",

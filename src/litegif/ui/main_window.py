@@ -1,4 +1,4 @@
-"""Janela principal do LiteGif com seletor de idioma, captura, gravacao e limpeza."""
+"""Janela principal do LiteGif com seletor de idioma, captura, gravacao e edicao."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from litegif.core.models import RecordingSession
 from litegif.core.session import SessionManager
 from litegif.core.settings import AppSettings, SettingsStore
 from litegif.ui.capture_view import CaptureView
+from litegif.ui.editor_view import DiscardConfirmer, EditorView
 from litegif.ui.theme import apply_theme
 from litegif.ui.widgets import format_elapsed_ms
 
@@ -35,6 +36,7 @@ class MainWindow:
         capture_service: CaptureTargetService | None = None,
         session_manager: SessionManager | None = None,
         recording_controller: RecordingController | None = None,
+        confirm_discard: DiscardConfirmer | None = None,
     ) -> None:
         self.root = root
         self.i18n = i18n
@@ -115,17 +117,20 @@ class MainWindow:
         self.capture_view.pack(fill="both", expand=True)
         self.register_view(self.capture_view)
 
-        # Painel de transicao para a tela de edicao (H-003 substituira pelo EditorView completo)
-        self._editor_panel = ttk.Frame(self._content_frame)
-        self._editor_title_lbl = ttk.Label(self._editor_panel, style="Title.TLabel")
-        self._editor_title_lbl.pack(anchor="w", pady=(0, 6))
-        self._editor_summary_lbl = ttk.Label(self._editor_panel)
-        self._editor_summary_lbl.pack(anchor="w", pady=(0, 12))
-        self._editor_discard_btn = ttk.Button(
-            self._editor_panel,
-            command=self.discard_current_session,
+        self.editor_view = EditorView(
+            self._content_frame,
+            i18n=self.i18n,
+            on_discard_confirmed=self.discard_current_session,
+            on_error=self.show_error,
+            confirm_discard=confirm_discard,
         )
-        self._editor_discard_btn.pack(anchor="w")
+        self.register_view(self.editor_view)
+
+        # Aliases para compatibilidade direta com inspecoes da tela de edicao
+        self._editor_panel = self.editor_view
+        self._editor_title_lbl = self.editor_view._title_lbl
+        self._editor_summary_lbl = self.editor_view._summary_lbl
+        self._editor_discard_btn = self.editor_view._discard_btn
 
         self._status_lbl = ttk.Label(self._container)
         self._status_lbl.pack(anchor="w")
@@ -143,7 +148,7 @@ class MainWindow:
     @property
     def is_editor_visible(self) -> bool:
         return self.active_recording_session is not None and bool(
-            self._editor_panel.winfo_manager()
+            self.editor_view.winfo_manager()
         )
 
     def register_view(self, view: Translatable) -> None:
@@ -158,17 +163,16 @@ class MainWindow:
             self._views.remove(view)
 
     def open_editor_for_session(self, session: RecordingSession) -> None:
-        """Recebe a sessao gravada e transiciona da captura para a tela de edicao."""
-        if (
-            self.active_recording_session is not None
-            and self.active_recording_session is not session
-        ):
-            self.session_manager.cleanup_session(self.active_recording_session)
+        """Recebe a sessao gravada e transiciona da captura para a EditorView."""
+        previous = self.active_recording_session
         self.active_recording_session = session
         self.clear_error()
         self.capture_view.pack_forget()
-        self._editor_panel.pack(fill="both", expand=True)
-        self._update_editor_summary()
+        self.editor_view.load_session(session)
+        if not self.editor_view.winfo_manager():
+            self.editor_view.pack(fill="both", expand=True)
+        if previous is not None and previous is not session:
+            self.session_manager.cleanup_session(previous)
         self.set_status(
             "capture.status.finished",
             frames=session.frame_count,
@@ -177,29 +181,15 @@ class MainWindow:
 
     def discard_current_session(self) -> None:
         """Descarta a sessao gravada, limpa arquivos temporarios e volta a captura."""
+        self.editor_view.unload_session()
         if self.active_recording_session is not None:
             self.session_manager.cleanup_session(self.active_recording_session)
             self.active_recording_session = None
-        self._editor_panel.pack_forget()
-        self.capture_view.pack(fill="both", expand=True)
+        if self.editor_view.winfo_manager():
+            self.editor_view.pack_forget()
+        if not self.capture_view.winfo_manager():
+            self.capture_view.pack(fill="both", expand=True)
         self.set_status("status.ready")
-
-    def _update_editor_summary(self) -> None:
-        self._editor_title_lbl.configure(text=self.i18n.t("editor.placeholder.title"))
-        self._editor_discard_btn.configure(text=self.i18n.t("editor.action.discard"))
-        session = self.active_recording_session
-        if session is None:
-            self._editor_summary_lbl.configure(text="")
-            return
-        self._editor_summary_lbl.configure(
-            text=self.i18n.t(
-                "editor.placeholder.summary",
-                frames=session.frame_count,
-                width=session.width,
-                height=session.height,
-                duration=format_elapsed_ms(session.total_duration_ms),
-            )
-        )
 
     def select_language(self, lang_or_label: str) -> None:
         """Seleciona o idioma por codigo (pt-BR/en) ou rotulo exibido no seletor."""
@@ -237,11 +227,12 @@ class MainWindow:
             self._error_frame.pack_forget()
 
     def cleanup(self) -> None:
-        """Cancela gravacao ativa, limpa temporarios e desinscreve listeners."""
+        """Cancela gravacao/playback ativos, limpa temporarios e desinscreve listeners."""
         if self._cleaned_up:
             return
         self._cleaned_up = True
         self._unsubscribe_i18n()
+        self.editor_view.unload_session()
         self.recording_controller.shutdown()
         if self.active_recording_session is not None:
             self.session_manager.cleanup_session(self.active_recording_session)
@@ -287,6 +278,5 @@ class MainWindow:
         if self._error_key is not None:
             self._error_lbl.configure(text=self.i18n.t(self._error_key, **self._error_params))
         self._status_lbl.configure(text=self.i18n.t(self._status_key, **self._status_params))
-        self._update_editor_summary()
         for view in list(self._views):
             view.retranslate()
