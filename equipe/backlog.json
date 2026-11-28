@@ -399,22 +399,22 @@
       "prioridade": "alta",
       "estimativa": "P",
       "depende_de": [],
-      "status": "detalhada",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Finalizar integracao de I18nService + SettingsStore em src/litegif/core/i18n.py e app.py (deteccao inicial do idioma do sistema com fallback en e persistencia da escolha manual) + testes em tests/test_i18n.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Conectar seletor de idioma Portugues/English em src/litegif/ui/main_window.py com retranslate() imediato em todas as views, botoes, rotulos e mensagens de erro sem reiniciar o aplicativo",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Validar cobertura 100% de chaves, textos nao vazios e placeholders equivalentes entre pt-BR.json e en.json via tests/test_i18n.py (RNF-06)",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -424,6 +424,78 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        },
+        {
+          "quando": "2026-11-28 19:08",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 19:11",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 19:15",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 19:25",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": ""
+        }
+      ]
+    },
+    {
+      "id": "B-001",
+      "tipo": "bug",
+      "titulo": "config.json com bytes UTF-8 invalidos ou schema_version nao numerico impede abertura do app",
+      "historia": "H-008",
+      "severidade": "media",
+      "passos": "1. Gravar bytes invalidos (0xFF 0xFE) ou JSON com schema_version nao numerico (ex.: abc ou null) em config.json. 2. Abrir o LiteGif via create_app_context() ou python -m litegif.",
+      "esperado": "SettingsStore.load() ignora o arquivo corrompido e retorna AppSettings() padrao, iniciando no idioma do sistema (fallback en).",
+      "obtido": "SettingsStore.load() levanta UnicodeDecodeError ou ValueError/TypeError e interrompe a abertura (contorno: excluir config.json).",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-28 19:21",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-002",
+      "tipo": "bug",
+      "titulo": "clear_error() nao oculta banner de erro quando a janela esta oculta ou minimizada",
+      "historia": "H-008",
+      "severidade": "baixa",
+      "passos": "1. Ocultar/minimizar MainWindow (withdraw/iconify). 2. Chamar show_error(...) e em seguida clear_error(). 3. Reexibir a janela.",
+      "esperado": "O frame de erro e removido com pack_forget() e o botao Fechar/Close nao aparece ao reexibir a janela.",
+      "obtido": "clear_error() checa winfo_ismapped() (False com janela oculta), pula pack_forget() e deixa o frame empacotado com o botao Fechar/Close visivel ao lado de texto vazio.",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-28 19:21",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
         }
       ]
     }

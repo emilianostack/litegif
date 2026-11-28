@@ -14,4 +14,5 @@ def apply_theme(root: tk.Tk) -> None:
         style.theme_use("clam")
     style.configure("Title.TLabel", font=("TkDefaultFont", 14, "bold"))
     style.configure("Subtitle.TLabel", font=("TkDefaultFont", 10))
+    style.configure("Error.TLabel", foreground="#b91c1c")
     style.configure("TButton", padding=(10, 6))

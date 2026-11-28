@@ -6,11 +6,22 @@ import argparse
 import logging
 import os
 from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
 
 from litegif import __version__
 from litegif.core.i18n import I18nService
 from litegif.core.profiles import PROFILES
-from litegif.core.settings import SettingsStore
+from litegif.core.settings import AppSettings, SettingsStore
+
+
+@dataclass(slots=True)
+class AppContext:
+    """Servicos base inicializados na abertura do aplicativo."""
+
+    settings_store: SettingsStore
+    settings: AppSettings
+    i18n: I18nService
 
 
 def configure_logging() -> None:
@@ -22,14 +33,27 @@ def configure_logging() -> None:
     )
 
 
+def create_app_context(
+    config_dir: Path | None = None,
+    system_locale: str | None = None,
+) -> AppContext:
+    """Carrega configuracoes locais e inicializa o servico de idiomas."""
+    store = SettingsStore(config_dir)
+    settings = store.load()
+    i18n = I18nService(
+        settings_store=store,
+        settings=settings,
+        system_locale=system_locale,
+    )
+    return AppContext(settings_store=store, settings=settings, i18n=i18n)
+
+
 def run_check() -> int:
     """Verificacao headless usada pelo build_check do portao."""
-    store = SettingsStore()
-    settings = store.load()
-    i18n = I18nService(initial_language=settings.language)
-    assert i18n.t("app.title") == "LiteGif"
+    ctx = create_app_context()
+    assert ctx.i18n.t("app.title") == "LiteGif"
     assert set(PROFILES.keys()) == {"light", "balanced", "high"}
-    print(f"LiteGif {__version__} check OK (lang={i18n.language})")
+    print(f"LiteGif {__version__} check OK (lang={ctx.i18n.language})")
     return 0
 
 
@@ -49,11 +73,14 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     from litegif.ui.main_window import MainWindow
 
-    store = SettingsStore()
-    settings = store.load()
-    i18n = I18nService(initial_language=settings.language)
+    ctx = create_app_context()
 
     root = tk.Tk()
-    MainWindow(root=root, i18n=i18n, settings_store=store, settings=settings)
+    MainWindow(
+        root=root,
+        i18n=ctx.i18n,
+        settings_store=ctx.settings_store,
+        settings=ctx.settings,
+    )
     root.mainloop()
     return 0

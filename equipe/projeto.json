@@ -8,7 +8,7 @@
     "lint": "python scripts/run_venv.py -m ruff check src tests scripts",
     "teste": "python scripts/run_venv.py -m pytest -q",
     "build": "python scripts/run_venv.py scripts/build_check.py",
-    "aceitacao": ""
+    "aceitacao": "python scripts/run_venv.py -m pytest -q tests/acceptance"
   },
   "pasta_comandos": ".",
   "timeout_min": 30
