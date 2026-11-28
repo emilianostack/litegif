@@ -122,6 +122,7 @@ class MainWindow:
             i18n=self.i18n,
             on_discard_confirmed=self.discard_current_session,
             on_error=self.show_error,
+            on_clear_error=self.clear_error,
             confirm_discard=confirm_discard,
         )
         self.register_view(self.editor_view)
