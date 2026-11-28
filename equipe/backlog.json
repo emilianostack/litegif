@@ -297,27 +297,27 @@
       "depende_de": [
         "H-003"
       ],
-      "status": "detalhada",
+      "status": "em_revisao",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Implementar TimelineState e CutRange em src/litegif/core/timeline.py (trim inicio/fim, remocao de trechos do meio, mesclagem de intervalos e calculo de quadros ativos/duracao) + testes unitarios em tests/test_timeline.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar historico de Desfazer, Restaurar original e validacao bloqueando corte que deixe duracao zero ou zero quadros (LiteGifError error.timeline.empty) em src/litegif/core/timeline.py + testes em tests/test_timeline.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Integrar TimelineState ao PlaybackController em src/litegif/core/playback.py para pular trechos removidos e respeitar trim na pre-visualizacao + testes em tests/test_playback.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Atualizar TimelineCanvas (src/litegif/ui/widgets.py) e EditorView (src/litegif/ui/editor_view.py) com marcadores arrastaveis de inicio/fim, selecao e botao Remover trecho, Desfazer, Restaurar original e mensagens em pt-BR.json/en.json",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -327,6 +327,20 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        },
+        {
+          "quando": "2026-11-28 20:48",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 20:53",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
         }
       ]
     },
