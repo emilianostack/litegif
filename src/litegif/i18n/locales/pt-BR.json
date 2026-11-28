@@ -1,12 +1,13 @@
 {
   "app.title": "LiteGif",
-  "app.subtitle": "Grave a tela, edite rapido e gere GIFs leves — 100% offline.",
+  "app.subtitle": "Grave a tela, edite rápido e gere GIFs leves — 100% offline.",
   "lang.label": "Idioma",
-  "lang.pt_br": "Portugues (Brasil)",
+  "lang.pt_br": "Português (Brasil)",
   "lang.en": "English",
+  "action.close": "Fechar",
   "capture.mode.title": "Modo de captura",
-  "capture.mode.area": "Area recortada",
-  "capture.mode.window": "Janela especifica",
+  "capture.mode.area": "Área recortada",
+  "capture.mode.window": "Janela específica",
   "capture.mode.screen": "Tela inteira",
   "capture.action.record": "Gravar",
   "capture.action.stop": "Parar",
@@ -22,8 +23,8 @@
   "profile.balanced": "Equilibrado",
   "profile.high": "Alta",
   "status.ready": "Pronto para gravar",
-  "error.area.too_small": "Selecione uma area de pelo menos {min_px}x{min_px} pixels.",
-  "error.permission.screen_recording": "Permissao de gravacao de tela necessaria. Habilite o LiteGif nas configuracoes de privacidade do sistema e tente novamente.",
-  "error.timeline.empty": "E preciso manter ao menos um trecho valido na gravacao.",
-  "error.save.failed": "Nao foi possivel salvar o arquivo GIF: {reason}"
+  "error.area.too_small": "Selecione uma área de pelo menos {min_px}x{min_px} pixels.",
+  "error.permission.screen_recording": "Permissão de gravação de tela necessária. Habilite o LiteGif nas configurações de privacidade do sistema e tente novamente.",
+  "error.timeline.empty": "É preciso manter ao menos um trecho válido na gravação.",
+  "error.save.failed": "Não foi possível salvar o arquivo GIF: {reason}"
 }
