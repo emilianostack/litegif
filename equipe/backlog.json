@@ -220,7 +220,7 @@
       "depende_de": [
         "H-002"
       ],
-      "status": "em_qa",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
@@ -265,6 +265,13 @@
           "de": "em_revisao",
           "para": "em_qa",
           "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 20:44",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
           "nota": ""
         }
       ]
@@ -619,6 +626,28 @@
       "historico": [
         {
           "quando": "2026-11-28 19:56",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-004",
+      "tipo": "bug",
+      "titulo": "Reproducao nao pausa automaticamente quando falha o carregamento de um quadro em disco",
+      "historia": "H-003",
+      "severidade": "media",
+      "passos": "1. Abrir gravacao na EditorView e clicar em Reproduzir. 2. Remover ou corromper o arquivo PNG do proximo quadro em disco durante a reproducao.",
+      "esperado": "Exibir error.editor.frame_load_failed e pausar automaticamente a reproducao cancelando o timer after().",
+      "obtido": "O erro e exibido, mas is_playing permanece True e _on_playback_tick() continua reagendando o timer ate a pessoa clicar em Pausar ou Descartar (contorno).",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-28 20:44",
           "de": null,
           "para": "detalhada",
           "agente": "Analista de QA",
