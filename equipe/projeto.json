@@ -1,0 +1,15 @@
+{
+  "nome": "LiteGif",
+  "criado_em": "2026-11-28 18:48",
+  "fase": "descoberta",
+  "versao": "0.0.0",
+  "comandos": {
+    "instalar": "",
+    "lint": "",
+    "teste": "",
+    "build": "",
+    "aceitacao": ""
+  },
+  "pasta_comandos": ".",
+  "timeout_min": 30
+}
