@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import logging
 import os
 from collections.abc import Sequence
@@ -12,6 +13,7 @@ from pathlib import Path
 from litegif import __version__
 from litegif.core.i18n import I18nService
 from litegif.core.profiles import PROFILES
+from litegif.core.session import SessionManager
 from litegif.core.settings import AppSettings, SettingsStore
 
 
@@ -22,6 +24,7 @@ class AppContext:
     settings_store: SettingsStore
     settings: AppSettings
     i18n: I18nService
+    session_manager: SessionManager
 
 
 def configure_logging() -> None:
@@ -36,8 +39,11 @@ def configure_logging() -> None:
 def create_app_context(
     config_dir: Path | None = None,
     system_locale: str | None = None,
+    *,
+    temp_dir: Path | None = None,
+    cleanup_orphans: bool = False,
 ) -> AppContext:
-    """Carrega configuracoes locais e inicializa o servico de idiomas."""
+    """Carrega configuracoes locais, inicializa i18n e prepara gerenciador de sessoes."""
     store = SettingsStore(config_dir)
     settings = store.load()
     i18n = I18nService(
@@ -45,7 +51,15 @@ def create_app_context(
         settings=settings,
         system_locale=system_locale,
     )
-    return AppContext(settings_store=store, settings=settings, i18n=i18n)
+    session_manager = SessionManager(base_temp_dir=temp_dir)
+    if cleanup_orphans:
+        session_manager.cleanup_orphan_sessions()
+    return AppContext(
+        settings_store=store,
+        settings=settings,
+        i18n=i18n,
+        session_manager=session_manager,
+    )
 
 
 def run_check() -> int:
@@ -75,7 +89,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     from litegif.ui.main_window import MainWindow
 
     enable_dpi_awareness()
-    ctx = create_app_context()
+    ctx = create_app_context(cleanup_orphans=True)
+    atexit.register(ctx.session_manager.cleanup_all_active)
 
     root = tk.Tk()
     MainWindow(
@@ -83,6 +98,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         i18n=ctx.i18n,
         settings_store=ctx.settings_store,
         settings=ctx.settings,
+        session_manager=ctx.session_manager,
     )
     root.mainloop()
     return 0
