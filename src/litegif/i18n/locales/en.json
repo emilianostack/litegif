@@ -51,5 +51,10 @@
   "editor.placeholder.title": "Recording ready for editing",
   "editor.placeholder.summary": "{frames} frames — {width} x {height} px — duration {duration}",
   "error.recording.disk_failed": "Could not write temporary recording frames to disk: {reason}",
-  "error.recording.empty": "No frames were captured during the recording."
+  "error.recording.empty": "No frames were captured during the recording.",
+  "editor.discard.confirm_title": "Discard recording",
+  "editor.discard.confirm_message": "Discard the current recording and return to capture? Temporary files will be deleted.",
+  "editor.preview.frame_info": "Frame {current}/{total}",
+  "editor.preview.empty": "No frames available for preview",
+  "error.editor.frame_load_failed": "Could not load recording frame: {reason}"
 }

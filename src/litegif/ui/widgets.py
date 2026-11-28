@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import tkinter as tk
 from collections.abc import Callable
 from tkinter import ttk
 
@@ -98,3 +99,128 @@ class RecordingBar(ttk.Frame):
         else:
             self._indicator_lbl.configure(text="")
             self._elapsed_lbl.configure(text="")
+
+
+def format_timestamp_ms(time_ms: int) -> str:
+    """Formata tempo em milissegundos como MM:SS.d para exibicao na linha do tempo."""
+    clamped = max(0, int(time_ms))
+    total_tenths = clamped // 100
+    tenths = total_tenths % 10
+    total_seconds = total_tenths // 10
+    minutes, seconds = divmod(total_seconds, 60)
+    return f"{minutes:02d}:{seconds:02d}.{tenths}"
+
+
+def ratio_from_canvas_x(x: float, width: int, padding: int = 12) -> float:
+    """Converte coordenada X do canvas da linha do tempo em ratio [0.0, 1.0]."""
+    usable = width - 2 * padding
+    if usable <= 0:
+        return 0.0
+    return min(1.0, max(0.0, (x - padding) / usable))
+
+
+def canvas_x_from_ratio(ratio: float, width: int, padding: int = 12) -> float:
+    """Converte ratio [0.0, 1.0] em coordenada X desenhavel no canvas."""
+    clamped = min(1.0, max(0.0, float(ratio)))
+    usable = max(0, width - 2 * padding)
+    return padding + clamped * usable
+
+
+class TimelineCanvas(tk.Canvas):
+    """Linha do tempo interativa com cursor arrastavel (extensivel para cortes em H-004)."""
+
+    TRACK_PADDING = 14
+
+    def __init__(
+        self,
+        master: tk.Misc,
+        *,
+        on_seek_ratio: Callable[[float], None] | None = None,
+        height: int = 44,
+    ) -> None:
+        super().__init__(
+            master,
+            height=height,
+            bg="#f1f5f9",
+            highlightthickness=1,
+            highlightbackground="#cbd5e1",
+            cursor="hand2",
+        )
+        self._on_seek_ratio = on_seek_ratio
+        self._progress: float = 0.0
+        self._duration_ms: int = 0
+
+        self.bind("<ButtonPress-1>", self._handle_pointer)
+        self.bind("<B1-Motion>", self._handle_pointer)
+        self.bind("<Configure>", self._handle_configure)
+        self.redraw()
+
+    @property
+    def progress(self) -> float:
+        return self._progress
+
+    @property
+    def duration_ms(self) -> int:
+        return self._duration_ms
+
+    def set_duration_ms(self, duration_ms: int) -> None:
+        self._duration_ms = max(0, int(duration_ms))
+        self.redraw()
+
+    def set_progress(self, ratio: float) -> None:
+        self._progress = min(1.0, max(0.0, float(ratio)))
+        self.redraw()
+
+    def seek_at_x(self, x: float) -> float:
+        width = max(int(self.winfo_width()), int(self.winfo_reqwidth()), 100)
+        ratio = ratio_from_canvas_x(x, width, padding=self.TRACK_PADDING)
+        self.set_progress(ratio)
+        if self._on_seek_ratio is not None:
+            self._on_seek_ratio(ratio)
+        return ratio
+
+    def _handle_pointer(self, event: tk.Event[tk.Misc]) -> None:
+        self.seek_at_x(float(event.x))
+
+    def _handle_configure(self, _event: tk.Event[tk.Misc]) -> None:
+        self.redraw()
+
+    def redraw(self) -> None:
+        self.delete("all")
+        width = max(int(self.winfo_width()), int(self.winfo_reqwidth()), 100)
+        height = max(int(self.winfo_height()), int(self.winfo_reqheight()), 44)
+        pad = self.TRACK_PADDING
+        mid_y = height // 2
+
+        # Trilho base
+        self.create_rectangle(
+            pad,
+            mid_y - 4,
+            max(pad + 1, width - pad),
+            mid_y + 4,
+            fill="#cbd5e1",
+            outline="",
+        )
+
+        cursor_x = canvas_x_from_ratio(self._progress, width, padding=pad)
+        # Progresso percorrido
+        self.create_rectangle(
+            pad,
+            mid_y - 4,
+            cursor_x,
+            mid_y + 4,
+            fill="#2563eb",
+            outline="",
+        )
+
+        # Alca do cursor arrastavel
+        self.create_line(cursor_x, 6, cursor_x, height - 6, fill="#1d4ed8", width=2)
+        self.create_oval(
+            cursor_x - 6,
+            mid_y - 6,
+            cursor_x + 6,
+            mid_y + 6,
+            fill="#1d4ed8",
+            outline="#ffffff",
+            width=2,
+        )

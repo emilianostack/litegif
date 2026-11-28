@@ -51,5 +51,10 @@
   "editor.placeholder.title": "Gravação pronta para edição",
   "editor.placeholder.summary": "{frames} quadros — {width} x {height} px — duração {duration}",
   "error.recording.disk_failed": "Não foi possível gravar os quadros temporários em disco: {reason}",
-  "error.recording.empty": "Nenhum quadro foi capturado durante a gravação."
+  "error.recording.empty": "Nenhum quadro foi capturado durante a gravação.",
+  "editor.discard.confirm_title": "Descartar gravação",
+  "editor.discard.confirm_message": "Deseja descartar a gravação atual e voltar para a tela de captura? Os arquivos temporários serão removidos.",
+  "editor.preview.frame_info": "Quadro {current}/{total}",
+  "editor.preview.empty": "Nenhum quadro disponível para pré-visualização",
+  "error.editor.frame_load_failed": "Não foi possível carregar o quadro da gravação: {reason}"
 }
