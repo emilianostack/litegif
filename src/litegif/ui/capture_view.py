@@ -1,17 +1,25 @@
-"""Tela de selecao do modo de captura (area recortada, janela ou tela inteira)."""
+"""Tela de selecao do modo de captura e controle de gravacao (H-001 e H-002)."""
 
 from __future__ import annotations
 
+import queue
 import tkinter as tk
 from collections.abc import Callable
 from tkinter import ttk
 
-from litegif.core.capture import CaptureTargetService
+from litegif.core.capture import CaptureTargetService, RecordingController
 from litegif.core.errors import LiteGifError
 from litegif.core.i18n import I18nService
-from litegif.core.models import CaptureMode, CaptureTarget, Region
+from litegif.core.models import (
+    CaptureMode,
+    CaptureTarget,
+    RecordingSession,
+    RecordingState,
+    Region,
+)
 from litegif.platform.contracts import MonitorInfo, WindowInfo
 from litegif.ui.area_overlay import AreaSelectionOverlay
+from litegif.ui.widgets import RecordingBar
 
 OverlayLauncher = Callable[
     [Region, Callable[[Region], None], Callable[[], None]],
@@ -20,7 +28,7 @@ OverlayLauncher = Callable[
 
 
 class CaptureView(ttk.Frame):
-    """View principal para selecionar o alvo de captura e iniciar a gravacao."""
+    """View principal para selecionar alvo de captura, gravar, parar e cancelar."""
 
     def __init__(
         self,
@@ -31,16 +39,20 @@ class CaptureView(ttk.Frame):
         on_error: Callable[[LiteGifError | str], None],
         on_clear_error: Callable[[], None],
         on_status: Callable[..., None],
+        recording_controller: RecordingController | None = None,
         on_start_recording: Callable[[CaptureTarget], None] | None = None,
+        on_recording_finished: Callable[[RecordingSession], None] | None = None,
         overlay_launcher: OverlayLauncher | None = None,
     ) -> None:
         super().__init__(master)
         self.i18n = i18n
         self.capture_service = capture_service
+        self.recording_controller = recording_controller
         self._on_error = on_error
         self._on_clear_error = on_clear_error
         self._on_status = on_status
         self._on_start_recording = on_start_recording
+        self._on_recording_finished = on_recording_finished
         self._overlay_launcher = overlay_launcher
 
         self._mode_var = tk.StringVar(value=self.capture_service.mode.value)
@@ -49,9 +61,13 @@ class CaptureView(ttk.Frame):
         self._selected_window_idx: int | None = None
         self._selected_monitor_idx: int | None = None
         self._active_overlay: AreaSelectionOverlay | None = None
+        self._ui_queue: queue.SimpleQueue[Callable[[], None]] = queue.SimpleQueue()
+        self._poll_after_id: str | None = None
 
         self._build_ui()
+        self._bind_recording_controller()
         self._show_mode_panel(self.capture_service.mode)
+        self.bind("<Destroy>", self._on_view_destroy)
         self.retranslate()
 
     def _build_ui(self) -> None:
@@ -124,12 +140,148 @@ class CaptureView(ttk.Frame):
         self._refresh_monitors_btn = ttk.Button(self._screen_panel, command=self.refresh_monitors)
         self._refresh_monitors_btn.pack(side="right")
 
-        footer = ttk.Frame(self)
-        footer.pack(fill="x")
-        self._target_lbl = ttk.Label(footer)
+        self.recording_bar = RecordingBar(
+            self,
+            i18n=self.i18n,
+            on_stop=self.stop_recording,
+            on_cancel=self.cancel_recording,
+        )
+
+        self._footer = ttk.Frame(self)
+        self._footer.pack(fill="x")
+        self._target_lbl = ttk.Label(self._footer)
         self._target_lbl.pack(side="left", fill="x", expand=True)
-        self._record_btn = ttk.Button(footer, command=self.start_recording)
+        self._record_btn = ttk.Button(self._footer, command=self.start_recording)
         self._record_btn.pack(side="right")
+
+        self._interactive_controls: tuple[ttk.Widget, ...] = (
+            self._area_radio,
+            self._window_radio,
+            self._screen_radio,
+            self._select_area_btn,
+            self._window_combo,
+            self._refresh_windows_btn,
+            self._screen_combo,
+            self._refresh_monitors_btn,
+            self._record_btn,
+        )
+
+    def _bind_recording_controller(self) -> None:
+        if self.recording_controller is None:
+            return
+        self.recording_controller.on_countdown_tick = lambda sec: self._dispatch_ui(
+            lambda: self._on_countdown_tick_ui(sec)
+        )
+        self.recording_controller.on_elapsed_changed = lambda ms: self._dispatch_ui(
+            lambda: self._on_elapsed_changed_ui(ms)
+        )
+        self.recording_controller.on_finished = lambda session: self._dispatch_ui(
+            lambda: self._on_recording_finished_ui(session)
+        )
+        self.recording_controller.on_cancelled = lambda: self._dispatch_ui(
+            self._on_recording_cancelled_ui
+        )
+        self.recording_controller.on_error = lambda err: self._dispatch_ui(
+            lambda: self._on_recording_error_ui(err)
+        )
+
+    def _dispatch_ui(self, fn: Callable[[], None]) -> None:
+        """Enfileira callback da worker thread sem tocar em Tk fora da main thread."""
+        self._ui_queue.put(fn)
+
+    def drain_ui_events(self) -> None:
+        """Processa na main thread todos os eventos pendentes da gravacao."""
+        while True:
+            try:
+                fn = self._ui_queue.get_nowait()
+            except queue.Empty:
+                break
+            fn()
+
+    def _start_polling(self) -> None:
+        if self._poll_after_id is not None:
+            return
+        self._schedule_next_poll()
+
+    def _schedule_next_poll(self) -> None:
+        try:
+            if self.winfo_exists():
+                self._poll_after_id = self.after(30, self._poll_tick)
+        except tk.TclError:
+            self._poll_after_id = None
+
+    def _stop_polling(self) -> None:
+        if self._poll_after_id is not None:
+            try:
+                if self.winfo_exists():
+                    self.after_cancel(self._poll_after_id)
+            except tk.TclError:
+                pass
+            self._poll_after_id = None
+
+    def _poll_tick(self) -> None:
+        self._poll_after_id = None
+        if not self.winfo_exists():
+            return
+        self.drain_ui_events()
+        if (
+            self.recording_controller is not None
+            and self.recording_controller.state != RecordingState.IDLE
+        ):
+            self._schedule_next_poll()
+
+    def _on_view_destroy(self, event: tk.Event[tk.Misc]) -> None:
+        if event.widget is self:
+            self._stop_polling()
+
+    def _set_controls_enabled(self, enabled: bool) -> None:
+        flag = "!disabled" if enabled else "disabled"
+        for widget in self._interactive_controls:
+            widget.state([flag])
+
+    def _show_recording_bar(self) -> None:
+        if not self.recording_bar.winfo_ismapped():
+            self.recording_bar.pack(fill="x", pady=(0, 12), before=self._footer)
+
+    def _hide_recording_bar(self) -> None:
+        self.recording_bar.reset()
+        if self.recording_bar.winfo_ismapped():
+            self.recording_bar.pack_forget()
+
+    def _on_countdown_tick_ui(self, seconds_left: int) -> None:
+        if not self.winfo_exists():
+            return
+        self._show_recording_bar()
+        self.recording_bar.show_countdown(seconds_left)
+
+    def _on_elapsed_changed_ui(self, elapsed_ms: int) -> None:
+        if not self.winfo_exists():
+            return
+        self._show_recording_bar()
+        self.recording_bar.show_recording(elapsed_ms)
+
+    def _on_recording_finished_ui(self, session: RecordingSession) -> None:
+        if not self.winfo_exists():
+            return
+        self._hide_recording_bar()
+        self._set_controls_enabled(True)
+        if self._on_recording_finished is not None:
+            self._on_recording_finished(session)
+
+    def _on_recording_cancelled_ui(self) -> None:
+        if not self.winfo_exists():
+            return
+        self._hide_recording_bar()
+        self._set_controls_enabled(True)
+        self._on_clear_error()
+        self._on_status("capture.status.cancelled")
+
+    def _on_recording_error_ui(self, error: LiteGifError) -> None:
+        if not self.winfo_exists():
+            return
+        self._hide_recording_bar()
+        self._set_controls_enabled(True)
+        self._on_error(error)
 
     def select_mode(self, mode: CaptureMode) -> None:
         """Altera o modo de captura ativo (Area, Janela ou Tela inteira)."""
@@ -275,7 +427,13 @@ class CaptureView(ttk.Frame):
         self._update_target_summary()
 
     def start_recording(self) -> CaptureTarget | None:
-        """Valida permissao e alvo selecionado antes de iniciar gravacao."""
+        """Valida permissao/alvo e inicia contagem regressiva e gravacao local."""
+        if (
+            self.recording_controller is not None
+            and self.recording_controller.state != RecordingState.IDLE
+        ):
+            return None
+
         try:
             target = self.capture_service.validate_ready_to_record()
         except LiteGifError as err:
@@ -290,7 +448,32 @@ class CaptureView(ttk.Frame):
         )
         if self._on_start_recording is not None:
             self._on_start_recording(target)
+
+        if self.recording_controller is not None:
+            self._set_controls_enabled(False)
+            self._show_recording_bar()
+            self.recording_bar.show_countdown(3)
+            self._start_polling()
+            self.recording_controller.start(target)
+
         return target
+
+    def stop_recording(self) -> RecordingSession | None:
+        """Encerra gravacao em andamento imediatamente e envia sessao para edicao."""
+        if self.recording_controller is None:
+            return None
+        session = self.recording_controller.stop()
+        self._stop_polling()
+        self.drain_ui_events()
+        return session
+
+    def cancel_recording(self) -> None:
+        """Cancela contagem regressiva ou gravacao e apaga arquivos temporarios."""
+        if self.recording_controller is None:
+            return
+        self.recording_controller.cancel()
+        self._stop_polling()
+        self.drain_ui_events()
 
     def _update_target_summary(self) -> None:
         target = self.capture_service.current_target
@@ -336,6 +519,7 @@ class CaptureView(ttk.Frame):
         self._refresh_windows_btn.configure(text=self.i18n.t("capture.action.refresh"))
         self._refresh_monitors_btn.configure(text=self.i18n.t("capture.action.refresh"))
         self._record_btn.configure(text=self.i18n.t("capture.action.record"))
+        self.recording_bar.retranslate()
 
         if not self._windows:
             self._window_var.set(self.i18n.t("capture.window.empty"))

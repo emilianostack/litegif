@@ -42,5 +42,14 @@
   "capture.target.ready": "Target ready: {label} ({width} x {height} px)",
   "capture.status.target_ready": "Target ready to record ({width} x {height} px)",
   "error.capture.no_target": "Select an area, window, or monitor before starting the recording.",
-  "error.capture.failed": "Could not capture the screen: {reason}"
+  "error.capture.failed": "Could not capture the screen: {reason}",
+  "capture.recording.countdown": "Starting in {seconds}...",
+  "capture.recording.active": "Recording",
+  "capture.recording.elapsed": "Elapsed: {elapsed}",
+  "capture.status.cancelled": "Recording cancelled",
+  "capture.status.finished": "Recording finished: {frames} frames ({duration})",
+  "editor.placeholder.title": "Recording ready for editing",
+  "editor.placeholder.summary": "{frames} frames — {width} x {height} px — duration {duration}",
+  "error.recording.disk_failed": "Could not write temporary recording frames to disk: {reason}",
+  "error.recording.empty": "No frames were captured during the recording."
 }

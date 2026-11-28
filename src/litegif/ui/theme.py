@@ -15,4 +15,5 @@ def apply_theme(root: tk.Tk) -> None:
     style.configure("Title.TLabel", font=("TkDefaultFont", 14, "bold"))
     style.configure("Subtitle.TLabel", font=("TkDefaultFont", 10))
     style.configure("Error.TLabel", foreground="#b91c1c")
+    style.configure("Recording.TLabel", foreground="#dc2626", font=("TkDefaultFont", 10, "bold"))
     style.configure("TButton", padding=(10, 6))
