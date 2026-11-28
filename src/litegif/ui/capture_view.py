@@ -167,6 +167,10 @@ class CaptureView(ttk.Frame):
             return
 
         bounds = self.capture_service.virtual_desktop_bounds()
+        if self._active_overlay is not None:
+            self._active_overlay.close()
+            self._active_overlay = None
+
         if self._overlay_launcher is not None:
             self._overlay_launcher(bounds, self.apply_selected_area, self._on_area_cancelled)
             return

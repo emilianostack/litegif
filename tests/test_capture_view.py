@@ -159,3 +159,25 @@ def test_capture_view_shows_clear_error_for_small_area_and_missing_permission(
         assert "Permissão de gravação de tela" in window._error_lbl.cget("text")
     finally:
         host.destroy()
+
+
+def test_open_area_selector_closes_previous_active_overlay(
+    tk_root: tk.Tk,
+    isolated_config_dir: Path,
+) -> None:
+    host, window, _ = _make_window(tk_root, isolated_config_dir)
+    closed_calls: list[bool] = []
+
+    class _DummyOverlay:
+        def close(self) -> None:
+            closed_calls.append(True)
+
+    try:
+        view = window.capture_view
+        view._active_overlay = _DummyOverlay()  # type: ignore[assignment]
+        view._overlay_launcher = lambda _b, _s, _c: None
+        view.open_area_selector()
+        assert closed_calls == [True]
+        assert view._active_overlay is None
+    finally:
+        host.destroy()

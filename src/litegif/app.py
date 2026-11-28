@@ -71,8 +71,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     import tkinter as tk
 
+    from litegif.platform.screen import enable_dpi_awareness
     from litegif.ui.main_window import MainWindow
 
+    enable_dpi_awareness()
     ctx = create_app_context()
 
     root = tk.Tk()
