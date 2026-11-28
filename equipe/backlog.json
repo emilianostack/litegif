@@ -124,7 +124,7 @@
       "depende_de": [
         "H-001"
       ],
-      "status": "em_qa",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
@@ -188,6 +188,13 @@
           "de": "em_revisao",
           "para": "em_qa",
           "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 20:26",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
           "nota": ""
         }
       ]
