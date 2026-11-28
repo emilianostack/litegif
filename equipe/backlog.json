@@ -21,7 +21,7 @@
       "prioridade": "alta",
       "estimativa": "M",
       "depende_de": [],
-      "status": "em_dev",
+      "status": "em_revisao",
       "tarefas": [
         {
           "id": "T1",
@@ -77,6 +77,13 @@
           "para": "em_dev",
           "agente": "Revisor de Codigo",
           "nota": "Corrigir geometry com coordenadas negativas em area_overlay.py e passagem segura de wintypes.HWND 64-bit em windows_os.py"
+        },
+        {
+          "quando": "2026-11-28 19:46",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
         }
       ]
     },
