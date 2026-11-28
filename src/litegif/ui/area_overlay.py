@@ -39,6 +39,11 @@ def format_dimensions(region: Region) -> str:
     return f"{region.width} x {region.height} px"
 
 
+def format_tk_geometry(bounds: Region) -> str:
+    """Formata string de geometria Tk preservando coordenadas negativas absolutas."""
+    return f"{bounds.width}x{bounds.height}+{bounds.left}+{bounds.top}"
+
+
 class AreaSelectionOverlay:
     """Janela overlay sobre a tela para arrastar o retangulo de captura."""
 
@@ -71,8 +76,7 @@ class AreaSelectionOverlay:
             self.window.attributes("-alpha", 0.30)
         except tk.TclError:
             pass
-        geometry = f"{bounds.width}x{bounds.height}{bounds.left:+d}{bounds.top:+d}"
-        self.window.geometry(geometry)
+        self.window.geometry(format_tk_geometry(bounds))
 
         self.canvas = tk.Canvas(
             self.window,
@@ -94,8 +98,10 @@ class AreaSelectionOverlay:
         self.canvas.bind("<B1-Motion>", self._handle_motion)
         self.canvas.bind("<ButtonRelease-1>", self._handle_release)
         self.canvas.bind("<ButtonPress-3>", self._handle_cancel)
+        self.canvas.bind("<Escape>", self._handle_cancel)
         self.window.bind("<Escape>", self._handle_cancel)
         self.window.focus_force()
+        self.canvas.focus_set()
 
     def _handle_press(self, event: tk.Event[tk.Misc]) -> None:
         self.start_drag(int(event.x), int(event.y))

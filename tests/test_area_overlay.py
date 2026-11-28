@@ -11,6 +11,7 @@ from litegif.core.models import Region
 from litegif.ui.area_overlay import (
     AreaSelectionOverlay,
     format_dimensions,
+    format_tk_geometry,
     normalize_drag_rectangle,
 )
 
@@ -85,3 +86,25 @@ def test_area_overlay_drag_and_cancel_with_esc(tk_root: tk.Tk) -> None:
     overlay_cancel.cancel()
     assert cancelled == [True]
     assert len(selected) == 1
+
+
+def test_format_tk_geometry_preserves_negative_multimonitor_origin() -> None:
+    assert format_tk_geometry(Region(0, 0, 1920, 1080)) == "1920x1080+0+0"
+    assert format_tk_geometry(Region(-1920, 0, 3840, 1080)) == "3840x1080+-1920+0"
+    assert format_tk_geometry(Region(-500, -120, 200, 100)) == "200x100+-500+-120"
+
+
+def test_area_overlay_positions_accurately_with_negative_origin(tk_root: tk.Tk) -> None:
+    i18n = I18nService(initial_language="pt-BR")
+    overlay = AreaSelectionOverlay(
+        tk_root,
+        bounds=Region(left=-500, top=-120, width=200, height=100),
+        i18n=i18n,
+        on_selected=lambda _r: None,
+    )
+    try:
+        overlay.window.update_idletasks()
+        assert overlay.window.winfo_x() == -500
+        assert overlay.window.winfo_y() == -120
+    finally:
+        overlay.close()
