@@ -6,3 +6,4 @@
 - Alternancia imediata do idioma da interface entre Portugues (Brasil) e Ingles, com deteccao automatica do idioma do sistema e preferencia salva entre sessoes (H-008).
 - Selecao do modo de captura antes de gravar: area livre desenhada na tela, janela aberta especifica ou monitor inteiro (H-001).
 - Gravacao da tela com contagem regressiva, indicador visual de gravacao com tempo decorrido, opcao de parar para editar ou cancelar descartando os arquivos temporarios (H-002).
+- Pre-visualizacao da gravacao na tela de edicao com reproducao, pausa, navegacao pela linha do tempo e opcao de descartar e voltar para a captura (H-003).
