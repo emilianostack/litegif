@@ -19,6 +19,15 @@ from litegif.platform.windows_os import (
 )
 
 
+def _require_hwnd(hwnd: Any) -> int:
+    """Garante que a chamada Win32 recebeu wintypes.HWND (evita OverflowError em x64)."""
+    if not isinstance(hwnd, wintypes.HWND):
+        if isinstance(hwnd, int) and hwnd > 0x7FFFFFFF:
+            raise OverflowError("int too long to convert to 32-bit c_int")
+        raise TypeError(f"Esperado wintypes.HWND, recebido {type(hwnd).__name__}")
+    return int(hwnd.value or 0)
+
+
 class _FakeUser32:
     def __init__(self, windows: dict[int, dict[str, Any]]) -> None:
         self._windows = windows
@@ -29,22 +38,26 @@ class _FakeUser32:
                 break
         return True
 
-    def IsWindowVisible(self, hwnd: int) -> bool:
-        return bool(self._windows[hwnd].get("visible", True))
+    def IsWindowVisible(self, hwnd: Any) -> bool:
+        h = _require_hwnd(hwnd)
+        return bool(self._windows[h].get("visible", True))
 
-    def IsIconic(self, hwnd: int) -> bool:
-        return bool(self._windows[hwnd].get("minimized", False))
+    def IsIconic(self, hwnd: Any) -> bool:
+        h = _require_hwnd(hwnd)
+        return bool(self._windows[h].get("minimized", False))
 
-    def GetWindowTextLengthW(self, hwnd: int) -> int:
-        return len(self._windows[hwnd].get("title", ""))
+    def GetWindowTextLengthW(self, hwnd: Any) -> int:
+        h = _require_hwnd(hwnd)
+        return len(self._windows[h].get("title", ""))
 
-    def GetWindowTextW(self, hwnd: int, buf: Any, max_count: int) -> int:
-        title = self._windows[hwnd].get("title", "")[: max_count - 1]
+    def GetWindowTextW(self, hwnd: Any, buf: Any, max_count: int) -> int:
+        h = _require_hwnd(hwnd)
+        title = self._windows[h].get("title", "")[: max_count - 1]
         buf.value = title
         return len(title)
 
     def GetWindowRect(self, hwnd: Any, rect_ptr: Any) -> bool:
-        h = int(hwnd.value if hasattr(hwnd, "value") else hwnd)
+        h = _require_hwnd(hwnd)
         left, top, right, bottom = self._windows[h]["rect"]
         rect = ctypes.cast(rect_ptr, ctypes.POINTER(wintypes.RECT)).contents
         rect.left, rect.top, rect.right, rect.bottom = left, top, right, bottom
@@ -199,3 +212,25 @@ def test_factory_selects_platform_adapters() -> None:
     other = create_platform_adapters("linux")
     assert other.window_provider.list_windows() == []
     assert other.permission_checker.check_screen_recording().granted is True
+
+
+def test_windows_window_provider_handles_64bit_hwnd() -> None:
+    hwnd_64 = 0x1_0000_0042  # > 0x7FFFFFFF (limite de c_int 32-bit)
+    fake_windows = {
+        hwnd_64: {
+            "visible": True,
+            "title": "Janela 64-bit",
+            "rect": (10, 20, 810, 620),
+            "dwm_rect": (15, 25, 815, 625),
+        }
+    }
+    provider = WindowsWindowProvider(
+        user32=_FakeUser32(fake_windows),
+        dwmapi=_FakeDwmapi(fake_windows),
+    )
+
+    result = provider.list_windows()
+    assert len(result) == 1
+    assert result[0].id == hwnd_64
+    assert result[0].title == "Janela 64-bit"
+    assert result[0].region == Region(15, 25, 800, 600)

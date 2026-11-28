@@ -17,6 +17,31 @@ DWMWA_EXTENDED_FRAME_BOUNDS = 9
 DWMWA_CLOAKED = 14
 
 
+def _configure_win32_prototypes(user32: Any, dwmapi: Any | None) -> None:
+    """Configura argtypes/restype para chamadas ctypes 64-bit seguras em WinDLL reais."""
+    if not isinstance(user32, ctypes.CDLL):
+        return
+    user32.IsWindowVisible.argtypes = [wintypes.HWND]
+    user32.IsWindowVisible.restype = wintypes.BOOL
+    if hasattr(user32, "IsIconic"):
+        user32.IsIconic.argtypes = [wintypes.HWND]
+        user32.IsIconic.restype = wintypes.BOOL
+    user32.GetWindowTextLengthW.argtypes = [wintypes.HWND]
+    user32.GetWindowTextLengthW.restype = ctypes.c_int
+    user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    user32.GetWindowTextW.restype = ctypes.c_int
+    user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user32.GetWindowRect.restype = wintypes.BOOL
+    if dwmapi is not None and isinstance(dwmapi, ctypes.CDLL):
+        dwmapi.DwmGetWindowAttribute.argtypes = [
+            wintypes.HWND,
+            wintypes.DWORD,
+            ctypes.c_void_p,
+            wintypes.DWORD,
+        ]
+        dwmapi.DwmGetWindowAttribute.restype = ctypes.c_long
+
+
 class WindowsPermissionChecker:
     """No Windows, a captura GDI/mss nao requer autorizacao previa de privacidade."""
 
@@ -45,6 +70,7 @@ class WindowsWindowProvider:
             return None, None
         user32 = ctypes.windll.user32
         dwmapi = getattr(ctypes.windll, "dwmapi", None)
+        _configure_win32_prototypes(user32, dwmapi)
         return user32, dwmapi
 
     def _is_cloaked(self, dwmapi: Any | None, hwnd: int) -> bool:
@@ -100,20 +126,20 @@ class WindowsWindowProvider:
             return []
 
         windows: list[WindowInfo] = []
-
         enum_proc_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
         def _callback(hwnd: int, _lparam: int) -> bool:
             try:
-                if not user32.IsWindowVisible(hwnd):
+                hwnd_arg = wintypes.HWND(hwnd)
+                if not user32.IsWindowVisible(hwnd_arg):
                     return True
-                if hasattr(user32, "IsIconic") and user32.IsIconic(hwnd):
+                if hasattr(user32, "IsIconic") and user32.IsIconic(hwnd_arg):
                     return True
-                length = int(user32.GetWindowTextLengthW(hwnd))
+                length = int(user32.GetWindowTextLengthW(hwnd_arg))
                 if length <= 0:
                     return True
                 buf = ctypes.create_unicode_buffer(length + 1)
-                user32.GetWindowTextW(hwnd, buf, length + 1)
+                user32.GetWindowTextW(hwnd_arg, buf, length + 1)
                 title = buf.value.strip()
                 if not title or title in self._exclude_titles:
                     return True
