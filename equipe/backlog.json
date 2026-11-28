@@ -124,7 +124,7 @@
       "depende_de": [
         "H-001"
       ],
-      "status": "em_dev",
+      "status": "em_revisao",
       "tarefas": [
         {
           "id": "T1",
@@ -175,6 +175,13 @@
           "para": "em_dev",
           "agente": "Revisor de Codigo",
           "nota": "Corrigir race condition no encerramento do polling da worker thread (capture.py/capture_view.py) e winfo_ismapped() em _hide_recording_bar() (capture_view.py)"
+        },
+        {
+          "quando": "2026-11-28 20:14",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
         }
       ]
     },

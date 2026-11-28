@@ -1,0 +1,14 @@
+{
+  "quando": "2026-11-28 20:14",
+  "etapa": "dev",
+  "id": "H-002",
+  "resultado": "FALHOU",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/run_venv.py -m ruff check src tests scripts",
+      "codigo": 1,
+      "saida_final": "E501 Line too long (101 > 100)\n   --> tests\\test_recording.py:368:101\n    |\n366 |     tmp_path: Path,\n367 | ) -> None:\n368 |     \"\"\"Reproduz bloqueantes 1 e 2: erro na worker thread drenado por _poll_tick com janela oculta.\"\"\"\n    |                                                                                                     ^\n369 |     import tkinter as tk\n370 |     from typing import cast\n    |\n\nFound 1 error.\n"
+    }
+  ]
+}
