@@ -90,15 +90,15 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     enable_dpi_awareness()
     ctx = create_app_context(cleanup_orphans=True)
-    atexit.register(ctx.session_manager.cleanup_all_active)
 
     root = tk.Tk()
-    MainWindow(
+    window = MainWindow(
         root=root,
         i18n=ctx.i18n,
         settings_store=ctx.settings_store,
         settings=ctx.settings,
         session_manager=ctx.session_manager,
     )
+    atexit.register(window.cleanup)
     root.mainloop()
     return 0

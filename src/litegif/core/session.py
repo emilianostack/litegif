@@ -202,6 +202,18 @@ class SessionManager:
             )
             return False
 
+        try:
+            base_resolved = self._base_temp_dir.resolve()
+            target_resolved = session_dir.resolve()
+        except OSError:
+            return False
+        if not target_resolved.is_relative_to(base_resolved) or target_resolved == base_resolved:
+            logger.warning(
+                "Recusada limpeza de diretorio fora de base_temp_dir: %s",
+                session_dir,
+            )
+            return False
+
         if not session_dir.exists():
             return False
 

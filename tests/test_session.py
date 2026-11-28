@@ -95,3 +95,14 @@ def test_add_frame_disk_error_raises_litegif_error(
     assert "No space left on device" in str(exc_info.value.params["reason"])
     assert session.frame_count == 0
     manager.cleanup_all_active()
+
+
+def test_cleanup_refuses_prefixed_directory_outside_base_temp_dir(tmp_path: Path) -> None:
+    base_dir = tmp_path / "base"
+    base_dir.mkdir()
+    outside = tmp_path / f"{SESSION_DIR_PREFIX}outside"
+    outside.mkdir()
+
+    manager = SessionManager(base_temp_dir=base_dir)
+    assert manager.cleanup_session(outside) is False
+    assert outside.exists()
