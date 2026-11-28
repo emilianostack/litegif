@@ -223,11 +223,12 @@ class CaptureView(ttk.Frame):
         self._poll_after_id = None
         if not self.winfo_exists():
             return
-        self.drain_ui_events()
-        if (
+        still_active = (
             self.recording_controller is not None
             and self.recording_controller.state != RecordingState.IDLE
-        ):
+        )
+        self.drain_ui_events()
+        if still_active or not self._ui_queue.empty():
             self._schedule_next_poll()
 
     def _on_view_destroy(self, event: tk.Event[tk.Misc]) -> None:
@@ -240,12 +241,12 @@ class CaptureView(ttk.Frame):
             widget.state([flag])
 
     def _show_recording_bar(self) -> None:
-        if not self.recording_bar.winfo_ismapped():
+        if not self.recording_bar.winfo_manager():
             self.recording_bar.pack(fill="x", pady=(0, 12), before=self._footer)
 
     def _hide_recording_bar(self) -> None:
         self.recording_bar.reset()
-        if self.recording_bar.winfo_ismapped():
+        if self.recording_bar.winfo_manager():
             self.recording_bar.pack_forget()
 
     def _on_countdown_tick_ui(self, seconds_left: int) -> None:
@@ -452,7 +453,11 @@ class CaptureView(ttk.Frame):
         if self.recording_controller is not None:
             self._set_controls_enabled(False)
             self._show_recording_bar()
-            self.recording_bar.show_countdown(3)
+            countdown = self.recording_controller.countdown_seconds
+            if countdown > 0:
+                self.recording_bar.show_countdown(countdown)
+            else:
+                self.recording_bar.show_recording(0)
             self._start_polling()
             self.recording_controller.start(target)
 

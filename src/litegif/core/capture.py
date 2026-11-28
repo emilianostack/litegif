@@ -346,6 +346,10 @@ class RecordingController:
             return self._state
 
     @property
+    def countdown_seconds(self) -> int:
+        return self._countdown_seconds
+
+    @property
     def active_session(self) -> RecordingSession | None:
         with self._lock:
             return self._active_session
@@ -469,15 +473,14 @@ class RecordingController:
             if session is not None:
                 self._last_session = session
 
-        self._set_state(RecordingState.IDLE)
-
-        if cancelled:
-            if self.on_cancelled is not None:
-                self.on_cancelled()
-            return
-        if error is not None:
-            if self.on_error is not None:
-                self.on_error(error)
-            return
-        if session is not None and self.on_finished is not None:
-            self.on_finished(session)
+        try:
+            if cancelled:
+                if self.on_cancelled is not None:
+                    self.on_cancelled()
+            elif error is not None:
+                if self.on_error is not None:
+                    self.on_error(error)
+            elif session is not None and self.on_finished is not None:
+                self.on_finished(session)
+        finally:
+            self._set_state(RecordingState.IDLE)

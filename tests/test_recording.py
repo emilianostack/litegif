@@ -352,6 +352,81 @@ def test_ui_cancel_during_recording_returns_to_capture_without_orphans(
         assert not window.is_editor_visible
         assert window.active_recording_session is None
         assert "cancelada" in window._status_lbl.cget("text").lower()
+        assert not window.capture_view.recording_bar.winfo_manager()
+        assert not window.capture_view._record_btn.instate(["disabled"])
+        assert list(tmp_path.glob(f"{SESSION_DIR_PREFIX}*")) == []
+    finally:
+        if host.winfo_exists():
+            host.destroy()
+
+
+def test_ui_worker_error_drains_via_poll_tick_hides_bar_and_reenables_controls(
+    tk_root: object,
+    isolated_config_dir: Path,
+    tmp_path: Path,
+) -> None:
+    """Bloqueantes 1 e 2: erro da worker drenado por _poll_tick com janela oculta."""
+    import tkinter as tk
+    from typing import cast
+
+    from litegif.app import create_app_context
+    from litegif.core.capture import CaptureTargetService
+    from litegif.platform.contracts import PermissionStatus, WindowInfo
+    from litegif.ui.main_window import MainWindow
+
+    class _PermOk:
+        def check_screen_recording(self) -> PermissionStatus:
+            return PermissionStatus(granted=True, message_key="")
+
+    class _NoWins:
+        def list_windows(self) -> list[WindowInfo]:
+            return []
+
+    capturer = _FakeCapturer(fail_after=1)
+    ctx = create_app_context(isolated_config_dir, system_locale="pt_BR", temp_dir=tmp_path)
+    service = CaptureTargetService(
+        screen_capturer=capturer,
+        window_provider=_NoWins(),
+        permission_checker=_PermOk(),
+    )
+    controller = RecordingController(
+        screen_capturer=capturer,
+        session_manager=ctx.session_manager,
+        fps=60,
+        countdown_seconds=0,
+    )
+
+    host = tk.Toplevel(tk_root)  # type: ignore[arg-type]
+    host.withdraw()
+    window = MainWindow(
+        root=cast(tk.Tk, host),
+        i18n=ctx.i18n,
+        settings_store=ctx.settings_store,
+        settings=ctx.settings,
+        capture_service=service,
+        session_manager=ctx.session_manager,
+        recording_controller=controller,
+    )
+    try:
+        cv = window.capture_view
+        cv.apply_selected_area(Region(0, 0, 64, 48))
+        cv.start_recording()
+        assert cv.recording_bar.winfo_manager() == "pack"
+        assert cv.recording_bar.state == RecordingState.RECORDING
+
+        # Aguarda a worker thread falhar e voltar para IDLE antes de executar _poll_tick
+        deadline = time.monotonic() + 3.0
+        while controller.state != RecordingState.IDLE and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert controller.state == RecordingState.IDLE
+
+        # Simula um unico _poll_tick quando o controller ja esta IDLE: deve drenar o erro!
+        cv._poll_tick()
+        host.update()
+
+        assert "display lost" in window._error_lbl.cget("text")
+        assert not cv.recording_bar.winfo_manager()
+        assert not cv._record_btn.instate(["disabled"])
         assert list(tmp_path.glob(f"{SESSION_DIR_PREFIX}*")) == []
     finally:
         if host.winfo_exists():
