@@ -21,7 +21,7 @@
       "prioridade": "alta",
       "estimativa": "M",
       "depende_de": [],
-      "status": "em_qa",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
@@ -90,6 +90,13 @@
           "de": "em_revisao",
           "para": "em_qa",
           "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 19:56",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
           "nota": ""
         }
       ]
@@ -527,6 +534,28 @@
       "historico": [
         {
           "quando": "2026-11-28 19:21",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-003",
+      "tipo": "bug",
+      "titulo": "Resumo do alvo no modo Tela inteira exibe resolucao duplicada entre parenteses",
+      "historia": "H-001",
+      "severidade": "baixa",
+      "passos": "1. Abrir o LiteGif e selecionar modo Tela inteira. 2. Observar o texto de resumo do alvo no rodape da CaptureView.",
+      "esperado": "Exibir o nome do monitor e suas dimensoes uma unica vez (ex.: Alvo pronto: Monitor 1 — Principal (1920 x 1080 px)).",
+      "obtido": "Exibe a resolucao repetida duas vezes: Alvo pronto: Monitor 1 — Principal (1920x1080) (1920 x 1080 px).",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-28 19:56",
           "de": null,
           "para": "detalhada",
           "agente": "Analista de QA",

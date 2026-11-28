@@ -1,0 +1,20 @@
+{
+  "quando": "2026-11-28 19:54",
+  "etapa": "qa",
+  "id": "H-001",
+  "resultado": "FALHOU",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/run_venv.py -m ruff check src tests scripts",
+      "codigo": 0,
+      "saida_final": "All checks passed!\n"
+    },
+    {
+      "passo": "teste",
+      "comando": "python scripts/run_venv.py -m pytest -q",
+      "codigo": 1,
+      "saida_final": ".........F.............................................................. [ 69%]\n................................                                         [100%]\n================================== FAILURES ===================================\n______________ test_ct_h001_07_overlay_cancel_escape_and_reopen _______________\n\nisolated_config_dir = WindowsPath('C:/Users/XPS/AppData/Roaming/OpenBot/provider-temp/antigravity/run-0EZZoM/pytest-of-XPS/pytest-0/test_ct_h001_07_overlay_cancel0/config')\ntk_root = <tkinter.Tk object .>\n\n    def test_ct_h001_07_overlay_cancel_escape_and_reopen(\n        isolated_config_dir: Path,\n        tk_root: tk.Tk,\n    ) -> None:\n        \"\"\"CT-H-001-07 (CA-1): Esc cancela overlay preservando alvo; reabrir fecha overlay anterior.\"\"\"\n        host, window, service, _ = _build_main_window(\n            tk_root,\n            isolated_config_dir,\n            monitors=[\n                MonitorInfo(id=1, name=\"Monitor 1\", region=Region(0, 0, 800, 600), is_primary=True)\n            ],\n        )\n        try:\n            cv = window.capture_view\n            cv.select_mode(CaptureMode.AREA)\n            initial = Region(20, 20, 200, 120)\n            cv.apply_selected_area(initial)\n            assert service.current_target is not None\n    \n            # Abre overlay e cancela via evento real de teclado <Escape>.\n            cv.open_area_selector()\n            ov1 = cv._active_overlay\n            assert ov1 is not None\n            host.update()\n            ov1.canvas.event_generate(\"<Escape>\")\n            host.update()\n    \n>           assert cv._active_overlay is None\nE           assert <litegif.ui.area_overlay.AreaSelectionOverlay object at 0x000001E730BB1970> is None\nE            +  where <litegif.ui.area_overlay.AreaSelectionOverlay object at 0x000001E730BB1970> = <litegif.ui.capture_view.CaptureView object .!toplevel11.!frame.!frame3.!captureview>._active_overlay\n\ntests\\acceptance\\test_h001_capture_mode.py:438: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/acceptance/test_h001_capture_mode.py::test_ct_h001_07_overlay_cancel_escape_and_reopen\n"
+    }
+  ]
+}

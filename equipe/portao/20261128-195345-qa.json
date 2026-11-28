@@ -1,0 +1,14 @@
+{
+  "quando": "2026-11-28 19:53",
+  "etapa": "qa",
+  "id": "H-001",
+  "resultado": "FALHOU",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/run_venv.py -m ruff check src tests scripts",
+      "codigo": 1,
+      "saida_final": "E501 Line too long (104 > 100)\n   --> tests\\acceptance\\test_h001_capture_mode.py:151:101\n    |\n149 |         tk_root,\n150 |         isolated_config_dir,\n151 |         monitors=[MonitorInfo(id=1, name=\"Monitor 1\", region=Region(0, 0, 1280, 720), is_primary=True)],\n    |                                                                                                     ^^^^\n152 |     )\n153 |     started: list[CaptureTarget] = []\n    |\n\nE501 Line too long (103 > 100)\n   --> tests\\acceptance\\test_h001_capture_mode.py:297:101\n    |\n296 |     # Cenario 2: computador com apenas 1 monitor.\n297 |     single_mon = [MonitorInfo(id=1, name=\"Monitor 1\", region=Region(0, 0, 1366, 768), is_primary=True)]\n    |                                                                                                     ^^^\n298 |     host2, win2, svc2, _ = _build_main_window(\n299 |         tk_root,\n    |\n\nE501 Line too long (103 > 100)\n   --> tests\\acceptance\\test_h001_capture_mode.py:415:101\n    |\n413 |         tk_root,\n414 |         isolated_config_dir,\n415 |         monitors=[MonitorInfo(id=1, name=\"Monitor 1\", region=Region(0, 0, 800, 600), is_primary=True)],\n    |                                                                                                     ^^^\n416 |     )\n417 |     try:\n    |\n\nFound 3 errors.\n"
+    }
+  ]
+}
