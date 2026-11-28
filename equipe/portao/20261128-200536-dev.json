@@ -1,0 +1,14 @@
+{
+  "quando": "2026-11-28 20:05",
+  "etapa": "dev",
+  "id": "H-002",
+  "resultado": "FALHOU",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/run_venv.py -m ruff check src tests scripts",
+      "codigo": 1,
+      "saida_final": "invalid-syntax: missing closing quote in string literal\n   --> src\\litegif\\core\\session.py:144:69\n    |\n142 |         try:\n143 |             tmp_path.write_text(\n144 |                 json.dumps(payload, ensure_ascii=False, indent=2) + \"\n    |                                                                     ^\n145 | \",\n146 |                 encoding=\"utf-8\",\n    |\n\ninvalid-syntax: missing closing quote in string literal\n   --> src\\litegif\\core\\session.py:145:1\n    |\n143 |             tmp_path.write_text(\n144 |                 json.dumps(payload, ensure_ascii=False, indent=2) + \"\n145 | \",\n    | ^^\n146 |                 encoding=\"utf-8\",\n147 |             )\n    |\n\ninvalid-syntax: Expected `,`, found identifier\n   --> src\\litegif\\core\\session.py:146:17\n    |\n144 |                 json.dumps(payload, ensure_ascii=False, indent=2) + \"\n145 | \",\n146 |                 encoding=\"utf-8\",\n    |                 ^^^^^^^^\n147 |             )\n148 |             tmp_path.replace(manifest_path)\n    |\n\nE501 Line too long (102 > 100)\n   --> src\\litegif\\core\\session.py:200:101\n    |\n199 |         if not session_dir.name.startswith(SESSION_DIR_PREFIX):\n200 |             logger.warning(\"Recusada limpeza de diretorio fora do prefixo de sessao: %s\", session_dir)\n    |                                                                                                     ^^\n201 |             return False\n    |\n\nFound 4 errors.\n"
+    }
+  ]
+}

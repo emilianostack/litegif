@@ -124,27 +124,27 @@
       "depende_de": [
         "H-001"
       ],
-      "status": "detalhada",
+      "status": "em_revisao",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Implementar SessionManager em src/litegif/core/session.py (pasta temporaria litegif-session-*, frames PNG + manifest.json, limpeza de sessao e limpeza de pastas orfas na abertura) + testes em tests/test_session.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar RecordingController e CaptureWorker em src/litegif/core/capture.py (contagem regressiva de 3s cancelavel, captura em thread com timestamps reais em ms, parada segura, cancelamento com limpeza e tratamento de erro de disco) + testes em tests/test_recording.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Implementar indicador/barra de gravacao (contagem regressiva, status gravando, tempo decorrido, botoes Parar e Cancelar) em src/litegif/ui/capture_view.py e widgets.py, transicionando para edicao ao parar e voltando a captura ao cancelar",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Integrar limpeza de temporarios no encerramento da janela (WM_DELETE_WINDOW e atexit) em src/litegif/app.py e main_window.py + chaves pt-BR.json/en.json e teste de zero arquivos orfaos em tests/test_recording.py",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -154,6 +154,20 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        },
+        {
+          "quando": "2026-11-28 19:59",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 20:08",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
         }
       ]
     },
