@@ -1,4 +1,4 @@
-"""Cache LRU de quadros e controlador de pre-visualizacao da tela de edicao (H-003)."""
+"""Cache LRU de quadros e controlador de pre-visualizacao integrado a TimelineState."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from PIL import Image
 
 from litegif.core.errors import LiteGifError
 from litegif.core.models import FrameInfo, RecordingSession
+from litegif.core.timeline import TimelineState
 
 logger = logging.getLogger(__name__)
 
@@ -100,16 +101,18 @@ class FrameCache:
 
 
 class PlaybackController:
-    """Controla reproducao, pausa, seek por tempo/indice/ratio e cache de quadros."""
+    """Controla reproducao, pausa, seek e cortes nao destrutivos da pre-visualizacao."""
 
     def __init__(
         self,
         session: RecordingSession,
         *,
+        timeline: TimelineState | None = None,
         frame_cache: FrameCache | None = None,
         loop: bool = True,
     ) -> None:
         self._session = session
+        self._timeline = timeline or TimelineState(session)
         self._frame_cache = frame_cache or FrameCache()
         self._loop = loop
         self._current_index: int = 0
@@ -120,12 +123,16 @@ class PlaybackController:
         return self._session
 
     @property
+    def timeline(self) -> TimelineState:
+        return self._timeline
+
+    @property
     def frame_cache(self) -> FrameCache:
         return self._frame_cache
 
     @property
     def frames(self) -> list[FrameInfo]:
-        return self._session.frames
+        return self._timeline.active_frames()
 
     @property
     def frame_count(self) -> int:
@@ -133,7 +140,11 @@ class PlaybackController:
 
     @property
     def total_duration_ms(self) -> int:
-        return sum(f.duration_ms for f in self.frames)
+        return self._timeline.effective_duration_ms
+
+    @property
+    def original_duration_ms(self) -> int:
+        return self._timeline.original_duration_ms
 
     @property
     def is_playing(self) -> bool:
@@ -160,6 +171,15 @@ class PlaybackController:
         return sum(f.duration_ms for f in frames[:idx])
 
     @property
+    def current_original_time_ms(self) -> int:
+        """Instante do quadro atual na linha do tempo original (para posicionar o cursor)."""
+        spans = self._timeline.active_frame_spans()
+        if not spans:
+            return 0
+        idx = min(max(0, self._current_index), len(spans) - 1)
+        return spans[idx][1]
+
+    @property
     def progress_ratio(self) -> float:
         count = self.frame_count
         if count <= 1:
@@ -170,6 +190,36 @@ class PlaybackController:
         if self._current_index >= count - 1:
             return 1.0
         return min(1.0, max(0.0, self.current_time_ms / total))
+
+    @property
+    def original_progress_ratio(self) -> float:
+        """Posicao normalizada do cursor sobre a barra original [0.0, 1.0]."""
+        spans = self._timeline.active_frame_spans()
+        if len(spans) <= 1:
+            if not spans or self.original_duration_ms <= 0:
+                return 0.0
+            return min(1.0, max(0.0, spans[0][1] / self.original_duration_ms))
+        orig_total = self.original_duration_ms
+        if orig_total <= 0:
+            return 0.0
+        idx = min(max(0, self._current_index), len(spans) - 1)
+        if not self._timeline.has_edits and idx == len(spans) - 1:
+            return 1.0
+        if idx == len(spans) - 1:
+            return min(1.0, max(0.0, self._timeline.trim_end_ms / orig_total))
+        return min(1.0, max(0.0, spans[idx][1] / orig_total))
+
+    def sync_to_timeline(self) -> None:
+        """Mantem o indice atual valido apos aplicar, desfazer ou restaurar cortes."""
+        count = self.frame_count
+        if count == 0:
+            self._current_index = 0
+            self._is_playing = False
+            return
+        if self._current_index >= count:
+            self._current_index = count - 1
+        elif self._current_index < 0:
+            self._current_index = 0
 
     def play(self) -> bool:
         if self.frame_count == 0:
@@ -228,8 +278,30 @@ class PlaybackController:
             return self.seek_index(len(frames) - 1)
         return self.seek_time_ms(round(clamped * self.total_duration_ms))
 
+    def seek_original_ratio(self, ratio: float) -> FrameInfo | None:
+        """Faz seek usando coordenada da barra original, pulando trechos removidos/trim."""
+        if not self._timeline.has_edits:
+            return self.seek_ratio(ratio)
+        spans = self._timeline.active_frame_spans()
+        if not spans:
+            self._current_index = 0
+            return None
+        clamped = min(1.0, max(0.0, float(ratio)))
+        target_ms = round(clamped * self.original_duration_ms)
+        if target_ms <= self._timeline.trim_start_ms:
+            return self.seek_index(0)
+        if target_ms >= self._timeline.trim_end_ms:
+            return self.seek_index(len(spans) - 1)
+        for idx, (_frame, f_start, f_end) in enumerate(spans):
+            if f_start <= target_ms < f_end:
+                return self.seek_index(idx)
+            if f_start > target_ms:
+                # Caiu dentro de um corte no meio: pula para o proximo quadro ativo
+                return self.seek_index(idx)
+        return self.seek_index(len(spans) - 1)
+
     def advance_frame(self) -> tuple[FrameInfo | None, int]:
-        """Avanca para o proximo quadro durante reproducao e retorna (frame, delay_ms)."""
+        """Avanca para o proximo quadro ativo durante reproducao e retorna (frame, delay_ms)."""
         frames = self.frames
         if not frames:
             self._is_playing = False
