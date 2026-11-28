@@ -26,5 +26,21 @@
   "error.area.too_small": "Selecione uma área de pelo menos {min_px}x{min_px} pixels.",
   "error.permission.screen_recording": "Permissão de gravação de tela necessária. Habilite o LiteGif nas configurações de privacidade do sistema e tente novamente.",
   "error.timeline.empty": "É preciso manter ao menos um trecho válido na gravação.",
-  "error.save.failed": "Não foi possível salvar o arquivo GIF: {reason}"
+  "error.save.failed": "Não foi possível salvar o arquivo GIF: {reason}",
+  "capture.action.refresh": "Atualizar",
+  "capture.area.select_btn": "Selecionar área",
+  "capture.area.none": "Nenhuma área selecionada",
+  "capture.area.selected": "Área selecionada: {width} x {height} px (x={left}, y={top})",
+  "capture.overlay.hint": "Arraste para selecionar a área da tela — pressione Esc para cancelar",
+  "capture.window.label": "Janela:",
+  "capture.window.empty": "Nenhuma janela aberta disponível",
+  "capture.screen.label": "Monitor:",
+  "capture.screen.empty": "Nenhum monitor encontrado",
+  "capture.screen.item": "Monitor {id} ({width}x{height})",
+  "capture.screen.item_primary": "Monitor {id} — Principal ({width}x{height})",
+  "capture.target.none": "Alvo: não definido",
+  "capture.target.ready": "Alvo pronto: {label} ({width} x {height} px)",
+  "capture.status.target_ready": "Alvo pronto para gravar ({width} x {height} px)",
+  "error.capture.no_target": "Selecione uma área, janela ou monitor antes de iniciar a gravação.",
+  "error.capture.failed": "Não foi possível capturar a tela: {reason}"
 }

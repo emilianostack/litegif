@@ -28,6 +28,17 @@ class Region:
 
 
 @dataclass(frozen=True, slots=True)
+class CaptureTarget:
+    """Alvo de captura selecionado e validado (area, janela ou monitor)."""
+
+    mode: CaptureMode
+    region: Region
+    label: str = ""
+    window_id: int | None = None
+    monitor_id: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class QualityProfile:
     """Predefinicao de qualidade para geracao de GIF leve."""
 

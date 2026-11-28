@@ -21,32 +21,32 @@
       "prioridade": "alta",
       "estimativa": "M",
       "depende_de": [],
-      "status": "detalhada",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Implementar adaptador ScreenCapturer com mss (multi-monitor e suporte a escala DPI) em src/litegif/platform/screen.py + testes unitarios com mock em tests/test_platform_screen.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar WindowProvider e PermissionChecker por SO em src/litegif/platform/windows_os.py (Win32 EnumWindows/DWM), src/litegif/platform/macos_os.py (CoreGraphics CGPreflightScreenCaptureAccess e lista de janelas) e factory.py + testes com mocks em tests/test_platform_os.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Implementar servico de selecao e validacao de alvo de captura (area >= 16x16 px, janela, monitor e erro traduzivel de permissao) em src/litegif/core/capture.py + testes em tests/test_capture_target.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Implementar overlay de selecao de area recortada (arraste de retangulo, dimensoes em px e cancelamento por Esc) em src/litegif/ui/area_overlay.py + testes de normalizacao de retangulo em tests/test_area_overlay.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T5",
           "descricao": "Implementar CaptureView (selecao Area/Janela/Tela inteira, lista de janelas e monitores, mensagens claras de permissao/area) em src/litegif/ui/capture_view.py, integrando em main_window.py e chaves pt-BR.json/en.json",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -56,6 +56,48 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        },
+        {
+          "quando": "2026-11-28 19:30",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 19:39",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 19:44",
+          "de": "em_revisao",
+          "para": "em_dev",
+          "agente": "Revisor de Codigo",
+          "nota": "Corrigir geometry com coordenadas negativas em area_overlay.py e passagem segura de wintypes.HWND 64-bit em windows_os.py"
+        },
+        {
+          "quando": "2026-11-28 19:46",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 19:48",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 19:56",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": ""
         }
       ]
     },
@@ -492,6 +534,28 @@
       "historico": [
         {
           "quando": "2026-11-28 19:21",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-003",
+      "tipo": "bug",
+      "titulo": "Resumo do alvo no modo Tela inteira exibe resolucao duplicada entre parenteses",
+      "historia": "H-001",
+      "severidade": "baixa",
+      "passos": "1. Abrir o LiteGif e selecionar modo Tela inteira. 2. Observar o texto de resumo do alvo no rodape da CaptureView.",
+      "esperado": "Exibir o nome do monitor e suas dimensoes uma unica vez (ex.: Alvo pronto: Monitor 1 — Principal (1920 x 1080 px)).",
+      "obtido": "Exibe a resolucao repetida duas vezes: Alvo pronto: Monitor 1 — Principal (1920x1080) (1920 x 1080 px).",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-28 19:56",
           "de": null,
           "para": "detalhada",
           "agente": "Analista de QA",

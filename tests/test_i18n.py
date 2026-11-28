@@ -9,6 +9,7 @@ import string
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
+from typing import cast
 
 import pytest
 
@@ -238,12 +239,9 @@ def test_i18n_service_handles_settings_save_oserror_gracefully(
 
 def test_main_window_switches_language_immediately_across_labels_buttons_errors_and_views(
     isolated_config_dir: Path,
+    tk_root: tk.Tk,
 ) -> None:
-    try:
-        root = tk.Tk()
-    except tk.TclError as exc:
-        pytest.skip(f"Ambiente sem display grafico para Tkinter: {exc}")
-
+    root = cast(tk.Tk, tk.Toplevel(tk_root))
     root.withdraw()
 
     class SampleChildView(ttk.Frame):
@@ -327,7 +325,7 @@ def test_main_window_switches_language_immediately_across_labels_buttons_errors_
     ctx.i18n.set_language("pt-BR", persist=False)
 
     # Reabre nova janela em SO pt_BR: mantem idioma persistido ("en").
-    root2 = tk.Tk()
+    root2 = cast(tk.Tk, tk.Toplevel(tk_root))
     root2.withdraw()
     try:
         ctx2 = create_app_context(isolated_config_dir, system_locale="pt_BR")
