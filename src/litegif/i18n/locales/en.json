@@ -26,5 +26,21 @@
   "error.area.too_small": "Please select an area of at least {min_px}x{min_px} pixels.",
   "error.permission.screen_recording": "Screen Recording permission is required. Enable LiteGif in system privacy settings and try again.",
   "error.timeline.empty": "You must keep at least one valid segment in the recording.",
-  "error.save.failed": "Could not save the GIF file: {reason}"
+  "error.save.failed": "Could not save the GIF file: {reason}",
+  "capture.action.refresh": "Refresh",
+  "capture.area.select_btn": "Select area",
+  "capture.area.none": "No area selected",
+  "capture.area.selected": "Selected area: {width} x {height} px (x={left}, y={top})",
+  "capture.overlay.hint": "Drag to select screen area — press Esc to cancel",
+  "capture.window.label": "Window:",
+  "capture.window.empty": "No open windows available",
+  "capture.screen.label": "Monitor:",
+  "capture.screen.empty": "No monitors found",
+  "capture.screen.item": "Monitor {id} ({width}x{height})",
+  "capture.screen.item_primary": "Monitor {id} — Primary ({width}x{height})",
+  "capture.target.none": "Target: not set",
+  "capture.target.ready": "Target ready: {label} ({width} x {height} px)",
+  "capture.status.target_ready": "Target ready to record ({width} x {height} px)",
+  "error.capture.no_target": "Select an area, window, or monitor before starting the recording.",
+  "error.capture.failed": "Could not capture the screen: {reason}"
 }

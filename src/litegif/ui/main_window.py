@@ -6,9 +6,11 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Protocol
 
+from litegif.core.capture import CaptureTargetService
 from litegif.core.errors import LiteGifError
 from litegif.core.i18n import I18nService
 from litegif.core.settings import AppSettings, SettingsStore
+from litegif.ui.capture_view import CaptureView
 from litegif.ui.theme import apply_theme
 
 
@@ -27,11 +29,13 @@ class MainWindow:
         i18n: I18nService,
         settings_store: SettingsStore,
         settings: AppSettings,
+        capture_service: CaptureTargetService | None = None,
     ) -> None:
         self.root = root
         self.i18n = i18n
         self.settings_store = settings_store
         self.settings = settings
+        self.capture_service = capture_service or CaptureTargetService.from_platform()
 
         self._views: list[Translatable] = []
         self._label_to_lang: dict[str, str] = {}
@@ -85,6 +89,17 @@ class MainWindow:
 
         self._content_frame = ttk.Frame(self._container)
         self._content_frame.pack(fill="both", expand=True, pady=(0, 12))
+
+        self.capture_view = CaptureView(
+            self._content_frame,
+            i18n=self.i18n,
+            capture_service=self.capture_service,
+            on_error=self.show_error,
+            on_clear_error=self.clear_error,
+            on_status=self.set_status,
+        )
+        self.capture_view.pack(fill="both", expand=True)
+        self.register_view(self.capture_view)
 
         self._status_lbl = ttk.Label(self._container)
         self._status_lbl.pack(anchor="w")
