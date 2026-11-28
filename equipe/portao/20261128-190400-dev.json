@@ -1,0 +1,14 @@
+{
+  "quando": "2026-11-28 19:04",
+  "etapa": "dev",
+  "id": null,
+  "resultado": "FALHOU",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/run_venv.py -m ruff check src tests scripts",
+      "codigo": 1,
+      "saida_final": "F401 [*] `sys` imported but unused\n --> scripts\\setup_env.py:7:8\n  |\n5 | import os\n6 | import subprocess\n7 | import sys\n  |        ^^^\n8 | import venv\n9 | from pathlib import Path\n  |\nhelp: Remove unused import: `sys`\n  |\n6 | import subprocess\n  - import sys\n7 | import venv\n  |\n\ninvalid-syntax: missing closing quote in string literal\n  --> src\\litegif\\core\\settings.py:70:74\n   |\n68 |         tmp_path = self.config_path.with_suffix(\".json.tmp\")\n69 |         tmp_path.write_text(\n70 |             json.dumps(asdict(settings), ensure_ascii=False, indent=2) + \"\n   |                                                                          ^\n71 | \",\n72 |             encoding=\"utf-8\",\n   |\n\ninvalid-syntax: missing closing quote in string literal\n  --> src\\litegif\\core\\settings.py:71:1\n   |\n69 |         tmp_path.write_text(\n70 |             json.dumps(asdict(settings), ensure_ascii=False, indent=2) + \"\n71 | \",\n   | ^^\n72 |             encoding=\"utf-8\",\n73 |         )\n   |\n\ninvalid-syntax: Expected `,`, found identifier\n  --> src\\litegif\\core\\settings.py:72:13\n   |\n70 |             json.dumps(asdict(settings), ensure_ascii=False, indent=2) + \"\n71 | \",\n72 |             encoding=\"utf-8\",\n   |             ^^^^^^^^\n73 |         )\n74 |         tmp_path.replace(self.config_path)\n   |\n\nFound 4 errors.\n[*] 1 fixable with `--fix`.\n"
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 {
   "nome": "LiteGif",
   "criado_em": "2026-11-28 18:48",
-  "fase": "descoberta",
-  "versao": "0.0.0",
+  "fase": "arquitetura",
+  "versao": "0.1.0",
   "comandos": {
-    "instalar": "",
-    "lint": "",
-    "teste": "",
-    "build": "",
+    "instalar": "python scripts/setup_env.py",
+    "lint": "python scripts/run_venv.py -m ruff check src tests scripts",
+    "teste": "python scripts/run_venv.py -m pytest -q",
+    "build": "python scripts/run_venv.py scripts/build_check.py",
     "aceitacao": ""
   },
   "pasta_comandos": ".",

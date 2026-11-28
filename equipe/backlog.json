@@ -1,4 +1,431 @@
 {
   "projeto": "litegif",
-  "itens": []
+  "itens": [
+    {
+      "id": "H-001",
+      "tipo": "historia",
+      "titulo": "Selecionar modo de captura (area, janela ou tela inteira)",
+      "como": "pessoa usuaria",
+      "quero": "escolher gravar uma area recortada, uma janela especifica ou a tela inteira",
+      "para": "capturar exatamente o trecho de tela que desejo demonstrar",
+      "criterios": [
+        "Dado que abri o LiteGif, quando escolho o modo Area recortada e arrasto um retangulo na tela, entao a regiao fica destacada com suas dimensoes em pixels pronta para gravar",
+        "Dado que escolho o modo Janela especifica, quando seleciono uma janela aberta da lista, entao essa janela fica definida como alvo da gravacao",
+        "Dado que escolho o modo Tela inteira em um computador com um ou mais monitores, quando escolho o monitor desejado, entao ele fica definido como alvo da gravacao",
+        "Dado que falta permissao de gravacao de tela no sistema ou a area selecionada e menor que o minimo valido (16x16 px), quando tento iniciar, entao o LiteGif nao trava e mostra mensagem clara no idioma ativo explicando como corrigir"
+      ],
+      "requisitos": [
+        "RF-01",
+        "RNF-05"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [],
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Implementar adaptador ScreenCapturer com mss (multi-monitor e suporte a escala DPI) em src/litegif/platform/screen.py + testes unitarios com mock em tests/test_platform_screen.py",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Implementar WindowProvider e PermissionChecker por SO em src/litegif/platform/windows_os.py (Win32 EnumWindows/DWM), src/litegif/platform/macos_os.py (CoreGraphics CGPreflightScreenCaptureAccess e lista de janelas) e factory.py + testes com mocks em tests/test_platform_os.py",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Implementar servico de selecao e validacao de alvo de captura (area >= 16x16 px, janela, monitor e erro traduzivel de permissao) em src/litegif/core/capture.py + testes em tests/test_capture_target.py",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Implementar overlay de selecao de area recortada (arraste de retangulo, dimensoes em px e cancelamento por Esc) em src/litegif/ui/area_overlay.py + testes de normalizacao de retangulo em tests/test_area_overlay.py",
+          "feita": false
+        },
+        {
+          "id": "T5",
+          "descricao": "Implementar CaptureView (selecao Area/Janela/Tela inteira, lista de janelas e monitores, mensagens claras de permissao/area) em src/litegif/ui/capture_view.py, integrando em main_window.py e chaves pt-BR.json/en.json",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-11-28 19:04",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        }
+      ]
+    },
+    {
+      "id": "H-002",
+      "tipo": "historia",
+      "titulo": "Iniciar, acompanhar, parar e cancelar gravacao da tela",
+      "como": "pessoa usuaria",
+      "quero": "iniciar a gravacao com aviso curto, ver o tempo decorrido e parar ou cancelar quando quiser",
+      "para": "registrar o exemplo de funcionamento com controle e totalmente offline",
+      "criterios": [
+        "Dado um alvo de captura selecionado, quando clico em Gravar, entao o aplicativo mostra contagem regressiva de 3 segundos e inicia a captura de quadros localmente sem usar internet",
+        "Dado que a gravacao esta em andamento, quando os segundos passam, entao o aplicativo exibe indicador visivel de gravacao com tempo decorrido e botoes Parar e Cancelar",
+        "Dado que a gravacao esta em andamento, quando clico em Parar, entao a captura e encerrada imediatamente e os quadros gravados sao enviados para a tela de edicao",
+        "Dado que a gravacao esta na contagem regressiva ou em andamento, quando clico em Cancelar, entao os arquivos temporarios sao apagados e volto a tela inicial sem gerar GIF"
+      ],
+      "requisitos": [
+        "RF-02",
+        "RNF-02",
+        "RNF-04"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-001"
+      ],
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Implementar SessionManager em src/litegif/core/session.py (pasta temporaria litegif-session-*, frames PNG + manifest.json, limpeza de sessao e limpeza de pastas orfas na abertura) + testes em tests/test_session.py",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Implementar RecordingController e CaptureWorker em src/litegif/core/capture.py (contagem regressiva de 3s cancelavel, captura em thread com timestamps reais em ms, parada segura, cancelamento com limpeza e tratamento de erro de disco) + testes em tests/test_recording.py",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Implementar indicador/barra de gravacao (contagem regressiva, status gravando, tempo decorrido, botoes Parar e Cancelar) em src/litegif/ui/capture_view.py e widgets.py, transicionando para edicao ao parar e voltando a captura ao cancelar",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Integrar limpeza de temporarios no encerramento da janela (WM_DELETE_WINDOW e atexit) em src/litegif/app.py e main_window.py + chaves pt-BR.json/en.json e teste de zero arquivos orfaos em tests/test_recording.py",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-11-28 19:04",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        }
+      ]
+    },
+    {
+      "id": "H-003",
+      "tipo": "historia",
+      "titulo": "Pre-visualizar gravacao na tela de edicao",
+      "como": "pessoa usuaria",
+      "quero": "assistir a gravacao logo apos parar e navegar pela linha do tempo",
+      "para": "conferir o resultado antes de cortar, anotar e exportar o GIF",
+      "criterios": [
+        "Dado que parei uma gravacao valida, quando a tela de edicao abre, entao vejo a pre-visualizacao da captura, a duracao total e a linha do tempo interativa",
+        "Dado que estou na tela de edicao, quando clico em Reproduzir ou Pausar ou arrasto o cursor na linha do tempo, entao a imagem exibida acompanha exatamente o instante selecionado",
+        "Dado que nao quero usar a gravacao atual, quando clico em Descartar e confirmo, entao os arquivos temporarios sao removidos e volto para a tela de captura"
+      ],
+      "requisitos": [
+        "RF-03",
+        "RNF-04"
+      ],
+      "prioridade": "alta",
+      "estimativa": "P",
+      "depende_de": [
+        "H-002"
+      ],
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Implementar FrameCache (LRU ate 30 quadros) e PlaybackController (reproduzir, pausar, seek na linha do tempo e duracao total) em src/litegif/core/playback.py + testes em tests/test_playback.py",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Implementar EditorView em src/litegif/ui/editor_view.py e linha do tempo interativa em src/litegif/ui/widgets.py (canvas de pre-visualizacao, Play/Pause, duracao e cursor arrastavel) + chaves pt-BR.json/en.json",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Implementar acao Descartar com confirmacao na EditorView (apagando temporarios via SessionManager e retornando a CaptureView) + testes de integracao headless em tests/test_playback.py",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-11-28 19:04",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        }
+      ]
+    },
+    {
+      "id": "H-004",
+      "tipo": "historia",
+      "titulo": "Fazer cortes na gravacao (inicio, fim e trechos do meio)",
+      "como": "pessoa usuaria",
+      "quero": "cortar o inicio e o fim da gravacao e remover trechos indesejados do meio",
+      "para": "deixar o GIF objetivo, limpo e com arquivo menor",
+      "criterios": [
+        "Dado uma gravacao aberta no editor, quando movo os marcadores de inicio e fim na linha do tempo, entao a pre-visualizacao reproduz apenas o trecho mantido e atualiza a duracao",
+        "Dado uma gravacao aberta no editor, quando seleciono um intervalo no meio e clico em Remover trecho, entao esse segmento e pulado na pre-visualizacao e omitido na exportacao",
+        "Dado que apliquei cortes, quando clico em Desfazer ou Restaurar original, entao os trechos removidos voltam a ficar disponiveis sem precisar gravar novamente",
+        "Dado que tento remover todo o conteudo deixando duracao zero ou nenhum quadro restante, quando confirmo o corte, entao o aplicativo bloqueia a acao e informa que e preciso manter ao menos um trecho valido"
+      ],
+      "requisitos": [
+        "RF-04"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-003"
+      ],
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Implementar TimelineState e CutRange em src/litegif/core/timeline.py (trim inicio/fim, remocao de trechos do meio, mesclagem de intervalos e calculo de quadros ativos/duracao) + testes unitarios em tests/test_timeline.py",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Implementar historico de Desfazer, Restaurar original e validacao bloqueando corte que deixe duracao zero ou zero quadros (LiteGifError error.timeline.empty) em src/litegif/core/timeline.py + testes em tests/test_timeline.py",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Integrar TimelineState ao PlaybackController em src/litegif/core/playback.py para pular trechos removidos e respeitar trim na pre-visualizacao + testes em tests/test_playback.py",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Atualizar TimelineCanvas (src/litegif/ui/widgets.py) e EditorView (src/litegif/ui/editor_view.py) com marcadores arrastaveis de inicio/fim, selecao e botao Remover trecho, Desfazer, Restaurar original e mensagens em pt-BR.json/en.json",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-11-28 19:04",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        }
+      ]
+    },
+    {
+      "id": "H-005",
+      "tipo": "historia",
+      "titulo": "Adicionar e editar anotacoes simples (texto, seta e retangulo)",
+      "como": "pessoa usuaria",
+      "quero": "inserir texto, seta ou retangulo de destaque sobre trechos da gravacao",
+      "para": "destacar passos importantes e explicar o funcionamento da tela no proprio GIF",
+      "criterios": [
+        "Dado uma gravacao no editor, quando adiciono uma anotacao de texto, seta ou retangulo, entao ela aparece sobre a pre-visualizacao podendo ser movida, redimensionada e ter a cor trocada",
+        "Dado uma anotacao criada, quando defino o tempo de inicio e fim ou marco Exibir no GIF inteiro, entao a anotacao aparece na pre-visualizacao e no GIF exportado apenas nos quadros desse intervalo",
+        "Dado uma anotacao selecionada, quando clico em Remover, entao ela desaparece imediatamente da pre-visualizacao e nao e gravada no GIF final",
+        "Dado que tento confirmar uma anotacao de texto sem nenhum caractere, quando saio da edicao do texto, entao o aplicativo nao cria um elemento vazio quebrado e orienta ou descarta a anotacao"
+      ],
+      "requisitos": [
+        "RF-05"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-003"
+      ],
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Implementar modelos e AnnotationStore (text, arrow, rect; cor, posicao/tamanho, intervalo start_ms/end_ms ou full_gif; validacao contra texto vazio) em src/litegif/core/annotations.py + testes unitarios em tests/test_annotations.py",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Implementar FrameRenderer com PIL.ImageDraw em src/litegif/core/renderer.py para renderizar texto, seta e retangulo somente nos quadros do intervalo definido + testes de renderizacao em tests/test_renderer.py",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Implementar edicao direta no canvas da EditorView (inserir texto/seta/retangulo, selecionar, mover, redimensionar com alcas e descartar/orientar texto vazio) em src/litegif/ui/editor_view.py",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Implementar controles de propriedades de anotacao (cor, tempo inicio/fim, Exibir no GIF inteiro e Remover) em src/litegif/ui/editor_view.py + chaves pt-BR.json/en.json",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-11-28 19:04",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        }
+      ]
+    },
+    {
+      "id": "H-006",
+      "tipo": "historia",
+      "titulo": "Escolher qualidade e controlar leveza do GIF",
+      "como": "pessoa usuaria",
+      "quero": "selecionar um perfil simples de qualidade e ver o tamanho do arquivo GIF",
+      "para": "garantir que o GIF final fique leve sem precisar configurar parametros tecnicos complexos",
+      "criterios": [
+        "Dado uma gravacao no editor, quando escolho entre os perfis Leve, Equilibrado e Alta, entao o aplicativo aplica a configuracao correspondente de escala, quadros por segundo e otimizacao de cores e mostra o tamanho estimado ou gerado do GIF",
+        "Dado que abro os ajustes basicos de exportacao, quando altero a taxa de quadros ou a escala (ex.: 50%, 75%, 100%), entao o novo ajuste e aplicado na geracao do GIF",
+        "Dado uma mesma gravacao de referencia, quando gero o GIF no perfil Leve e no perfil Alta, entao ambos produzem arquivos GIF validos e o perfil Leve resulta em arquivo comprovadamente menor que o perfil Alta",
+        "Dado que a geracao do GIF esta em andamento, quando clico em Cancelar geracao, entao o processo e interrompido com seguranca sem travar a interface"
+      ],
+      "requisitos": [
+        "RF-06",
+        "RNF-03"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-003"
+      ],
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Expandir src/litegif/core/profiles.py com overrides opcionais de FPS e escala (50%, 75%, 100%) e estimador rapido de tamanho de GIF + testes em tests/test_profiles.py",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Implementar GifEncoder em src/litegif/core/gif_encoder.py (aplicar TimelineState, reamostragem FPS, redimensionamento LANCZOS, FrameRenderer, deduplicacao de quadros consecutivos, quantizacao por perfil e compressao LZW otimizada)",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Implementar cancelamento cooperativo seguro (threading.Event + limpeza de arquivo parcial) e progresso em src/litegif/core/gif_encoder.py + testes em tests/test_gif_encoder.py validando RNF-03 (perfil Leve <= 50% do perfil Alta)",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Implementar painel de qualidade na EditorView (perfis Leve/Equilibrado/Alta, ajustes opcionais de FPS/escala, exibicao de tamanho estimado/gerado, progresso em thread e botao Cancelar geracao) + chaves pt-BR.json/en.json",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-11-28 19:04",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        }
+      ]
+    },
+    {
+      "id": "H-007",
+      "tipo": "historia",
+      "titulo": "Salvar GIF em pasta escolhida e copiar arquivo para colar",
+      "como": "pessoa usuaria",
+      "quero": "salvar o GIF pronto na pasta que eu escolher e tambem copiar o arquivo para a area de transferencia",
+      "para": "guardar ou colar o exemplo rapidamente em qualquer chat, documento ou sistema",
+      "criterios": [
+        "Dado uma gravacao editada, quando clico em Salvar GIF e escolho pasta e nome, entao o arquivo .gif final e salvo com todos os cortes, anotacoes e perfil de qualidade escolhidos e exibe confirmacao com o tamanho final",
+        "Dado que ja salvei um GIF antes, quando abro o dialogo de salvar novamente, entao a ultima pasta usada aparece pre-selecionada",
+        "Dado um GIF gerado no editor, quando clico em Copiar GIF, entao o arquivo .gif e colocado na area de transferencia do sistema (Windows e macOS) pronto para colar em outros aplicativos, exibindo confirmacao visual",
+        "Dado que o destino escolhido nao permite escrita ou o disco esta cheio, quando tento salvar, entao o LiteGif nao fecha inesperadamente e exibe mensagem clara de erro permitindo escolher outro local"
+      ],
+      "requisitos": [
+        "RF-07",
+        "RNF-02",
+        "RNF-05"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-004",
+        "H-005",
+        "H-006"
+      ],
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Implementar ClipboardAdapter para copiar arquivo .gif em src/litegif/platform/windows_os.py (ctypes CF_HDROP/DROPFILES) e src/litegif/platform/macos_os.py (osascript com shell=False e POSIX file via argv) + testes com mocks em tests/test_clipboard.py",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Implementar ExportService em src/litegif/core/export_service.py (cache de exportacao na sessao, escrita atomica de .gif, persistencia de last_save_dir, copia para clipboard e tratamento de PermissionError/OSError) + testes em tests/test_export_service.py",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Integrar Salvar GIF (dialogo lembrando ultima pasta, confirmacao com tamanho final, mensagem clara em erro de escrita/disco cheio sem fechar app) e Copiar GIF (confirmacao visual) em src/litegif/ui/editor_view.py + chaves pt-BR.json/en.json",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-11-28 19:04",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        }
+      ]
+    },
+    {
+      "id": "H-008",
+      "tipo": "historia",
+      "titulo": "Alternar idioma da interface entre Portugues e Ingles",
+      "como": "pessoa usuaria",
+      "quero": "usar o LiteGif em Portugues (Brasil) ou Ingles e alternar facilmente entre eles",
+      "para": "operar o aplicativo no idioma que prefiro",
+      "criterios": [
+        "Dado que abro o LiteGif pela primeira vez em um sistema em portugues, quando a janela carrega, entao toda a interface e exibida em Portugues (Brasil); em sistemas em outros idiomas, inicia em Ingles",
+        "Dado que estou no aplicativo, quando troco o idioma entre Portugues e English no seletor, entao todos os rotulos, botoes e mensagens mudam imediatamente sem reiniciar o aplicativo",
+        "Dado que selecionei manualmente um idioma, quando fecho e reabro o LiteGif, entao o idioma escolhido permanece ativo"
+      ],
+      "requisitos": [
+        "RF-08",
+        "RNF-06"
+      ],
+      "prioridade": "alta",
+      "estimativa": "P",
+      "depende_de": [],
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Finalizar integracao de I18nService + SettingsStore em src/litegif/core/i18n.py e app.py (deteccao inicial do idioma do sistema com fallback en e persistencia da escolha manual) + testes em tests/test_i18n.py",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Conectar seletor de idioma Portugues/English em src/litegif/ui/main_window.py com retranslate() imediato em todas as views, botoes, rotulos e mensagens de erro sem reiniciar o aplicativo",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Validar cobertura 100% de chaves, textos nao vazios e placeholders equivalentes entre pt-BR.json e en.json via tests/test_i18n.py (RNF-06)",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-11-28 19:04",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        }
+      ]
+    }
+  ]
 }
