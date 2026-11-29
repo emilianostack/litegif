@@ -832,7 +832,7 @@
       "passos": "1. Abrir uma gravacao na EditorView. 2. Pressionar Shift+Botao esquerdo na TimelineCanvas para iniciar selecao de trecho. 3. Soltar a tecla Shift antes de soltar o botao do mouse e continuar arrastando. 4. Soltar o botao do mouse.",
       "esperado": "O arraste iniciado com Shift deve continuar atualizando o intervalo selecionado ate soltar o botao do mouse e limpar _sel_anchor_ratio no release.",
       "obtido": "TimelineCanvas._handle_motion cai em seek_at_x movendo o cursor, nao atualiza a selecao na EditorView e deixa _sel_anchor_ratio residual apos _handle_release.",
-      "status": "em_revisao",
+      "status": "em_qa",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -855,6 +855,13 @@
           "de": "em_dev",
           "para": "em_revisao",
           "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 10:30",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
           "nota": ""
         }
       ]
