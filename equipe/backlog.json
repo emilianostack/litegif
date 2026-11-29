@@ -379,7 +379,7 @@
       "depende_de": [
         "H-003"
       ],
-      "status": "em_qa",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
@@ -429,6 +429,13 @@
           "de": "em_revisao",
           "para": "em_qa",
           "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 00:14",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
           "nota": ""
         }
       ]
@@ -741,6 +748,116 @@
       "historico": [
         {
           "quando": "2026-11-28 23:49",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-007",
+      "tipo": "bug",
+      "titulo": "Entradas inf ou -inf em Inicio/Fim da anotacao levantam OverflowError nao tratada",
+      "historia": "H-005",
+      "severidade": "media",
+      "passos": "1. Abrir gravacao na EditorView e adicionar uma anotacao. 2. Desmarcar Exibir no GIF inteiro. 3. Digitar inf ou -inf em Inicio (s) ou Fim (s) e clicar em Aplicar.",
+      "esperado": "O aplicativo deve validar com math.isfinite ou capturar OverflowError e exibir o erro localizado error.annotation.invalid_range.",
+      "obtido": "EditorView.apply_annotation_properties captura apenas ValueError e levanta OverflowError: cannot convert float infinity to integer.",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-29 00:12",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-008",
+      "tipo": "bug",
+      "titulo": "Erro de intervalo invalido na anotacao remarca Exibir no GIF inteiro e desabilita os campos de tempo",
+      "historia": "H-005",
+      "severidade": "media",
+      "passos": "1. Criar anotacao com Exibir no GIF inteiro marcado. 2. Desmarcar Exibir no GIF inteiro, informar intervalo invalido (ex.: inicio 0.6 e fim 0.2) e clicar em Aplicar.",
+      "esperado": "O aplicativo exibe error.annotation.invalid_range mantendo a checkbox desmarcada e os campos editaveis para correcao.",
+      "obtido": "except LiteGifError chama _sync_annotation_fields_from_selection(), remarcando Exibir no GIF inteiro e desabilitando os campos Inicio/Fim.",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-29 00:12",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-009",
+      "tipo": "bug",
+      "titulo": "unload_session nao limpa campo de texto de anotacao nem flags de arraste no canvas",
+      "historia": "H-005",
+      "severidade": "baixa",
+      "passos": "1. Abrir gravacao na EditorView, digitar texto no campo de anotacao e iniciar arraste de uma anotacao no canvas. 2. Descartar ou trocar de sessao (unload_session).",
+      "esperado": "O campo _ann_text_var deve ser limpo e _drag_ann_mode/_drag_last_src devem voltar para None.",
+      "obtido": "O texto digitado permanece visivel na nova sessao e _drag_ann_mode/_drag_last_src ficam com valores residuais.",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-29 00:12",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-010",
+      "tipo": "bug",
+      "titulo": "Redimensionamento invertido em anotacao de texto deixa x > x2 ou y > y2",
+      "historia": "H-005",
+      "severidade": "baixa",
+      "passos": "1. Criar anotacao de texto na EditorView. 2. Arrastar a alca inicial alem da alca final (ex.: x=150, y=100, x2=40, y2=20).",
+      "esperado": "AnnotationStore.resize deve normalizar ou garantir nx2 >= nx e ny2 >= ny para anotacoes de texto.",
+      "obtido": "Armazena x > x2 e y > y2 deixando a alca final desalinhada em relacao a bounds().",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-29 00:12",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-011",
+      "tipo": "bug",
+      "titulo": "Botoes de adicionar anotacao permanecem habilitados na EditorView quando a sessao tem 0 quadros",
+      "historia": "H-005",
+      "severidade": "baixa",
+      "passos": "1. Carregar uma RecordingSession vazia (0 quadros) na EditorView. 2. Verificar o estado dos botoes + Texto, + Seta e + Retangulo.",
+      "esperado": "Os botoes de adicionar anotacao devem ficar desabilitados quando frame_count == 0.",
+      "obtido": "EditorView._update_annotation_controls checa apenas self._playback is not None e permite adicionar anotacoes em sessao sem quadros.",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-29 00:12",
           "de": null,
           "para": "detalhada",
           "agente": "Analista de QA",
