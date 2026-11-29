@@ -9,3 +9,4 @@
 - Pre-visualizacao da gravacao na tela de edicao com reproducao, pausa, navegacao pela linha do tempo e opcao de descartar e voltar para a captura (H-003).
 - Cortes nao destrutivos na linha do tempo do editor: ajustar inicio e fim da gravacao, remover trechos do meio, desfazer cortes e restaurar a gravacao original (H-004).
 - Anotacoes simples na tela de edicao: adicionar, mover, editar cor/texto, definir intervalo de tempo e remover textos, setas e retangulos sem alterar a gravacao original (H-005).
+- Escolha de qualidade do GIF (Leve, Equilibrado e Alta), ajustes opcionais de FPS e largura maxima, estimativa e tamanho real apos gerar o arquivo otimizado com cortes e anotacoes aplicados (H-006).
