@@ -322,3 +322,107 @@ def test_editor_discard_cancelled_keeps_session_and_confirmed_deletes_temp_and_r
     finally:
         window.close()
     assert list(temp_dir.glob(f"{SESSION_DIR_PREFIX}*")) == []
+
+
+def test_playback_skips_middle_cuts_and_respects_trim(tmp_path: Path) -> None:
+    manager, session = _create_sample_session(tmp_path, frame_count=6, step_ms=200)
+    ctrl = PlaybackController(session, loop=True)
+    try:
+        # Trim [200, 1200] (quadros 2..6) + corte no meio [400, 800] (remove quadros 3 e 4)
+        ctrl.timeline.set_trim(200, 1200)
+        ctrl.timeline.add_cut_range(400, 800)
+        ctrl.sync_to_timeline()
+
+        assert [f.index for f in ctrl.frames] == [2, 5, 6]
+        assert ctrl.total_duration_ms == 600
+
+        # Reproducao avanca pulando quadros 3 e 4 diretamente de 2 -> 5 -> 6 -> 2
+        ctrl.seek_index(0)
+        assert ctrl.current_frame is not None and ctrl.current_frame.index == 2
+        f_next, _ = ctrl.advance_frame()
+        assert f_next is not None and f_next.index == 5
+        f_next2, _ = ctrl.advance_frame()
+        assert f_next2 is not None and f_next2.index == 6
+        f_loop, _ = ctrl.advance_frame()
+        assert f_loop is not None and f_loop.index == 2
+
+        # Seek dentro do trecho removido no meio (600ms = ratio 0.5 de 1200ms) pula para quadro 5
+        jumped = ctrl.seek_original_ratio(0.5)
+        assert jumped is not None and jumped.index == 5
+
+        # Seek antes do trim vai ao primeiro quadro ativo (2)
+        before = ctrl.seek_original_ratio(0.0)
+        assert before is not None and before.index == 2
+    finally:
+        ctrl.close()
+        manager.cleanup_all_active()
+
+
+def test_editor_view_cuts_undo_restore_block_total_cut_and_retranslate(
+    tk_root: tk.Tk,
+    isolated_config_dir: Path,
+    tmp_path: Path,
+) -> None:
+    temp_dir = tmp_path / "sessions"
+    temp_dir.mkdir()
+    host, window, _ = _build_editor_window(tk_root, isolated_config_dir, temp_dir)
+    try:
+        session = window.session_manager.create_session(width=120, height=80)
+        for idx in range(5):
+            img = Image.new("RGB", (120, 80), color=(idx * 50, 90, 180))
+            try:
+                window.session_manager.add_frame(
+                    session, img, timestamp_ms=idx * 200, duration_ms=200
+                )
+            finally:
+                img.close()
+        window.session_manager.save_manifest(session)
+
+        window.open_editor_for_session(session)
+        host.update()
+        ev = window.editor_view
+        assert ev.playback is not None
+
+        # 1. Trim via marcadores arrastaveis na TimelineCanvas (mantem 200..1000ms -> 4 quadros)
+        ev.timeline.drag_trim_start_to_ratio(0.2)
+        assert ev.playback.frame_count == 4
+        assert ev.playback.total_duration_ms == 800
+        assert "00:00.8" in ev._time_lbl.cget("text")
+        assert not ev._undo_btn.instate(["disabled"])
+        assert not ev._restore_btn.instate(["disabled"])
+
+        # 2. Seleciona intervalo no meio [400, 600] e clica em Remover trecho
+        ev.set_cut_selection(400, 600)
+        assert "00:00.4" in ev._selection_lbl.cget("text")
+        assert ev.remove_selected_segment() is True
+        assert [f.index for f in ev.playback.frames] == [2, 4, 5]
+        assert ev.playback.total_duration_ms == 600
+
+        # 3. Tentar remover todo o conteudo restante e bloqueado com erro traduzivel
+        ev.set_cut_selection(200, 1000)
+        assert ev.remove_selected_segment() is False
+        assert [f.index for f in ev.playback.frames] == [2, 4, 5]
+        assert "ao menos um trecho válido" in window._error_lbl.cget("text")
+
+        # Troca de idioma ao vivo retraduz erro e botoes de corte imediatamente
+        window.select_language("English")
+        host.update()
+        assert (
+            window._error_lbl.cget("text")
+            == "You must keep at least one valid segment in the recording."
+        )
+        assert ev._remove_seg_btn.cget("text") == "Remove segment"
+        assert ev._undo_btn.cget("text") == "Undo"
+        assert ev._restore_btn.cget("text") == "Restore original"
+
+        # 4. Desfazer recupera o trecho do meio e limpa erro; Restaurar original recupera tudo
+        assert ev.undo_cut() is True
+        assert [f.index for f in ev.playback.frames] == [2, 3, 4, 5]
+        assert window._error_lbl.cget("text") == ""
+
+        assert ev.restore_original() is True
+        assert [f.index for f in ev.playback.frames] == [1, 2, 3, 4, 5]
+        assert ev.playback.total_duration_ms == 1000
+    finally:
+        window.close()
+    assert list(temp_dir.glob(f"{SESSION_DIR_PREFIX}*")) == []

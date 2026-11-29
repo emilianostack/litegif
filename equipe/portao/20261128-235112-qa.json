@@ -1,0 +1,32 @@
+{
+  "quando": "2026-11-28 23:51",
+  "etapa": "qa",
+  "id": "H-004",
+  "resultado": "OK",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/run_venv.py -m ruff check src tests scripts",
+      "codigo": 0,
+      "saida_final": "All checks passed!\n"
+    },
+    {
+      "passo": "teste",
+      "comando": "python scripts/run_venv.py -m pytest -q",
+      "codigo": 0,
+      "saida_final": "........................................................................ [ 44%]\n........................................................................ [ 88%]\n..................                                                       [100%]\n============================== warnings summary ===============================\ntests/acceptance/test_h001_capture_mode.py::test_ct_h001_03_window_mode_selection\n  C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\.venv\\Lib\\site-packages\\_pytest\\unraisableexception.py:63: PytestUnraisableExceptionWarning: Exception ignored in: <function Variable.__del__ at 0x0000024A14897240>\n  \n  Traceback (most recent call last):\n    File \"C:\\Users\\XPS\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\tkinter\\__init__.py\", line 414, in __del__\n      if self._tk.getboolean(self._tk.call(\"info\", \"exists\", self._name)):\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  RuntimeError: main thread is not in main loop\n  \n  Enable tracemalloc to get traceback where the object was allocated.\n  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.\n    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n"
+    },
+    {
+      "passo": "build",
+      "comando": "python scripts/run_venv.py scripts/build_check.py",
+      "codigo": 0,
+      "saida_final": "1/3 Compilando bytecode Python...\n2/3 Validando recursos de internacionalizacao e especificacao de empacotamento...\n3/3 Executando smoke test headless do ponto de entrada...\nLiteGif 0.1.0 check OK (lang=pt-BR)\nOK build_check concluido com sucesso.\n"
+    },
+    {
+      "passo": "aceitacao",
+      "comando": "python scripts/run_venv.py -m pytest -q tests/acceptance",
+      "codigo": 0,
+      "saida_final": "...................................................................      [100%]\n"
+    }
+  ]
+}

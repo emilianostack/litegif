@@ -1,0 +1,14 @@
+{
+  "quando": "2026-11-28 20:52",
+  "etapa": "dev",
+  "id": "H-004",
+  "resultado": "FALHOU",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/run_venv.py -m ruff check src tests scripts",
+      "codigo": 1,
+      "saida_final": "E501 Line too long (103 > 100)\n   --> src\\litegif\\ui\\editor_view.py:362:101\n    |\n360 |         if orig > 0:\n361 |             self.timeline.set_trim_ratios(tl.trim_start_ms / orig, tl.trim_end_ms / orig)\n362 |             self.timeline.set_cut_ratios([(c.start_ms / orig, c.end_ms / orig) for c in tl.cut_ranges])\n    |                                                                                                     ^^^\n363 |             if self._cut_sel_start_ms is not None and self._cut_sel_end_ms is not None:\n364 |                 self.timeline.set_selection_ratios(\n    |\n\nE501 Line too long (102 > 100)\n   --> src\\litegif\\ui\\widgets.py:309:101\n    |\n307 |         # Regioes fora do trim (desativadas)\n308 |         if trim_start_x > pad:\n309 |             self.create_rectangle(pad, mid_y - 5, trim_start_x, mid_y + 5, fill=\"#94a3b8\", outline=\"\")\n    |                                                                                                     ^^\n310 |         if trim_end_x < right_edge:\n311 |             self.create_rectangle(\n    |\n\nFound 2 errors.\n"
+    }
+  ]
+}

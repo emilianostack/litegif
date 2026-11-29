@@ -56,5 +56,13 @@
   "editor.discard.confirm_message": "Deseja descartar a gravação atual e voltar para a tela de captura? Os arquivos temporários serão removidos.",
   "editor.preview.frame_info": "Quadro {current}/{total}",
   "editor.preview.empty": "Nenhum quadro disponível para pré-visualização",
-  "error.editor.frame_load_failed": "Não foi possível carregar o quadro da gravação: {reason}"
+  "error.editor.frame_load_failed": "Não foi possível carregar o quadro da gravação: {reason}",
+  "editor.cut.section": "Cortes",
+  "editor.cut.mark_start": "Início do trecho",
+  "editor.cut.mark_end": "Fim do trecho",
+  "editor.action.remove_segment": "Remover trecho",
+  "editor.cut.selection_none": "Selecione um trecho para remover",
+  "editor.cut.selection_range": "Trecho: {start} – {end}",
+  "editor.cut.trim_info": "Trim: {start} – {end}",
+  "error.timeline.invalid_selection": "Selecione um intervalo válido antes de remover o trecho."
 }

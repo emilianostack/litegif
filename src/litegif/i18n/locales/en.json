@@ -56,5 +56,13 @@
   "editor.discard.confirm_message": "Discard the current recording and return to capture? Temporary files will be deleted.",
   "editor.preview.frame_info": "Frame {current}/{total}",
   "editor.preview.empty": "No frames available for preview",
-  "error.editor.frame_load_failed": "Could not load recording frame: {reason}"
+  "error.editor.frame_load_failed": "Could not load recording frame: {reason}",
+  "editor.cut.section": "Cuts",
+  "editor.cut.mark_start": "Mark cut start",
+  "editor.cut.mark_end": "Mark cut end",
+  "editor.action.remove_segment": "Remove segment",
+  "editor.cut.selection_none": "Select a segment to remove",
+  "editor.cut.selection_range": "Segment: {start} – {end}",
+  "editor.cut.trim_info": "Trim: {start} – {end}",
+  "error.timeline.invalid_selection": "Select a valid range before removing the segment."
 }
