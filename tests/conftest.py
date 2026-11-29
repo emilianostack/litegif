@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
+import gc
 import tkinter as tk
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def _collect_tk_garbage_on_main_thread() -> Iterator[None]:
+    """Coleta tk.Variable/PhotoImage na main thread entre testes evitando GC em worker threads."""
+    yield
+    gc.collect()
 
 
 @pytest.fixture()
