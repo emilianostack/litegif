@@ -462,27 +462,27 @@
       "depende_de": [
         "H-003"
       ],
-      "status": "detalhada",
+      "status": "em_revisao",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Expandir src/litegif/core/profiles.py com overrides opcionais de FPS e escala (50%, 75%, 100%) e estimador rapido de tamanho de GIF + testes em tests/test_profiles.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar GifEncoder em src/litegif/core/gif_encoder.py (aplicar TimelineState, reamostragem FPS, redimensionamento LANCZOS, FrameRenderer, deduplicacao de quadros consecutivos, quantizacao por perfil e compressao LZW otimizada)",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Implementar cancelamento cooperativo seguro (threading.Event + limpeza de arquivo parcial) e progresso em src/litegif/core/gif_encoder.py + testes em tests/test_gif_encoder.py validando RNF-03 (perfil Leve <= 50% do perfil Alta)",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Implementar painel de qualidade na EditorView (perfis Leve/Equilibrado/Alta, ajustes opcionais de FPS/escala, exibicao de tamanho estimado/gerado, progresso em thread e botao Cancelar geracao) + chaves pt-BR.json/en.json",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -492,6 +492,20 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        },
+        {
+          "quando": "2026-11-29 00:18",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 00:24",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
         }
       ]
     },
