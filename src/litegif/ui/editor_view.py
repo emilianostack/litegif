@@ -902,7 +902,7 @@ class EditorView(ttk.Frame):
             self._play_after_id = None
 
     def _on_playback_tick(self) -> None:
-        self._play_after_id = None
+        self._cancel_playback_timer()
         if self._playback is None or not self._playback.is_playing or not self.winfo_exists():
             return
         frame, delay_ms = self._playback.advance_frame()
@@ -946,8 +946,9 @@ class EditorView(ttk.Frame):
             img = self._playback.get_current_image(max_size=(canvas_w, canvas_h))
         except LiteGifError as err:
             self._photo_image = None
+            self._last_rendered_index = None
+            self.pause()
             self._report_error(err)
-            self._update_controls_text()
             return
 
         if img is not None:
