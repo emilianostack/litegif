@@ -165,3 +165,9 @@
 | ID | Tipo | Criterio / Requisito | Cenario (Dado / Quando / Entao) | Automatizado |
 | --- | --- | --- | --- | --- |
 | CT-B-012-01 | Regressao | B-012, H-006, RF-06 | Dado um GIF gerado ou salvo na `EditorView`, quando aplico cortes ou adiciono/movo/removo anotacoes, entao `last_encode_result` e zerado, o feedback antigo e limpo e o rotulo volta para `Tamanho estimado`; erros de validacao nao invalidam o resultado atual. | `tests/acceptance/test_h006_quality.py::test_ct_b012_01_edits_after_generate_invalidate_result_and_restore_estimate` |
+
+### B-014 — Regressao de preservacao de pontos no nome ao salvar GIF (`H-007`, `RF-07`, `RNF-04`, `RNF-06`)
+
+| ID | Tipo | Criterio / Requisito | Cenario (Dado / Quando / Entao) | Automatizado |
+| --- | --- | --- | --- | --- |
+| CT-B-014-01 | Regressao | B-014, H-007, RF-07 | Dado uma gravacao aberta na `EditorView`, quando salvo o GIF informando nomes com ponto sem `.gif` (`demo.v1`, `relatorio.2026.final` em pasta `pasta.v2`) e nome com extensao maiuscula (`clip.GIF`), entao o arquivo gravado preserva o nome completo acrescentando `.gif` sem sobrescrever o sufixo nem duplicar `.gif`, sem `.tmp` orfao, com feedback correto em pt-BR/en e limpeza de temporarios ao fechar. | `tests/acceptance/test_h007_export.py::test_ct_b014_01_save_gif_preserves_dotted_filenames_via_editor_view` |

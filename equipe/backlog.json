@@ -1142,7 +1142,7 @@
       "passos": "1. Chamar Salvar GIF escolhendo um nome com ponto sem extensao .gif, como demo.v1 ou relatorio.2026.final. 2. Verificar o nome do arquivo gravado em disco.",
       "esperado": "O aplicativo deve acrescentar .gif preservando o nome completo (demo.v1.gif, relatorio.2026.final.gif).",
       "obtido": "ExportService.save_gif usa final_path.with_suffix('.gif'), substituindo .v1/.final por .gif (demo.gif, relatorio.2026.gif).",
-      "status": "em_qa",
+      "status": "pronta",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -1172,6 +1172,13 @@
           "de": "em_revisao",
           "para": "em_qa",
           "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:07",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
           "nota": ""
         }
       ]

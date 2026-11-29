@@ -761,3 +761,63 @@ def test_ct_h007_10_rnf06_export_i18n_parity() -> None:
         assert pt_br[key].strip()
         assert en[key].strip()
         assert _placeholders(pt_br[key]) == _placeholders(en[key])
+
+
+def test_ct_b014_01_save_gif_preserves_dotted_filenames_via_editor_view(
+    isolated_config_dir: Path,
+    tmp_path: Path,
+    tk_root: tk.Tk,
+) -> None:
+    """CT-B-014-01 (B-014): Salvar GIF via EditorView preserva pontos no nome com .gif."""
+    temp_dir = tmp_path / "sessions"
+    temp_dir.mkdir()
+    out_dir = tmp_path / "pasta.v2"
+    out_dir.mkdir()
+    host, window, sm, _clip = _build_window(
+        tk_root, isolated_config_dir, temp_dir, system_locale="pt_BR"
+    )
+    try:
+        session = _create_colored_session(
+            sm,
+            [(220, 40, 40), (40, 200, 40), (40, 40, 220)],
+            width=180,
+            height=110,
+            step_ms=120,
+        )
+        window.open_editor_for_session(session)
+        host.update_idletasks()
+        ev = window.editor_view
+        qp = ev.quality_panel
+
+        cases = [
+            ("demo.v1", "demo.v1.gif"),
+            ("relatorio.2026.final", "relatorio.2026.final.gif"),
+            ("clip.GIF", "clip.GIF"),
+        ]
+        for raw_name, expected_name in cases:
+            chosen = out_dir / raw_name
+            ev._ask_save_path = lambda _init, _name, p=chosen: str(p)
+            assert ev.save_gif() is True
+            _wait_for_export(host, ev)
+
+            expected_path = out_dir / expected_name
+            assert expected_path.is_file()
+            assert f"GIF salvo em {expected_name}" in qp._status_lbl.cget("text")
+            with Image.open(expected_path) as gif:
+                assert gif.format == "GIF"
+            assert list(out_dir.glob("*.tmp*")) == []
+
+        assert sorted(p.name for p in out_dir.iterdir()) == sorted(
+            expected for _, expected in cases
+        )
+        assert not (out_dir / "demo.gif").exists()
+        assert not (out_dir / "relatorio.2026.gif").exists()
+        assert not (out_dir / "clip.GIF.gif").exists()
+
+        # Troca ao vivo para English mantem o nome exato do ultimo arquivo salvo.
+        window.select_language("English")
+        host.update()
+        assert "GIF saved to clip.GIF" in qp._status_lbl.cget("text")
+    finally:
+        window.close()
+    assert _leftover_session_dirs(temp_dir) == []
