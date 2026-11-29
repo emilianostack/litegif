@@ -63,6 +63,14 @@ def compute_export_signature(
     return (session.session_id, session.frame_count, tl_sig, ann_sig, opt_sig)
 
 
+def ensure_gif_extension(destination: Path) -> Path:
+    """Acrescenta .gif ao nome quando nao termina com .gif (case-insensitive)."""
+    final_path = Path(destination)
+    if final_path.name and not final_path.name.lower().endswith(".gif"):
+        return final_path.with_name(f"{final_path.name}.gif")
+    return final_path
+
+
 def _atomic_copy_file(source: Path, destination: Path) -> int:
     """Copia source para destination via arquivo temporario + replace atomico."""
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -166,9 +174,7 @@ class ExportService:
         on_progress: Callable[[float], None] | None = None,
     ) -> EncodeResult:
         """Salva o GIF final de forma atomica no destino escolhido e lembra a pasta."""
-        final_path = Path(destination)
-        if final_path.suffix.lower() != ".gif":
-            final_path = final_path.with_suffix(".gif")
+        final_path = ensure_gif_extension(destination)
 
         encoded = self.ensure_encoded_gif(
             session,

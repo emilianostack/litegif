@@ -320,3 +320,44 @@ def test_editor_view_save_remembers_last_dir_copy_error_recovery_and_retranslate
     finally:
         if host.winfo_exists():
             window.close()
+
+
+@pytest.mark.parametrize(
+    ("input_name", "expected_name"),
+    [
+        ("demo.v1", "demo.v1.gif"),
+        ("relatorio.2026.final", "relatorio.2026.final.gif"),
+        ("demo", "demo.gif"),
+        ("demo.gif", "demo.gif"),
+        ("DEMO.GIF", "DEMO.GIF"),
+        ("demo.v1.Gif", "demo.v1.Gif"),
+    ],
+)
+def test_save_gif_appends_gif_preserving_dotted_filenames_without_duplicating(
+    tmp_path: Path,
+    isolated_config_dir: Path,
+    input_name: str,
+    expected_name: str,
+) -> None:
+    """Regressao B-014: nomes com ponto sem .gif preservam o nome completo ao acrescentar .gif."""
+    manager, session = _create_session(tmp_path)
+    store = SettingsStore(isolated_config_dir)
+    settings = store.load()
+    svc = ExportService(
+        settings_store=store,
+        settings=settings,
+        clipboard_adapter=_FakeClipboard(),
+    )
+    try:
+        out_dir = tmp_path / "exports"
+        saved = svc.save_gif(session, out_dir / input_name, ExportOptions("light"))
+        expected_path = out_dir / expected_name
+
+        assert not saved.cancelled
+        assert saved.output_path == expected_path
+        assert expected_path.is_file()
+        assert [p.name for p in out_dir.iterdir()] == [expected_name]
+        with Image.open(expected_path) as gif:
+            assert gif.format == "GIF"
+    finally:
+        manager.cleanup_all_active()
