@@ -2,6 +2,17 @@
 
 Decisoes, combinados com a pessoa e problemas conhecidos (mais recente em cima).
 
+## 2026-11-29 — Arquitetura de instaladores v0.2.0 (H-009 e H-010) (Arquiteto)
+- Definido `ADR-007` e atualizada `docs/arquitetura.md` para empacotamento da v0.2.0 (RF-11):
+  - **Icones**: gerados deterministicamente via Pillow (`scripts/generate_icons.py` -> `.png`, `.ico`, `.icns`), sem binarios opacos sem fonte.
+  - **H-009 (Windows x64)**: `PyInstaller` (`packaging/litegif.spec`) + Inno Setup 6 (`packaging/windows/litegif.iss`, `PrivilegesRequired=lowest`, PT-BR/EN, Menu Iniciar, desinstalador limpo) + portatil `.zip` + `SHA256SUMS.txt` + verificacao silenciosa em pasta temporaria (`scripts/verify_windows_installer.py`).
+  - **H-010 (macOS + CI)**: `.app` com `Info.plist` (`NSScreenCaptureUsageDescription`) + `.dmg` arrastavel para `/Applications` via `hdiutil` (`scripts/build_macos_dmg.py`, `arm64` e `x86_64`) + `.github/workflows/release-installers.yml` (`workflow_dispatch` e tag `v*`) + guia PT-BR/EN em `docs/instalacao.md` para SmartScreen/Gatekeeper sem assinatura paga.
+  - **Portao leve preservado**: `DT portao --etapa dev|qa|release` continua rapido (< 5 s) no XPS de 8 GB; builds pesados rodam apenas nos scripts de empacotamento.
+- **Riscos tecnicos v0.2.0**:
+  1. Sem certificado pago, Windows SmartScreen e macOS Gatekeeper exibem alerta na primeira abertura (mitigado por `SHA256SUMS.txt` e guia PT-BR/EN em `docs/instalacao.md`).
+  2. Runners macOS Intel no GitHub Actions (`macos-13` / `macos-15-intel`) mudam conforme ciclo de suporte do GitHub — manter o nome do runner parametrizavel/documentado no workflow.
+  3. Teste de instalacao silenciosa do Inno Setup deve sempre usar pasta temporaria controlada (`/DIR=<tmp>`) e desinstalar ao final para nao sujar o sistema local.
+
 ## 2026-11-28 — Arquitetura e detalhamento tecnico concluidos (Arquiteto)
 - **Stack escolhida**: Python 3.12 + Tkinter (`ttk`/`Canvas`, stdlib) + `Pillow` + `mss`, com `ruff` (lint), `pytest` (testes) e `PyInstaller` opcional para empacotamento nativo de release. Nenhuma instalacao grande nem paga necessaria (dependencias totais do `.venv` ~16 MB).
 - **Riscos tecnicos mapeados**:

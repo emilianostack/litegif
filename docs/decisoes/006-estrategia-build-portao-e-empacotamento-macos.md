@@ -26,3 +26,5 @@ Dividir o processo de build em dois niveis complementares:
 
 - **Positivas**: ciclo de desenvolvimento e portao extremamente rapidos (< 5 s no XPS de 8 GB); especificacao unica de empacotamento pronta para Windows e macOS.
 - **Negativas / cuidados**: o Engenheiro de Release e a pessoa usuaria ficam cientes desde o inicio que a geracao fisica dos binarios `.app`/`.dmg` de macOS (ARM64 e Intel) exigira um ambiente macOS (local ou CI gratuito apos autorizacao).
+
+> **Evolucao (v0.2.0)**: ver [ADR-007](007-instaladores-windows-macos-e-workflow-release.md) para detalhes dos instaladores nativos (Inno Setup `.exe`, portatil `.zip`, macOS `.dmg`), icones reproduziveis e workflow `.github/workflows/release-installers.yml`.

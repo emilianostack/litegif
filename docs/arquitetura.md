@@ -247,3 +247,17 @@ python scripts/run_venv.py scripts/build_check.py
 - **macOS Apple Silicon (`arm64`) e Intel (`x86_64`)**:
   - Por restricao nativa de binarios Mach-O e frameworks Tcl/Tk do macOS, o pacote `.app` nao pode ser compilado a partir do Windows.
   - O mesmo comando `python3 scripts/build_bundle.py` gera `dist/LiteGif.app` nativamente quando executado em macOS `arm64` e macOS `x86_64` (usando Python 3.12 oficial Universal2), seja em um Mac local ou em runners gratuitos de GitHub Actions (`macos-14` para ARM64 e `macos-13`/`macos-15-intel` para Intel x86_64) caso a pessoa autorize no futuro.
+
+### Instaladores nativos e automacao de release (v0.2.0 — RF-11, ADR-007)
+
+Para distribuir o LiteGif sem exigir Python instalado, a camada de empacotamento e separada do portao leve (`scripts/build_check.py`, que continua rodando em < 5 s no notebook de 8 GB):
+
+- **Icones reproduziveis (`scripts/generate_icons.py`)**: gera `packaging/assets/litegif.png` (1024x1024), `litegif.ico` (16..256 px) e `litegif.icns` via Pillow, garantindo fonte versionavel e deterministica.
+- **Windows x64 (`H-009`)**:
+  - `scripts/build_bundle.py` + `packaging/litegif.spec`: gera `dist/LiteGif/LiteGif.exe` com icone, versao de `litegif.__version__` e traducoes PT-BR/EN embutidas, executando smoke test `--check` isolado.
+  - `packaging/windows/litegif.iss` + `scripts/build_windows_installer.py`: compila via Inno Setup 6 (`ISCC.exe`) o instalador `dist/release/LiteGif-<versao>-windows-x64-setup.exe` (`PrivilegesRequired=lowest`, multiligue PT-BR/EN, atalho Menu Iniciar e desinstalador limpo), empacota `dist/release/LiteGif-<versao>-windows-x64-portable.zip` e gera `dist/release/SHA256SUMS.txt` (`scripts/checksums.py`).
+  - `scripts/verify_windows_installer.py`: instala silenciosamente o `.exe` em pasta temporaria (`/VERYSILENT /DIR=<tmp>`), roda `<tmp>\LiteGif.exe --check`, desinstala silenciosamente e valida ausencia de lixo residual.
+- **macOS ARM64 / Intel x86_64 e CI (`H-010`)**:
+  - `packaging/litegif.spec` (bloco `darwin`) + `scripts/build_macos_dmg.py`: gera `dist/LiteGif.app` (com `litegif.icns`, `CFBundleShortVersionString`, `CFBundleVersion`, `NSHighResolutionCapable` e `NSScreenCaptureUsageDescription`), valida `--check` e `Info.plist`, e empacota `dist/release/LiteGif-<versao>-macos-<arch>.dmg` arrastavel para `/Applications` via `hdiutil create -format UDZO` + `SHA256SUMS.txt`.
+  - `.github/workflows/release-installers.yml`: workflow disparado por `workflow_dispatch` ou tag `v*` gerando os 4 artefatos (`windows-x64-setup.exe`, `windows-x64-portable.zip`, `macos-arm64.dmg`, `macos-x86_64.dmg`) e `SHA256SUMS.txt` consolidado.
+  - `docs/instalacao.md`: guia em PT-BR e EN cobrindo abertura inicial sem assinatura paga (SmartScreen no Windows e Gatekeeper/Gravacao de Tela no macOS), verificacao de checksum SHA-256 e geracao local de `.dmg` em um Mac.

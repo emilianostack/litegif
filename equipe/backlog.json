@@ -1335,8 +1335,34 @@
         "H-007",
         "H-008"
       ],
-      "status": "definida",
-      "tarefas": [],
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Criar scripts/generate_icons.py usando Pillow para gerar de forma deterministica packaging/assets/litegif.png (1024x1024), litegif.ico (16..256 px) e litegif.icns + testes unitarios em tests/test_packaging_assets.py",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Atualizar packaging/litegif.spec e scripts/build_bundle.py para embutir icone (.ico/.icns), versao de litegif.__version__ e traducoes PT-BR/EN, executando smoke test isolado (--check) no executavel gerado + testes de validacao em tests/test_packaging_windows.py",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Criar packaging/windows/litegif.iss (Inno Setup PT-BR/EN, PrivilegesRequired=lowest, atalho Menu Iniciar, desinstalador limpo), scripts/checksums.py (SHA-256) e scripts/build_windows_installer.py (gerando .exe, .zip portatil e SHA256SUMS.txt) + testes unitarios em tests/test_packaging_windows.py",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Instalar PyInstaller no .venv (pip install -e .[packaging]) e Inno Setup gratuito neste PC Windows, executar o build Windows x64 localmente e confirmar geracao do bundle, instalador .exe, pacote .zip e SHA256SUMS.txt",
+          "feita": false
+        },
+        {
+          "id": "T5",
+          "descricao": "Criar scripts/verify_windows_installer.py para validar instalacao silenciosa em pasta temporaria (/VERYSILENT /DIR=<tmp>), execucao de LiteGif.exe --check e desinstalacao limpa sem arquivos orfaos, garantindo que o portao leve (DT portao --etapa dev) continue rapido (< 5 s) e passando",
+          "feita": false
+        }
+      ],
       "historico": [
         {
           "quando": "2026-11-29 17:00",
@@ -1344,6 +1370,13 @@
           "para": "definida",
           "agente": "Analista de Produto",
           "nota": "Escopo v0.2.0 definido com a pessoa: instalador Windows .exe + portatil .zip gerados localmente"
+        },
+        {
+          "quando": "2026-11-29 17:05",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura v0.2.0 (ADR-007) definida e tarefas tecnicas de instalador Windows detalhadas"
         }
       ]
     },
@@ -1370,8 +1403,29 @@
       "depende_de": [
         "H-009"
       ],
-      "status": "definida",
-      "tarefas": [],
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Atualizar bloco darwin em packaging/litegif.spec (icone .icns, CFBundleShortVersionString, CFBundleVersion, NSHighResolutionCapable, NSScreenCaptureUsageDescription) e criar scripts/build_macos_dmg.py (staging LiteGif.app + symlink /Applications, hdiutil UDZO para arm64/x86_64, validacao Info.plist e SHA256SUMS.txt) + testes com mocks em tests/test_packaging_macos.py",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Criar workflow .github/workflows/release-installers.yml (workflow_dispatch e tag v*) para compilar e empacotar Windows x64 (.exe + .zip + verificacao silenciosa), macOS Apple Silicon (arm64 .dmg), macOS Intel (x86_64 .dmg) e SHA256SUMS.txt consolidado + testes de validacao YAML/matriz em tests/test_release_workflow.py",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Criar docs/instalacao.md em PT-BR e EN documentando abertura inicial sem assinatura paga (Windows SmartScreen, macOS Gatekeeper e permissao de Gravacao de Tela), verificacao de checksum SHA-256 e passos para gerar o .dmg em um Mac, referenciando no README.md",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Garantir testes automatizados de empacotamento macOS/CI passando sem quebrar o portao leve (DT portao --etapa dev < 5 s no XPS 8 GB)",
+          "feita": false
+        }
+      ],
       "historico": [
         {
           "quando": "2026-11-29 17:00",
@@ -1379,6 +1433,13 @@
           "para": "definida",
           "agente": "Analista de Produto",
           "nota": "Escopo v0.2.0 definido com a pessoa: instalador macOS .dmg (ARM64/Intel) + workflow GitHub Actions"
+        },
+        {
+          "quando": "2026-11-29 17:05",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura v0.2.0 (ADR-007) definida e tarefas tecnicas de macOS .dmg e CI detalhadas"
         }
       ]
     }
