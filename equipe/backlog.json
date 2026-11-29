@@ -548,22 +548,22 @@
         "H-005",
         "H-006"
       ],
-      "status": "detalhada",
+      "status": "em_revisao",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Implementar ClipboardAdapter para copiar arquivo .gif em src/litegif/platform/windows_os.py (ctypes CF_HDROP/DROPFILES) e src/litegif/platform/macos_os.py (osascript com shell=False e POSIX file via argv) + testes com mocks em tests/test_clipboard.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar ExportService em src/litegif/core/export_service.py (cache de exportacao na sessao, escrita atomica de .gif, persistencia de last_save_dir, copia para clipboard e tratamento de PermissionError/OSError) + testes em tests/test_export_service.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Integrar Salvar GIF (dialogo lembrando ultima pasta, confirmacao com tamanho final, mensagem clara em erro de escrita/disco cheio sem fechar app) e Copiar GIF (confirmacao visual) em src/litegif/ui/editor_view.py + chaves pt-BR.json/en.json",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -573,6 +573,20 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        },
+        {
+          "quando": "2026-11-29 00:41",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 00:50",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
         }
       ]
     },

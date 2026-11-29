@@ -1,0 +1,14 @@
+{
+  "quando": "2026-11-29 00:45",
+  "etapa": "dev",
+  "id": "H-007",
+  "resultado": "FALHOU",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/run_venv.py -m ruff check src tests scripts",
+      "codigo": 1,
+      "saida_final": "E501 Line too long (102 > 100)\n  --> src\\litegif\\platform\\factory.py:43:101\n   |\n41 | class _FallbackClipboardAdapter:\n42 |     def copy_file(self, file_path: Path) -> None:\n43 |         raise LiteGifError(\"error.clipboard.failed\", reason=f\"unsupported platform: {file_path.name}\")\n   |                                                                                                     ^^\n\nI001 [*] Import block is un-sorted or un-formatted\n  --> src\\litegif\\platform\\windows_os.py:3:1\n   |\n 1 |   \"\"\"Adaptadores nativos para Windows (Win32 EnumWindows/DWM e permissoes).\"\"\"\n 2 |\n 3 | / from __future__ import annotations\n 4 | |\n 5 | | import ctypes\n 6 | | import logging\n 7 | | import struct\n 8 | | import sys\n 9 | | import time\n10 | | from pathlib import Path\n11 | | from ctypes import wintypes\n12 | | from typing import Any\n13 | |\n14 | | from litegif.core.errors import LiteGifError\n15 | | from litegif.core.models import Region\n16 | | from litegif.platform.contracts import PermissionStatus, WindowInfo\n   | |___________________________________________________________________^\n17 |\n18 |   logger = logging.getLogger(__name__)\n   |\nhelp: Organize imports\n   |\n9  | import time\n10 + from ctypes import wintypes\n11 | from pathlib import Path\n   - from ctypes import wintypes\n12 | from typing import Any\n   |\n\nFound 2 errors.\n[*] 1 fixable with `--fix`.\n"
+    }
+  ]
+}
