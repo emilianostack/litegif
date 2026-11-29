@@ -21,7 +21,7 @@
       "prioridade": "alta",
       "estimativa": "M",
       "depende_de": [],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -98,6 +98,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:17",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -124,7 +131,7 @@
       "depende_de": [
         "H-001"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -196,6 +203,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:17",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -220,7 +234,7 @@
       "depende_de": [
         "H-002"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -273,6 +287,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:17",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -297,7 +318,7 @@
       "depende_de": [
         "H-003"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -355,6 +376,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:17",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -379,7 +407,7 @@
       "depende_de": [
         "H-003"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -437,6 +465,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:18",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -462,7 +497,7 @@
       "depende_de": [
         "H-003"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -520,6 +555,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:18",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -548,7 +590,7 @@
         "H-005",
         "H-006"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -601,6 +643,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:18",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -623,7 +672,7 @@
       "prioridade": "alta",
       "estimativa": "P",
       "depende_de": [],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -676,6 +725,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:18",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -688,7 +744,7 @@
       "passos": "1. Gravar bytes invalidos (0xFF 0xFE) ou JSON com schema_version nao numerico (ex.: abc ou null) em config.json. 2. Abrir o LiteGif via create_app_context() ou python -m litegif.",
       "esperado": "SettingsStore.load() ignora o arquivo corrompido e retorna AppSettings() padrao, iniciando no idioma do sistema (fallback en).",
       "obtido": "SettingsStore.load() levanta UnicodeDecodeError ou ValueError/TypeError e interrompe a abertura (contorno: excluir config.json).",
-      "status": "pronta",
+      "status": "entregue",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -726,6 +782,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:18",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -782,7 +845,7 @@
       "passos": "1. Abrir gravacao na EditorView e clicar em Reproduzir. 2. Remover ou corromper o arquivo PNG do proximo quadro em disco durante a reproducao.",
       "esperado": "Exibir error.editor.frame_load_failed e pausar automaticamente a reproducao cancelando o timer after().",
       "obtido": "O erro e exibido, mas is_playing permanece True e _on_playback_tick() continua reagendando o timer ate a pessoa clicar em Pausar ou Descartar (contorno).",
-      "status": "pronta",
+      "status": "entregue",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -820,6 +883,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:18",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -832,7 +902,7 @@
       "passos": "1. Abrir uma gravacao na EditorView. 2. Pressionar Shift+Botao esquerdo na TimelineCanvas para iniciar selecao de trecho. 3. Soltar a tecla Shift antes de soltar o botao do mouse e continuar arrastando. 4. Soltar o botao do mouse.",
       "esperado": "O arraste iniciado com Shift deve continuar atualizando o intervalo selecionado ate soltar o botao do mouse e limpar _sel_anchor_ratio no release.",
       "obtido": "TimelineCanvas._handle_motion cai em seek_at_x movendo o cursor, nao atualiza a selecao na EditorView e deixa _sel_anchor_ratio residual apos _handle_release.",
-      "status": "pronta",
+      "status": "entregue",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -870,6 +940,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:18",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -904,7 +981,7 @@
       "passos": "1. Abrir gravacao na EditorView e adicionar uma anotacao. 2. Desmarcar Exibir no GIF inteiro. 3. Digitar inf ou -inf em Inicio (s) ou Fim (s) e clicar em Aplicar.",
       "esperado": "O aplicativo deve validar com math.isfinite ou capturar OverflowError e exibir o erro localizado error.annotation.invalid_range.",
       "obtido": "EditorView.apply_annotation_properties captura apenas ValueError e levanta OverflowError: cannot convert float infinity to integer.",
-      "status": "pronta",
+      "status": "entregue",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -942,6 +1019,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:18",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -954,7 +1038,7 @@
       "passos": "1. Criar anotacao com Exibir no GIF inteiro marcado. 2. Desmarcar Exibir no GIF inteiro, informar intervalo invalido (ex.: inicio 0.6 e fim 0.2) e clicar em Aplicar.",
       "esperado": "O aplicativo exibe error.annotation.invalid_range mantendo a checkbox desmarcada e os campos editaveis para correcao.",
       "obtido": "except LiteGifError chama _sync_annotation_fields_from_selection(), remarcando Exibir no GIF inteiro e desabilitando os campos Inicio/Fim.",
-      "status": "pronta",
+      "status": "entregue",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -992,6 +1076,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:18",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -1070,7 +1161,7 @@
       "passos": "1. Abrir gravacao na EditorView e gerar o GIF (last_encode_result preenchido e rotulo exibindo Tamanho gerado). 2. Aplicar um trim/corte ou adicionar/editar uma anotacao.",
       "esperado": "Qualquer alteracao de corte ou anotacao deve invalidar _last_encode_result (None) e atualizar o rotulo para Tamanho estimado.",
       "obtido": "Cortes atualizam o rotulo mas mantem _last_encode_result antigo; edicoes de anotacao mantem tanto _last_encode_result quanto o rotulo Tamanho gerado desatualizado.",
-      "status": "pronta",
+      "status": "entregue",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -1108,6 +1199,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:18",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },
@@ -1142,7 +1240,7 @@
       "passos": "1. Chamar Salvar GIF escolhendo um nome com ponto sem extensao .gif, como demo.v1 ou relatorio.2026.final. 2. Verificar o nome do arquivo gravado em disco.",
       "esperado": "O aplicativo deve acrescentar .gif preservando o nome completo (demo.v1.gif, relatorio.2026.final.gif).",
       "obtido": "ExportService.save_gif usa final_path.with_suffix('.gif'), substituindo .v1/.final por .gif (demo.gif, relatorio.2026.gif).",
-      "status": "pronta",
+      "status": "entregue",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -1180,6 +1278,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-11-29 16:18",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Entregue na release local v0.1.0"
         }
       ]
     },

@@ -2,6 +2,8 @@
 
 ## [Nao lancado]
 
+## [0.1.0] - 2026-11-29
+
 ### Adicionado
 - Alternancia imediata do idioma da interface entre Portugues (Brasil) e Ingles, com deteccao automatica do idioma do sistema e preferencia salva entre sessoes (H-008).
 - Selecao do modo de captura antes de gravar: area livre desenhada na tela, janela aberta especifica ou monitor inteiro (H-001).
@@ -19,3 +21,4 @@
 - Validacao dos campos de tempo (Inicio/Fim) das anotacoes para rejeitar valores nao finitos (como inf, -inf, nan ou numeros extremos) exibindo aviso claro sem erro interno (B-007).
 - Ao informar um intervalo de tempo invalido em uma anotacao, a opcao "Exibir no GIF inteiro" permanece desmarcada e os campos Inicio/Fim continuam editaveis para correcao imediata (B-008).
 - Editar cortes, anotacoes ou opcoes de qualidade apos gerar o GIF passa a limpar o resultado anterior e voltar a exibir "Tamanho estimado" ate nova geracao (B-012).
+- Salvar GIF com nome contendo ponto sem extensao .gif (ex.: demo.v1) agora acrescenta .gif preservando o nome completo (ex.: demo.v1.gif) (B-014).
