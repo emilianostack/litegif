@@ -135,3 +135,9 @@
 | ID | Tipo | Criterio / Requisito | Cenario (Dado / Quando / Entao) | Automatizado |
 | --- | --- | --- | --- | --- |
 | CT-B-001-01 | Regressao | B-001, H-008, RNF-04 | Dado `config.json` com bytes UTF-8 invalidos (`0xFF 0xFE`) ou `schema_version` nao numerico (`"abc"`, `null`, `true`), quando abro o LiteGif (`create_app_context` + `MainWindow`), entao o app abre normalmente no idioma do sistema sem erro e grava JSON valido ao trocar de idioma. | `tests/acceptance/test_h008_i18n.py::test_ct_b001_corrupted_utf8_and_schema_version_startup_and_recovery` |
+
+### B-004 — Regressao de pausa automatica ao falhar carregamento de quadro em disco (`H-003`, `RF-03`, `RNF-04`, `RNF-05`)
+
+| ID | Tipo | Criterio / Requisito | Cenario (Dado / Quando / Entao) | Automatizado |
+| --- | --- | --- | --- | --- |
+| CT-B-004-01 | Regressao | B-004, H-003, RNF-04 | Dado reproducao ativa na `EditorView`, quando o PNG do proximo quadro e removido ou corrompido em disco no tick de reproducao, entao exibe `error.editor.frame_load_failed`, pausa automaticamente (`is_playing == False`), cancela o timer `after()` e permite navegar para quadros validos sem travar. | `tests/acceptance/test_h003_preview.py::test_ct_b004_01_auto_pause_on_frame_load_failure_and_recover` |

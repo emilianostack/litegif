@@ -426,3 +426,109 @@ def test_editor_view_cuts_undo_restore_block_total_cut_and_retranslate(
     finally:
         window.close()
     assert list(temp_dir.glob(f"{SESSION_DIR_PREFIX}*")) == []
+
+
+@pytest.mark.parametrize("corruption_mode", ["delete", "corrupt_bytes", "truncated_png"])
+def test_playback_auto_pauses_and_cancels_timer_when_frame_load_fails(
+    tk_root: tk.Tk,
+    isolated_config_dir: Path,
+    tmp_path: Path,
+    corruption_mode: str,
+) -> None:
+    """Regressao B-004: falha ao carregar PNG de quadro durante reproducao pausa e cancela timer."""
+    temp_dir = tmp_path / "sessions"
+    temp_dir.mkdir()
+    host, window, _ = _build_editor_window(tk_root, isolated_config_dir, temp_dir)
+    try:
+        session = window.session_manager.create_session(width=120, height=80)
+        for idx in range(3):
+            img = Image.new("RGB", (120, 80), color=(idx * 70, 120, 180))
+            try:
+                window.session_manager.add_frame(
+                    session, img, timestamp_ms=idx * 200, duration_ms=200
+                )
+            finally:
+                img.close()
+        window.session_manager.save_manifest(session)
+
+        window.open_editor_for_session(session)
+        host.update()
+
+        ev = window.editor_view
+        assert ev.playback is not None
+
+        # Inicia reproducao ativa no quadro 0
+        assert ev.play() is True
+        assert ev.playback.is_playing is True
+        assert ev._play_after_id is not None
+        assert ev._play_pause_btn.cget("text") == "Pausar"
+
+        # Remove ou corrompe o PNG do proximo quadro (indice 1) em disco
+        next_frame_path = session.frame_path(session.frames[1])
+        if corruption_mode == "delete":
+            next_frame_path.unlink()
+        elif corruption_mode == "corrupt_bytes":
+            next_frame_path.write_bytes(b"not-a-valid-png")
+        else:
+            next_frame_path.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00")
+
+        # Tick de reproducao tenta carregar o proximo quadro: deve exibir erro e pausar
+        ev._on_playback_tick()
+        host.update()
+
+        assert ev.playback.is_playing is False
+        assert ev._play_after_id is None
+        assert ev._play_pause_btn.cget("text") == "Reproduzir"
+        assert window._error_lbl.cget("text") != ""
+        assert "Não foi possível carregar" in window._error_lbl.cget("text")
+
+        # RNF-06: troca de idioma retraduz erro e mantem botao em Play
+        window.select_language("English")
+        host.update()
+        assert ev._play_pause_btn.cget("text") == "Play"
+        assert "Could not load" in window._error_lbl.cget("text")
+    finally:
+        window.close()
+    assert list(temp_dir.glob(f"{SESSION_DIR_PREFIX}*")) == []
+
+
+def test_seek_during_active_playback_auto_pauses_on_missing_frame(
+    tk_root: tk.Tk,
+    isolated_config_dir: Path,
+    tmp_path: Path,
+) -> None:
+    """Regressao B-004: seek para quadro ausente durante reproducao pausa e cancela timer."""
+    temp_dir = tmp_path / "sessions"
+    temp_dir.mkdir()
+    host, window, _ = _build_editor_window(tk_root, isolated_config_dir, temp_dir)
+    try:
+        session = window.session_manager.create_session(width=120, height=80)
+        for idx in range(3):
+            img = Image.new("RGB", (120, 80), color=(idx * 70, 120, 180))
+            try:
+                window.session_manager.add_frame(
+                    session, img, timestamp_ms=idx * 200, duration_ms=200
+                )
+            finally:
+                img.close()
+        window.session_manager.save_manifest(session)
+
+        window.open_editor_for_session(session)
+        host.update()
+
+        ev = window.editor_view
+        assert ev.playback is not None
+        assert ev.play() is True
+        assert ev._play_after_id is not None
+
+        session.frame_path(session.frames[2]).unlink()
+        ev.seek_ratio(1.0)
+        host.update()
+
+        assert ev.playback.is_playing is False
+        assert ev._play_after_id is None
+        assert ev._play_pause_btn.cget("text") == "Reproduzir"
+        assert "Não foi possível carregar" in window._error_lbl.cget("text")
+    finally:
+        window.close()
+    assert list(temp_dir.glob(f"{SESSION_DIR_PREFIX}*")) == []
