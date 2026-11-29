@@ -1070,7 +1070,7 @@
       "passos": "1. Abrir gravacao na EditorView e gerar o GIF (last_encode_result preenchido e rotulo exibindo Tamanho gerado). 2. Aplicar um trim/corte ou adicionar/editar uma anotacao.",
       "esperado": "Qualquer alteracao de corte ou anotacao deve invalidar _last_encode_result (None) e atualizar o rotulo para Tamanho estimado.",
       "obtido": "Cortes atualizam o rotulo mas mantem _last_encode_result antigo; edicoes de anotacao mantem tanto _last_encode_result quanto o rotulo Tamanho gerado desatualizado.",
-      "status": "em_revisao",
+      "status": "em_qa",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -1093,6 +1093,13 @@
           "de": "em_dev",
           "para": "em_revisao",
           "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 11:39",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
           "nota": ""
         }
       ]
