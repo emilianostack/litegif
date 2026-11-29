@@ -782,7 +782,7 @@
       "passos": "1. Abrir gravacao na EditorView e clicar em Reproduzir. 2. Remover ou corromper o arquivo PNG do proximo quadro em disco durante a reproducao.",
       "esperado": "Exibir error.editor.frame_load_failed e pausar automaticamente a reproducao cancelando o timer after().",
       "obtido": "O erro e exibido, mas is_playing permanece True e _on_playback_tick() continua reagendando o timer ate a pessoa clicar em Pausar ou Descartar (contorno).",
-      "status": "em_qa",
+      "status": "pronta",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -812,6 +812,13 @@
           "de": "em_revisao",
           "para": "em_qa",
           "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 01:49",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
           "nota": ""
         }
       ]

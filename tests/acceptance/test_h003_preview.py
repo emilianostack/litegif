@@ -528,3 +528,50 @@ def test_ct_h003_10_rnf06_editor_i18n_parity() -> None:
         assert pt_br[key].strip()
         assert en[key].strip()
         assert _placeholders(pt_br[key]) == _placeholders(en[key])
+
+
+@pytest.mark.parametrize("mode", ["delete", "corrupt_bytes"])
+def test_ct_b004_01_auto_pause_on_frame_load_failure_and_recover(
+    isolated_config_dir: Path,
+    tmp_path: Path,
+    tk_root: tk.Tk,
+    mode: str,
+) -> None:
+    """CT-B-004-01 (B-004): falha em PNG pausa reproducao, cancela timer e permite seguir."""
+    temp_dir = tmp_path / "sessions"
+    temp_dir.mkdir()
+    host, window, _, sm = _build_editor_window(
+        tk_root, isolated_config_dir, temp_dir, system_locale="pt_BR"
+    )
+    try:
+        session = _create_colored_session(
+            sm, [(200, 0, 0), (0, 200, 0), (0, 0, 200)], step_ms=200
+        )
+        window.open_editor_for_session(session)
+        ev = window.editor_view
+        assert ev.playback is not None
+
+        assert ev.play() is True
+        assert ev._play_after_id is not None
+
+        bad_path = session.frame_path(session.frames[1])
+        if mode == "delete":
+            bad_path.unlink()
+        else:
+            bad_path.write_bytes(b"corrupted-png")
+
+        ev._on_playback_tick()
+        host.update()
+
+        assert ev.playback.is_playing is False
+        assert ev._play_after_id is None
+        assert ev._play_pause_btn.cget("text") == "Reproduzir"
+        assert window._error_key == "error.editor.frame_load_failed"
+
+        # Seek para quadro valido renderiza normalmente mesmo apos a falha.
+        ev.seek_ratio(1.0)
+        assert ev.playback.current_index == 2
+        assert ev._photo_image is not None
+    finally:
+        window.close()
+    assert _leftover_session_dirs(temp_dir) == []
