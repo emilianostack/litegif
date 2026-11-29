@@ -258,4 +258,155 @@ def test_editor_view_annotations_canvas_properties_empty_text_and_retranslate(
         assert rect_ann.id not in ev._rendered_annotation_ids
     finally:
         window.close()
+        import gc
+
+        gc.collect()
+    assert list(temp_dir.glob(f"{SESSION_DIR_PREFIX}*")) == []
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected_ms"),
+    [
+        ("0", 0),
+        ("0.5", 500),
+        ("1,25", 1250),
+        (" 2.5 ", 2500),
+    ],
+)
+def test_parse_seconds_to_ms_valid(raw: str, expected_ms: int) -> None:
+    from litegif.ui.editor_view import _parse_seconds_to_ms
+
+    assert _parse_seconds_to_ms(raw) == expected_ms
+
+
+@pytest.mark.parametrize(
+    "invalid_raw",
+    [
+        "inf",
+        "-inf",
+        "+inf",
+        "Infinity",
+        "-Infinity",
+        "nan",
+        "NaN",
+        "1e308",
+        "-1e308",
+        "abc",
+        "",
+    ],
+)
+def test_parse_seconds_to_ms_rejects_non_finite_and_invalid(invalid_raw: str) -> None:
+    from litegif.ui.editor_view import _parse_seconds_to_ms
+
+    with pytest.raises(ValueError):
+        _parse_seconds_to_ms(invalid_raw)
+
+
+def test_editor_view_rejects_non_finite_annotation_range_without_overflow(
+    tk_root: object,
+    isolated_config_dir: object,
+    tmp_path: object,
+) -> None:
+    """Regressao B-007: inf/-inf/nan/overflow em Inicio/Fim exibem erro localizado."""
+    import tkinter as tk
+    from pathlib import Path
+    from typing import cast
+
+    from PIL import Image
+
+    from litegif.app import create_app_context
+    from litegif.core.capture import CaptureTargetService
+    from litegif.core.models import Region
+    from litegif.core.session import SESSION_DIR_PREFIX
+    from litegif.platform.contracts import MonitorInfo, PermissionStatus, WindowInfo
+    from litegif.ui.main_window import MainWindow
+
+    class _StubCap:
+        def list_monitors(self) -> list[MonitorInfo]:
+            return [MonitorInfo(1, "Monitor 1", Region(0, 0, 800, 600), is_primary=True)]
+
+        def grab(self, region: Region) -> Image.Image:
+            return Image.new("RGB", (region.width, region.height))
+
+    class _StubWin:
+        def list_windows(self) -> list[WindowInfo]:
+            return []
+
+    class _StubPerm:
+        def check_screen_recording(self) -> PermissionStatus:
+            return PermissionStatus(granted=True, message_key="")
+
+    cfg_dir = cast(Path, isolated_config_dir)
+    temp_dir = cast(Path, tmp_path) / "sessions"
+    temp_dir.mkdir()
+    ctx = create_app_context(cfg_dir, system_locale="pt_BR", temp_dir=temp_dir)
+    service = CaptureTargetService(
+        screen_capturer=_StubCap(),
+        window_provider=_StubWin(),
+        permission_checker=_StubPerm(),
+    )
+    host = cast(tk.Tk, tk.Toplevel(cast(tk.Tk, tk_root)))
+    host.withdraw()
+    window = MainWindow(
+        root=host,
+        i18n=ctx.i18n,
+        settings_store=ctx.settings_store,
+        settings=ctx.settings,
+        capture_service=service,
+        session_manager=ctx.session_manager,
+    )
+    try:
+        session = window.session_manager.create_session(width=160, height=90)
+        for idx in range(4):
+            img = Image.new("RGB", (160, 90), color=(40, 80, 120))
+            try:
+                window.session_manager.add_frame(
+                    session, img, timestamp_ms=idx * 250, duration_ms=250
+                )
+            finally:
+                img.close()
+        window.session_manager.save_manifest(session)
+
+        window.open_editor_for_session(session)
+        host.update()
+        ev = window.editor_view
+
+        rect_ann = ev.add_rect_annotation()
+        assert rect_ann is not None
+        original = ev.annotation_store.get(rect_ann.id)
+
+        cases = [
+            ("inf", "1.0"),
+            ("-inf", "1.0"),
+            ("0.0", "inf"),
+            ("0.0", "-inf"),
+            ("+inf", "1.0"),
+            ("Infinity", "1.0"),
+            ("0.0", "-Infinity"),
+            ("nan", "1.0"),
+            ("0.0", "NaN"),
+            ("1e308", "1.0"),
+            ("0.0", "1e308"),
+        ]
+        for start_val, end_val in cases:
+            window.clear_error()
+            ev._ann_full_gif_var.set(False)
+            ev._on_full_gif_toggled()
+            ev._ann_start_var.set(start_val)
+            ev._ann_end_var.set(end_val)
+
+            assert ev.apply_annotation_properties() is False
+            assert window._error_key == "error.annotation.invalid_range"
+            assert "intervalo de tempo válido" in window._error_lbl.cget("text")
+            assert ev.annotation_store.get(rect_ann.id) == original
+
+        # RNF-06: erro retraduz para ingles
+        window.select_language("English")
+        host.update()
+        assert "valid time range" in window._error_lbl.cget("text")
+    finally:
+        window.close()
+        import gc
+
+        gc.collect()
     assert list(temp_dir.glob(f"{SESSION_DIR_PREFIX}*")) == []

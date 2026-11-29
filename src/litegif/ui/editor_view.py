@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import queue
 import threading
 import tkinter as tk
@@ -40,6 +41,15 @@ from litegif.ui.widgets import (
 
 DiscardConfirmer = Callable[[str, str], bool]
 SavePathPicker = Callable[[str | None, str], str]
+
+
+def _parse_seconds_to_ms(raw_value: str) -> int:
+    """Converte entrada textual em segundos para milissegundos rejeitando valores nao finitos."""
+    seconds = float(raw_value.strip().replace(",", "."))
+    ms_float = seconds * 1000.0
+    if not math.isfinite(seconds) or not math.isfinite(ms_float):
+        raise ValueError("Non-finite time value")
+    return round(ms_float)
 
 
 class EditorView(ttk.Frame):
@@ -599,9 +609,9 @@ class EditorView(ttk.Frame):
         end_ms = ann.end_ms
         if not full_gif:
             try:
-                start_ms = round(float(self._ann_start_var.get().replace(",", ".")) * 1000)
-                end_ms = round(float(self._ann_end_var.get().replace(",", ".")) * 1000)
-            except ValueError:
+                start_ms = _parse_seconds_to_ms(self._ann_start_var.get())
+                end_ms = _parse_seconds_to_ms(self._ann_end_var.get())
+            except (ValueError, OverflowError):
                 self._report_error(LiteGifError("error.annotation.invalid_range"))
                 return False
 
