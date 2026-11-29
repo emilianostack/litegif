@@ -84,5 +84,16 @@
   "editor.ann.remove": "Remover",
   "error.annotation.empty_text": "Digite ao menos um caractere para a anotação de texto.",
   "error.annotation.invalid_color": "Cor inválida para a anotação.",
-  "error.annotation.invalid_range": "Informe um intervalo de tempo válido (início menor ou igual ao fim)."
+  "error.annotation.invalid_range": "Informe um intervalo de tempo válido (início menor ou igual ao fim).",
+  "editor.quality.section": "Qualidade e leveza do GIF",
+  "editor.quality.profile_label": "Perfil:",
+  "editor.quality.fps_label": "FPS:",
+  "editor.quality.scale_label": "Escala:",
+  "editor.quality.auto": "Padrão",
+  "editor.quality.size_estimated": "Tamanho estimado: ~{size}",
+  "editor.quality.size_generated": "Tamanho gerado: {size}",
+  "editor.quality.generate_btn": "Gerar GIF",
+  "editor.quality.cancel_btn": "Cancelar geração",
+  "editor.quality.generating": "Gerando GIF... {percent}%",
+  "editor.quality.cancelled": "Geração cancelada"
 }

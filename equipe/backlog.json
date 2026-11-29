@@ -462,27 +462,27 @@
       "depende_de": [
         "H-003"
       ],
-      "status": "detalhada",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Expandir src/litegif/core/profiles.py com overrides opcionais de FPS e escala (50%, 75%, 100%) e estimador rapido de tamanho de GIF + testes em tests/test_profiles.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar GifEncoder em src/litegif/core/gif_encoder.py (aplicar TimelineState, reamostragem FPS, redimensionamento LANCZOS, FrameRenderer, deduplicacao de quadros consecutivos, quantizacao por perfil e compressao LZW otimizada)",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Implementar cancelamento cooperativo seguro (threading.Event + limpeza de arquivo parcial) e progresso em src/litegif/core/gif_encoder.py + testes em tests/test_gif_encoder.py validando RNF-03 (perfil Leve <= 50% do perfil Alta)",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Implementar painel de qualidade na EditorView (perfis Leve/Equilibrado/Alta, ajustes opcionais de FPS/escala, exibicao de tamanho estimado/gerado, progresso em thread e botao Cancelar geracao) + chaves pt-BR.json/en.json",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -492,6 +492,34 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        },
+        {
+          "quando": "2026-11-29 00:18",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 00:24",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 00:27",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 00:36",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": ""
         }
       ]
     },
@@ -858,6 +886,50 @@
       "historico": [
         {
           "quando": "2026-11-29 00:12",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-012",
+      "tipo": "bug",
+      "titulo": "Editar cortes ou anotacoes apos gerar GIF nao invalida last_encode_result nem o rotulo de tamanho gerado",
+      "historia": "H-006",
+      "severidade": "media",
+      "passos": "1. Abrir gravacao na EditorView e gerar o GIF (last_encode_result preenchido e rotulo exibindo Tamanho gerado). 2. Aplicar um trim/corte ou adicionar/editar uma anotacao.",
+      "esperado": "Qualquer alteracao de corte ou anotacao deve invalidar _last_encode_result (None) e atualizar o rotulo para Tamanho estimado.",
+      "obtido": "Cortes atualizam o rotulo mas mantem _last_encode_result antigo; edicoes de anotacao mantem tanto _last_encode_result quanto o rotulo Tamanho gerado desatualizado.",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-29 00:32",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-013",
+      "tipo": "bug",
+      "titulo": "Botao Gerar GIF e controles do QualityPanel permanecem habilitados em sessao com 0 quadros",
+      "historia": "H-006",
+      "severidade": "baixa",
+      "passos": "1. Carregar uma RecordingSession vazia (0 quadros) na EditorView. 2. Inspecionar o estado do botao Gerar GIF no QualityPanel.",
+      "esperado": "Os controles de geracao devem ficar desabilitados quando frame_count == 0.",
+      "obtido": "load_session chama quality_panel.set_has_session(True) sem checar frame_count > 0, mantendo Gerar GIF habilitado (ao clicar, falha com error.timeline.empty).",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-29 00:32",
           "de": null,
           "para": "detalhada",
           "agente": "Analista de QA",

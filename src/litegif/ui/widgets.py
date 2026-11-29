@@ -8,6 +8,13 @@ from tkinter import ttk
 
 from litegif.core.i18n import I18nService
 from litegif.core.models import RecordingState
+from litegif.core.profiles import (
+    ALLOWED_FPS_OVERRIDES,
+    ALLOWED_SCALE_OVERRIDES,
+    DEFAULT_PROFILE_ID,
+    ExportOptions,
+    format_file_size,
+)
 
 
 def format_elapsed_ms(elapsed_ms: int) -> str:
@@ -354,3 +361,266 @@ class TimelineCanvas(tk.Canvas):
             outline="#ffffff",
             width=2,
         )
+
+
+class QualityPanel(ttk.LabelFrame):
+    """Painel de selecao de perfil de qualidade, overrides de FPS/escala e progresso."""
+
+    def __init__(
+        self,
+        master: tk.Misc,
+        *,
+        i18n: I18nService,
+        on_options_changed: Callable[[ExportOptions], None],
+        on_generate: Callable[[], object],
+        on_cancel: Callable[[], object],
+    ) -> None:
+        super().__init__(master, padding=(8, 6))
+        self.i18n = i18n
+        self._on_options_changed = on_options_changed
+
+        self._profile_var = tk.StringVar(value=DEFAULT_PROFILE_ID)
+        self._fps_var = tk.StringVar()
+        self._scale_var = tk.StringVar()
+        self._fps_override: int | None = None
+        self._scale_override: float | None = None
+
+        self._size_mode: str = "none"  # "none" | "estimated" | "generated"
+        self._size_bytes: int = 0
+        self._is_generating: bool = False
+        self._progress_percent: int = 0
+        self._was_cancelled: bool = False
+        self._has_session: bool = False
+
+        self._build_ui(on_generate, on_cancel)
+        self.retranslate()
+
+    def _build_ui(
+        self,
+        on_generate: Callable[[], object],
+        on_cancel: Callable[[], object],
+    ) -> None:
+        row1 = ttk.Frame(self)
+        row1.pack(fill="x")
+
+        self._profile_lbl = ttk.Label(row1)
+        self._profile_lbl.pack(side="left", padx=(0, 8))
+
+        self._light_radio = ttk.Radiobutton(
+            row1,
+            value="light",
+            variable=self._profile_var,
+            command=self._notify_options_changed,
+        )
+        self._light_radio.pack(side="left", padx=(0, 10))
+
+        self._balanced_radio = ttk.Radiobutton(
+            row1,
+            value="balanced",
+            variable=self._profile_var,
+            command=self._notify_options_changed,
+        )
+        self._balanced_radio.pack(side="left", padx=(0, 10))
+
+        self._high_radio = ttk.Radiobutton(
+            row1,
+            value="high",
+            variable=self._profile_var,
+            command=self._notify_options_changed,
+        )
+        self._high_radio.pack(side="left", padx=(0, 16))
+
+        self._fps_lbl = ttk.Label(row1)
+        self._fps_lbl.pack(side="left", padx=(0, 4))
+        self._fps_combo = ttk.Combobox(
+            row1,
+            textvariable=self._fps_var,
+            state="readonly",
+            width=8,
+        )
+        self._fps_combo.pack(side="left", padx=(0, 10))
+        self._fps_combo.bind("<<ComboboxSelected>>", self._on_fps_selected)
+
+        self._scale_lbl = ttk.Label(row1)
+        self._scale_lbl.pack(side="left", padx=(0, 4))
+        self._scale_combo = ttk.Combobox(
+            row1,
+            textvariable=self._scale_var,
+            state="readonly",
+            width=8,
+        )
+        self._scale_combo.pack(side="left")
+        self._scale_combo.bind("<<ComboboxSelected>>", self._on_scale_selected)
+
+        row2 = ttk.Frame(self)
+        row2.pack(fill="x", pady=(6, 0))
+
+        self._size_lbl = ttk.Label(row2)
+        self._size_lbl.pack(side="left", padx=(0, 12))
+
+        self._progress_var = tk.DoubleVar(value=0.0)
+        self._progress_bar = ttk.Progressbar(
+            row2,
+            variable=self._progress_var,
+            maximum=100.0,
+            length=120,
+        )
+        self._progress_bar.pack(side="left", padx=(0, 8))
+
+        self._status_lbl = ttk.Label(row2)
+        self._status_lbl.pack(side="left", fill="x", expand=True)
+
+        self._cancel_btn = ttk.Button(row2, command=on_cancel)
+        self._cancel_btn.pack(side="right", padx=(6, 0))
+
+        self._generate_btn = ttk.Button(row2, command=on_generate)
+        self._generate_btn.pack(side="right")
+
+    def current_options(self) -> ExportOptions:
+        return ExportOptions(
+            profile_id=self._profile_var.get() or DEFAULT_PROFILE_ID,
+            fps_override=self._fps_override,
+            scale_override=self._scale_override,
+        )
+
+    def select_profile(self, profile_id: str) -> None:
+        self._profile_var.set(profile_id)
+        self._notify_options_changed()
+
+    def set_fps_override(self, fps: int | None) -> None:
+        self._fps_override = fps
+        self._refresh_override_combos()
+        self._notify_options_changed()
+
+    def set_scale_override(self, scale: float | None) -> None:
+        self._scale_override = scale
+        self._refresh_override_combos()
+        self._notify_options_changed()
+
+    def set_has_session(self, has_session: bool) -> None:
+        self._has_session = has_session
+        if not has_session:
+            self._size_mode = "none"
+            self._size_bytes = 0
+            self._is_generating = False
+            self._progress_percent = 0
+            self._was_cancelled = False
+            self._progress_var.set(0.0)
+        self._update_states_and_texts()
+
+    def set_estimated_size(self, size_bytes: int) -> None:
+        self._size_mode = "estimated"
+        self._size_bytes = max(0, int(size_bytes))
+        self._update_states_and_texts()
+
+    def set_generated_size(self, size_bytes: int) -> None:
+        self._size_mode = "generated"
+        self._size_bytes = max(0, int(size_bytes))
+        self._is_generating = False
+        self._was_cancelled = False
+        self._progress_percent = 100
+        self._progress_var.set(100.0)
+        self._update_states_and_texts()
+
+    def set_generating(self, generating: bool, percent: int = 0) -> None:
+        self._is_generating = generating
+        self._was_cancelled = False
+        self._progress_percent = min(100, max(0, int(percent)))
+        self._progress_var.set(float(self._progress_percent))
+        self._update_states_and_texts()
+
+    def set_cancelled(self) -> None:
+        self._is_generating = False
+        self._was_cancelled = True
+        self._progress_percent = 0
+        self._progress_var.set(0.0)
+        self._update_states_and_texts()
+
+    def _notify_options_changed(self) -> None:
+        self._was_cancelled = False
+        self._on_options_changed(self.current_options())
+
+    def _on_fps_selected(self, _event: object) -> None:
+        idx = self._fps_combo.current()
+        if idx <= 0:
+            self._fps_override = None
+        elif idx - 1 < len(ALLOWED_FPS_OVERRIDES):
+            self._fps_override = ALLOWED_FPS_OVERRIDES[idx - 1]
+        self._notify_options_changed()
+
+    def _on_scale_selected(self, _event: object) -> None:
+        idx = self._scale_combo.current()
+        if idx <= 0:
+            self._scale_override = None
+        elif idx - 1 < len(ALLOWED_SCALE_OVERRIDES):
+            self._scale_override = ALLOWED_SCALE_OVERRIDES[idx - 1]
+        self._notify_options_changed()
+
+    def _refresh_override_combos(self) -> None:
+        auto_label = self.i18n.t("editor.quality.auto")
+        fps_values = (auto_label, *(str(f) for f in ALLOWED_FPS_OVERRIDES))
+        self._fps_combo.configure(values=fps_values)
+        if self._fps_override is None:
+            self._fps_combo.current(0)
+        else:
+            self._fps_combo.current(ALLOWED_FPS_OVERRIDES.index(self._fps_override) + 1)
+
+        scale_values = (auto_label, *(f"{round(s * 100)}%" for s in ALLOWED_SCALE_OVERRIDES))
+        self._scale_combo.configure(values=scale_values)
+        if self._scale_override is None:
+            self._scale_combo.current(0)
+        else:
+            self._scale_combo.current(ALLOWED_SCALE_OVERRIDES.index(self._scale_override) + 1)
+
+    def _update_states_and_texts(self) -> None:
+        controls_enabled = self._has_session and not self._is_generating
+        ctrl_flag = "!disabled" if controls_enabled else "disabled"
+        for widget in (
+            self._light_radio,
+            self._balanced_radio,
+            self._high_radio,
+            self._fps_combo,
+            self._scale_combo,
+            self._generate_btn,
+        ):
+            widget.state([ctrl_flag])
+        self._cancel_btn.state(["!disabled" if self._is_generating else "disabled"])
+
+        if self._size_mode == "estimated":
+            self._size_lbl.configure(
+                text=self.i18n.t(
+                    "editor.quality.size_estimated",
+                    size=format_file_size(self._size_bytes),
+                )
+            )
+        elif self._size_mode == "generated":
+            self._size_lbl.configure(
+                text=self.i18n.t(
+                    "editor.quality.size_generated",
+                    size=format_file_size(self._size_bytes),
+                )
+            )
+        else:
+            self._size_lbl.configure(text="")
+
+        if self._is_generating:
+            self._status_lbl.configure(
+                text=self.i18n.t("editor.quality.generating", percent=self._progress_percent)
+            )
+        elif self._was_cancelled:
+            self._status_lbl.configure(text=self.i18n.t("editor.quality.cancelled"))
+        else:
+            self._status_lbl.configure(text="")
+
+    def retranslate(self) -> None:
+        self.configure(text=self.i18n.t("editor.quality.section"))
+        self._profile_lbl.configure(text=self.i18n.t("editor.quality.profile_label"))
+        self._light_radio.configure(text=self.i18n.t("profile.light"))
+        self._balanced_radio.configure(text=self.i18n.t("profile.balanced"))
+        self._high_radio.configure(text=self.i18n.t("profile.high"))
+        self._fps_lbl.configure(text=self.i18n.t("editor.quality.fps_label"))
+        self._scale_lbl.configure(text=self.i18n.t("editor.quality.scale_label"))
+        self._generate_btn.configure(text=self.i18n.t("editor.quality.generate_btn"))
+        self._cancel_btn.configure(text=self.i18n.t("editor.quality.cancel_btn"))
+        self._refresh_override_combos()
+        self._update_states_and_texts()
