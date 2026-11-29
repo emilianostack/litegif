@@ -11,3 +11,6 @@
 - Anotacoes simples na tela de edicao: adicionar, mover, editar cor/texto, definir intervalo de tempo e remover textos, setas e retangulos sem alterar a gravacao original (H-005).
 - Escolha de qualidade do GIF (Leve, Equilibrado e Alta), ajustes opcionais de FPS e largura maxima, estimativa e tamanho real apos gerar o arquivo otimizado com cortes e anotacoes aplicados (H-006).
 - Exportacao do GIF para a pasta escolhida (lembrando a ultima pasta usada) e copia do arquivo .gif para a area de transferencia pronto para colar em chats, documentos e e-mails (H-007).
+
+### Corrigido
+- Abertura do aplicativo garantida com configuracoes padrao mesmo quando o arquivo de preferencias (config.json) estiver corrompido ou com formato invalido (B-001).
