@@ -410,3 +410,120 @@ def test_editor_view_rejects_non_finite_annotation_range_without_overflow(
 
         gc.collect()
     assert list(temp_dir.glob(f"{SESSION_DIR_PREFIX}*")) == []
+
+
+def test_editor_view_invalid_range_preserves_unchecked_full_gif_and_enabled_time_fields(
+    tk_root: object,
+    isolated_config_dir: object,
+    tmp_path: object,
+) -> None:
+    """Regressao B-008: erro de intervalo mantem checkbox desmarcada e campos editaveis."""
+    import gc
+    import tkinter as tk
+    from pathlib import Path
+    from typing import cast
+
+    from PIL import Image
+
+    from litegif.app import create_app_context
+    from litegif.core.capture import CaptureTargetService
+    from litegif.core.models import Region
+    from litegif.core.session import SESSION_DIR_PREFIX
+    from litegif.platform.contracts import MonitorInfo, PermissionStatus, WindowInfo
+    from litegif.ui.main_window import MainWindow
+
+    class _StubCap:
+        def list_monitors(self) -> list[MonitorInfo]:
+            return [MonitorInfo(1, "Monitor 1", Region(0, 0, 800, 600), is_primary=True)]
+
+        def grab(self, region: Region) -> Image.Image:
+            return Image.new("RGB", (region.width, region.height))
+
+    class _StubWin:
+        def list_windows(self) -> list[WindowInfo]:
+            return []
+
+    class _StubPerm:
+        def check_screen_recording(self) -> PermissionStatus:
+            return PermissionStatus(granted=True, message_key="")
+
+    cfg_dir = cast(Path, isolated_config_dir)
+    temp_dir = cast(Path, tmp_path) / "sessions"
+    temp_dir.mkdir()
+    ctx = create_app_context(cfg_dir, system_locale="pt_BR", temp_dir=temp_dir)
+    service = CaptureTargetService(
+        screen_capturer=_StubCap(),
+        window_provider=_StubWin(),
+        permission_checker=_StubPerm(),
+    )
+    host = cast(tk.Tk, tk.Toplevel(cast(tk.Tk, tk_root)))
+    host.withdraw()
+    window = MainWindow(
+        root=host,
+        i18n=ctx.i18n,
+        settings_store=ctx.settings_store,
+        settings=ctx.settings,
+        capture_service=service,
+        session_manager=ctx.session_manager,
+    )
+    try:
+        session = window.session_manager.create_session(width=160, height=90)
+        for idx in range(5):
+            img = Image.new("RGB", (160, 90), color=(40, 80, 120))
+            try:
+                window.session_manager.add_frame(
+                    session, img, timestamp_ms=idx * 200, duration_ms=200
+                )
+            finally:
+                img.close()
+        window.session_manager.save_manifest(session)
+
+        window.open_editor_for_session(session)
+        host.update()
+        ev = window.editor_view
+
+        # 1. Cria anotacao com "Exibir no GIF inteiro" marcado
+        rect_ann = ev.add_rect_annotation()
+        assert rect_ann is not None
+        assert rect_ann.full_gif is True
+        assert ev._ann_full_gif_var.get() is True
+
+        # 2. Desmarca checkbox uma unica vez e tenta aplicar intervalos invalidos
+        ev._ann_full_gif_var.set(False)
+        ev._on_full_gif_toggled()
+        for bad_start, bad_end in [("0.6", "0.2"), ("-0.5", "0.5")]:
+            ev._ann_start_var.set(bad_start)
+            ev._ann_end_var.set(bad_end)
+            assert ev.apply_annotation_properties() is False
+            assert window._error_key == "error.annotation.invalid_range"
+            assert "intervalo de tempo válido" in window._error_lbl.cget("text")
+            # B-008: checkbox continua desmarcada, campos habilitados e valores preservados
+            assert ev._ann_full_gif_var.get() is False
+            assert not ev._ann_start_entry.instate(["disabled"])
+            assert not ev._ann_end_entry.instate(["disabled"])
+            assert ev._ann_start_var.get() == bad_start
+            assert ev._ann_end_var.get() == bad_end
+            stored = ev.annotation_store.get(rect_ann.id)
+            assert stored is not None and stored.full_gif is True
+
+        # RNF-06: retraduz erro em ingles preservando checkbox desmarcada e campos habilitados
+        window.select_language("English")
+        host.update()
+        assert "valid time range" in window._error_lbl.cget("text")
+        assert ev._ann_full_gif_var.get() is False
+        assert not ev._ann_start_entry.instate(["disabled"])
+        assert not ev._ann_end_entry.instate(["disabled"])
+
+        # 3. Corrige os valores diretamente sem precisar desmarcar a checkbox novamente
+        ev._ann_start_var.set("0.2")
+        ev._ann_end_var.set("0.6")
+        assert ev.apply_annotation_properties() is True
+        assert window._error_key is None
+        updated = ev.annotation_store.get(rect_ann.id)
+        assert updated is not None
+        assert updated.full_gif is False
+        assert (updated.start_ms, updated.end_ms) == (200, 600)
+    finally:
+        window.close()
+        gc.collect()
+    assert list(temp_dir.glob(f"{SESSION_DIR_PREFIX}*")) == []

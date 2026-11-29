@@ -722,3 +722,55 @@ def test_ct_b007_01_non_finite_time_range_shows_error_without_overflow(
     finally:
         window.close()
     assert _leftover_session_dirs(temp_dir) == []
+
+
+def test_ct_b008_01_invalid_range_keeps_checkbox_unchecked_and_fields_editable(
+    isolated_config_dir: Path,
+    tmp_path: Path,
+    tk_root: tk.Tk,
+) -> None:
+    """CT-B-008-01 (B-008): erro de intervalo mantem checkbox desmarcada e campos editaveis."""
+    temp_dir = tmp_path / "sessions"
+    temp_dir.mkdir()
+    host, window, sm = _build_window(tk_root, isolated_config_dir, temp_dir, system_locale="pt_BR")
+    try:
+        session = _create_colored_session(sm, [(20, 20, 20)] * 5, step_ms=200)
+        window.open_editor_for_session(session)
+        host.update_idletasks()
+        ev = window.editor_view
+
+        ann = ev.add_text_annotation("Passo 1")
+        assert ann is not None
+        assert ev._ann_full_gif_var.get() is True
+
+        # Desmarca a checkbox uma unica vez e dispara sequencia de erros de intervalo.
+        ev._ann_full_gif_var.set(False)
+        ev._on_full_gif_toggled()
+        for bad_start, bad_end in [("abc", "0.5"), ("-0.5", "0.5"), ("inf", "0.5"), ("0.8", "0.2")]:
+            ev._ann_start_var.set(bad_start)
+            ev._ann_end_var.set(bad_end)
+            assert ev.apply_annotation_properties() is False
+            assert window._error_key == "error.annotation.invalid_range"
+            assert ev._ann_full_gif_var.get() is False
+            assert not ev._ann_start_entry.instate(["disabled"])
+            assert not ev._ann_end_entry.instate(["disabled"])
+            assert ev._ann_start_var.get() == bad_start
+            assert ev._ann_end_var.get() == bad_end
+
+        # Corrige diretamente sem precisar desmarcar a checkbox novamente.
+        ev._ann_start_var.set("0.2")
+        ev._ann_end_var.set("0.6")
+        assert ev.apply_annotation_properties() is True
+        assert window._error_key is None
+        updated = ev.annotation_store.get(ann.id)
+        assert updated is not None and updated.full_gif is False
+        assert (updated.start_ms, updated.end_ms) == (200, 600)
+
+        # Regressao colateral: texto vazio ainda restaura texto valido anterior.
+        ev._ann_text_var.set("   ")
+        assert ev.apply_annotation_properties() is False
+        assert window._error_key == "error.annotation.empty_text"
+        assert ev._ann_text_var.get() == "Passo 1"
+    finally:
+        window.close()
+    assert _leftover_session_dirs(temp_dir) == []
