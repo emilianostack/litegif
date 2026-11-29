@@ -391,7 +391,7 @@ class EditorView(ttk.Frame):
         self._sync_timeline_visuals()
         self._render_current_frame()
         self._update_header_summary()
-        self._refresh_size_estimate()
+        self._invalidate_generated_gif()
         return True
 
     def set_cut_selection(self, start_ms: int, end_ms: int) -> None:
@@ -446,7 +446,7 @@ class EditorView(ttk.Frame):
         self._sync_timeline_visuals()
         self._render_current_frame()
         self._update_header_summary()
-        self._refresh_size_estimate()
+        self._invalidate_generated_gif()
         return True
 
     def undo_cut(self) -> bool:
@@ -459,7 +459,7 @@ class EditorView(ttk.Frame):
         self._sync_timeline_visuals()
         self._render_current_frame()
         self._update_header_summary()
-        self._refresh_size_estimate()
+        self._invalidate_generated_gif()
         return True
 
     def restore_original(self) -> bool:
@@ -474,7 +474,7 @@ class EditorView(ttk.Frame):
         self._sync_timeline_visuals()
         self._render_current_frame()
         self._update_header_summary()
-        self._refresh_size_estimate()
+        self._invalidate_generated_gif()
         return True
 
     def _current_color_hex(self) -> str:
@@ -514,6 +514,7 @@ class EditorView(ttk.Frame):
             return None
 
         self._clear_error()
+        self._invalidate_generated_gif()
         self.select_annotation(ann.id)
         return ann
 
@@ -533,6 +534,7 @@ class EditorView(ttk.Frame):
             end_ms=self._current_duration_ms(),
         )
         self._clear_error()
+        self._invalidate_generated_gif()
         self.select_annotation(ann.id)
         return ann
 
@@ -552,6 +554,7 @@ class EditorView(ttk.Frame):
             end_ms=self._current_duration_ms(),
         )
         self._clear_error()
+        self._invalidate_generated_gif()
         self.select_annotation(ann.id)
         return ann
 
@@ -573,6 +576,8 @@ class EditorView(ttk.Frame):
             frame_width=src_w,
             frame_height=src_h,
         )
+        if updated is not None:
+            self._invalidate_generated_gif()
         self._render_current_frame()
         return updated
 
@@ -593,6 +598,8 @@ class EditorView(ttk.Frame):
             x2=x2,
             y2=y2,
         )
+        if updated is not None:
+            self._invalidate_generated_gif()
         self._render_current_frame()
         return updated
 
@@ -635,6 +642,7 @@ class EditorView(ttk.Frame):
             return False
 
         self._clear_error()
+        self._invalidate_generated_gif()
         self._sync_annotation_fields_from_selection()
         self._render_current_frame()
         return True
@@ -646,6 +654,7 @@ class EditorView(ttk.Frame):
         if removed:
             self._selected_annotation_id = None
             self._clear_error()
+            self._invalidate_generated_gif()
             self._sync_annotation_fields_from_selection()
             self._render_current_frame()
         return removed
@@ -1118,9 +1127,14 @@ class EditorView(ttk.Frame):
     def current_export_options(self) -> ExportOptions:
         return self.quality_panel.current_options()
 
-    def _on_quality_options_changed(self, _options: ExportOptions) -> None:
+    def _invalidate_generated_gif(self) -> None:
+        """Invalida o ultimo GIF gerado e restaura o rotulo para tamanho estimado."""
         self._last_encode_result = None
+        self.quality_panel.set_feedback(None)
         self._refresh_size_estimate()
+
+    def _on_quality_options_changed(self, _options: ExportOptions) -> None:
+        self._invalidate_generated_gif()
 
     def _refresh_size_estimate(self) -> None:
         if self._playback is None or self.session is None:

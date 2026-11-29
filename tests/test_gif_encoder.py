@@ -257,3 +257,166 @@ def test_editor_quality_panel_profiles_generation_cancel_and_retranslate(
     finally:
         if host.winfo_exists():
             window.close()
+
+
+def test_editor_invalidates_last_encode_result_and_label_on_cut_and_annotation_edits(
+    tk_root: object,
+    isolated_config_dir: Path,
+    tmp_path: Path,
+) -> None:
+    """Regressao B-012: cortes e anotacoes invalidam last_encode_result e voltam para estimado."""
+    import time
+    import tkinter as tk
+    from typing import cast
+
+    from litegif.app import create_app_context
+    from litegif.core.capture import CaptureTargetService
+    from litegif.core.models import Region
+    from litegif.core.session import SESSION_DIR_PREFIX
+    from litegif.platform.contracts import MonitorInfo, PermissionStatus, WindowInfo
+    from litegif.ui.main_window import MainWindow
+
+    class _StubCap:
+        def list_monitors(self) -> list[MonitorInfo]:
+            return [MonitorInfo(1, "Monitor 1", Region(0, 0, 800, 600), is_primary=True)]
+
+        def grab(self, region: Region) -> Image.Image:
+            return Image.new("RGB", (region.width, region.height))
+
+    class _StubWin:
+        def list_windows(self) -> list[WindowInfo]:
+            return []
+
+    class _StubPerm:
+        def check_screen_recording(self) -> PermissionStatus:
+            return PermissionStatus(granted=True, message_key="")
+
+    temp_dir = tmp_path / "sessions"
+    temp_dir.mkdir()
+    ctx = create_app_context(isolated_config_dir, system_locale="pt_BR", temp_dir=temp_dir)
+    service = CaptureTargetService(
+        screen_capturer=_StubCap(),
+        window_provider=_StubWin(),
+        permission_checker=_StubPerm(),
+    )
+    host = cast(tk.Tk, tk.Toplevel(cast(tk.Tk, tk_root)))
+    host.withdraw()
+    window = MainWindow(
+        root=host,
+        i18n=ctx.i18n,
+        settings_store=ctx.settings_store,
+        settings=ctx.settings,
+        capture_service=service,
+        session_manager=ctx.session_manager,
+    )
+    try:
+        session = window.session_manager.create_session(width=120, height=80)
+        for idx in range(6):
+            img = Image.new("RGB", (120, 80), color=(idx * 40, 90, 160))
+            try:
+                window.session_manager.add_frame(
+                    session, img, timestamp_ms=idx * 100, duration_ms=100
+                )
+            finally:
+                img.close()
+        window.session_manager.save_manifest(session)
+
+        window.open_editor_for_session(session)
+        host.update()
+        ev = window.editor_view
+        qp = ev.quality_panel
+
+        def _generate_and_assert_generated() -> None:
+            assert ev.start_gif_generation() is True
+            deadline = time.monotonic() + 5.0
+            while ev.is_generating_gif and time.monotonic() < deadline:
+                time.sleep(0.01)
+            ev._encode_poll_tick()
+            host.update()
+            assert ev.last_encode_result is not None
+            assert "Tamanho gerado" in qp._size_lbl.cget("text")
+
+        def _assert_invalidated() -> None:
+            assert ev.last_encode_result is None
+            assert "Tamanho estimado" in qp._size_lbl.cget("text")
+
+        # 1. Cortes: trim, remover trecho, desfazer e restaurar original invalidam resultado
+        _generate_and_assert_generated()
+        assert ev.apply_trim(100, 600) is True
+        _assert_invalidated()
+
+        _generate_and_assert_generated()
+        ev.set_cut_selection(200, 300)
+        assert ev.remove_selected_segment() is True
+        _assert_invalidated()
+
+        _generate_and_assert_generated()
+        assert ev.undo_cut() is True
+        _assert_invalidated()
+
+        _generate_and_assert_generated()
+        assert ev.restore_original() is True
+        _assert_invalidated()
+
+        # 2. Anotacoes: adicionar texto/seta/retangulo, mover, redimensionar, propriedades, remover
+        _generate_and_assert_generated()
+        txt = ev.add_text_annotation("Nota")
+        assert txt is not None
+        _assert_invalidated()
+
+        _generate_and_assert_generated()
+        arrow = ev.add_arrow_annotation()
+        assert arrow is not None
+        _assert_invalidated()
+
+        _generate_and_assert_generated()
+        rect = ev.add_rect_annotation()
+        assert rect is not None
+        _assert_invalidated()
+
+        # Apenas selecionar ou falhar validacao nao invalida resultado gerado
+        _generate_and_assert_generated()
+        ev.select_annotation(rect.id)
+        assert ev.last_encode_result is not None
+        assert "Tamanho gerado" in qp._size_lbl.cget("text")
+        assert ev.add_text_annotation("   ") is None
+        assert ev.last_encode_result is not None
+        assert "Tamanho gerado" in qp._size_lbl.cget("text")
+
+        assert ev.move_selected_annotation(10, 5) is not None
+        _assert_invalidated()
+
+        _generate_and_assert_generated()
+        cur_rect = ev.annotation_store.get(rect.id)
+        assert cur_rect is not None
+        assert (
+            ev.resize_selected_annotation(
+                x=cur_rect.x,
+                y=cur_rect.y,
+                x2=cur_rect.x2 + 12,
+                y2=cur_rect.y2 + 8,
+            )
+            is not None
+        )
+        _assert_invalidated()
+
+        _generate_and_assert_generated()
+        ev._ann_full_gif_var.set(False)
+        ev._on_full_gif_toggled()
+        ev._ann_start_var.set("0.1")
+        ev._ann_end_var.set("0.4")
+        assert ev.apply_annotation_properties() is True
+        _assert_invalidated()
+
+        _generate_and_assert_generated()
+        assert ev.remove_selected_annotation() is True
+        _assert_invalidated()
+
+        # RNF-06: rotulo invalidado retraduz para Estimated size em ingles
+        window.select_language("English")
+        host.update()
+        assert "Estimated size:" in qp._size_lbl.cget("text")
+    finally:
+        if host.winfo_exists():
+            window.close()
+    assert list(temp_dir.glob(f"{SESSION_DIR_PREFIX}*")) == []
