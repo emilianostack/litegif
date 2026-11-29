@@ -84,5 +84,16 @@
   "editor.ann.remove": "Remove",
   "error.annotation.empty_text": "Enter at least one character for the text annotation.",
   "error.annotation.invalid_color": "Invalid color for the annotation.",
-  "error.annotation.invalid_range": "Enter a valid time range (start less than or equal to end)."
+  "error.annotation.invalid_range": "Enter a valid time range (start less than or equal to end).",
+  "editor.quality.section": "GIF quality and size",
+  "editor.quality.profile_label": "Profile:",
+  "editor.quality.fps_label": "FPS:",
+  "editor.quality.scale_label": "Scale:",
+  "editor.quality.auto": "Auto",
+  "editor.quality.size_estimated": "Estimated size: ~{size}",
+  "editor.quality.size_generated": "Generated size: {size}",
+  "editor.quality.generate_btn": "Generate GIF",
+  "editor.quality.cancel_btn": "Cancel generation",
+  "editor.quality.generating": "Generating GIF... {percent}%",
+  "editor.quality.cancelled": "Generation cancelled"
 }

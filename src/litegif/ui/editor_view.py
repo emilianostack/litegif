@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import queue
+import threading
 import tkinter as tk
 from collections.abc import Callable
+from pathlib import Path
 from tkinter import messagebox, ttk
 
 from PIL import ImageTk
@@ -16,11 +19,22 @@ from litegif.core.annotations import (
     AnnotationStore,
 )
 from litegif.core.errors import LiteGifError
+from litegif.core.gif_encoder import EncodeResult, GifEncoder
 from litegif.core.i18n import I18nService
 from litegif.core.models import RecordingSession
 from litegif.core.playback import PlaybackController
+from litegif.core.profiles import (
+    ExportOptions,
+    estimate_gif_size_bytes,
+    resolve_export_settings,
+)
 from litegif.core.timeline import TimelineState
-from litegif.ui.widgets import TimelineCanvas, format_elapsed_ms, format_timestamp_ms
+from litegif.ui.widgets import (
+    QualityPanel,
+    TimelineCanvas,
+    format_elapsed_ms,
+    format_timestamp_ms,
+)
 
 DiscardConfirmer = Callable[[str, str], bool]
 
@@ -69,6 +83,14 @@ class EditorView(ttk.Frame):
 
         self._color_hex_to_label: dict[str, str] = {}
         self._color_label_to_hex: dict[str, str] = {}
+
+        self._gif_encoder = GifEncoder()
+        self._encode_queue: queue.SimpleQueue[Callable[[], None]] = queue.SimpleQueue()
+        self._encode_poll_id: str | None = None
+        self._encode_cancel_event = threading.Event()
+        self._encode_thread: threading.Thread | None = None
+        self._encode_running = False
+        self._last_encode_result: EncodeResult | None = None
 
         self._build_ui()
         self.bind("<Destroy>", self._on_view_destroy)
@@ -217,6 +239,23 @@ class EditorView(ttk.Frame):
         self._ann_remove_btn = ttk.Button(ann_props_row, command=self.remove_selected_annotation)
         self._ann_remove_btn.pack(side="right")
 
+        self.quality_panel = QualityPanel(
+            self,
+            i18n=self.i18n,
+            on_options_changed=self._on_quality_options_changed,
+            on_generate=self.start_gif_generation,
+            on_cancel=self.cancel_gif_generation,
+        )
+        self.quality_panel.pack(fill="x", pady=(8, 0))
+
+    @property
+    def last_encode_result(self) -> EncodeResult | None:
+        return self._last_encode_result
+
+    @property
+    def is_generating_gif(self) -> bool:
+        return self._encode_running
+
     @property
     def playback(self) -> PlaybackController | None:
         return self._playback
@@ -244,6 +283,8 @@ class EditorView(ttk.Frame):
         self._source_size = (max(1, session.width), max(1, session.height))
         self._cut_sel_start_ms = None
         self._cut_sel_end_ms = None
+        self.quality_panel.set_has_session(True)
+        self._refresh_size_estimate()
         self._sync_timeline_visuals()
         self._render_current_frame()
         self.retranslate()
@@ -251,6 +292,8 @@ class EditorView(ttk.Frame):
     def unload_session(self) -> None:
         """Para timers, libera cache de quadros, limpa anotacoes e canvas."""
         self._cancel_playback_timer()
+        self.cancel_gif_generation(wait=True)
+        self._last_encode_result = None
         if self._playback is not None:
             self._playback.close()
             self._playback = None
@@ -269,6 +312,7 @@ class EditorView(ttk.Frame):
             self.timeline.set_cut_ratios([])
             self.timeline.set_selection_ratios(None)
             self.timeline.set_progress(0.0)
+            self.quality_panel.set_has_session(False)
 
     def _clear_error(self) -> None:
         if self._on_clear_error is not None:
@@ -325,6 +369,7 @@ class EditorView(ttk.Frame):
         self._sync_timeline_visuals()
         self._render_current_frame()
         self._update_header_summary()
+        self._refresh_size_estimate()
         return True
 
     def set_cut_selection(self, start_ms: int, end_ms: int) -> None:
@@ -379,6 +424,7 @@ class EditorView(ttk.Frame):
         self._sync_timeline_visuals()
         self._render_current_frame()
         self._update_header_summary()
+        self._refresh_size_estimate()
         return True
 
     def undo_cut(self) -> bool:
@@ -391,6 +437,7 @@ class EditorView(ttk.Frame):
         self._sync_timeline_visuals()
         self._render_current_frame()
         self._update_header_summary()
+        self._refresh_size_estimate()
         return True
 
     def restore_original(self) -> bool:
@@ -405,6 +452,7 @@ class EditorView(ttk.Frame):
         self._sync_timeline_visuals()
         self._render_current_frame()
         self._update_header_summary()
+        self._refresh_size_estimate()
         return True
 
     def _current_color_hex(self) -> str:
@@ -1040,9 +1088,156 @@ class EditorView(ttk.Frame):
             )
         )
 
+    def current_export_options(self) -> ExportOptions:
+        return self.quality_panel.current_options()
+
+    def _on_quality_options_changed(self, _options: ExportOptions) -> None:
+        self._last_encode_result = None
+        self._refresh_size_estimate()
+
+    def _refresh_size_estimate(self) -> None:
+        if self._playback is None or self.session is None:
+            return
+        settings = resolve_export_settings(self.quality_panel.current_options())
+        est = estimate_gif_size_bytes(
+            self.session.width,
+            self.session.height,
+            self._playback.total_duration_ms,
+            settings,
+            frame_count=self._playback.frame_count,
+        )
+        self.quality_panel.set_estimated_size(est)
+
+    def start_gif_generation(self, output_path: Path | None = None) -> bool:
+        """Inicia geracao do GIF em thread de fundo com progresso e cancelamento seguro."""
+        if self._playback is None or self.session is None or self._encode_running:
+            return False
+
+        session = self.session
+        timeline = self._playback.timeline
+        annotations = self._annotation_store.items
+        options = self.quality_panel.current_options()
+        target_path = output_path or (session.session_dir / "export_cache.gif")
+
+        self._clear_error()
+        self._last_encode_result = None
+        self._encode_cancel_event = threading.Event()
+        self._encode_running = True
+        self.quality_panel.set_generating(True, percent=0)
+        self._start_encode_polling()
+
+        def _enqueue_progress(frac: float) -> None:
+            pct = round(frac * 100)
+            self._encode_queue.put(lambda: self._on_encode_progress_ui(pct))
+
+        def _worker() -> None:
+            result: EncodeResult | None = None
+            err: LiteGifError | None = None
+            try:
+                result = self._gif_encoder.encode(
+                    session,
+                    target_path,
+                    options,
+                    timeline=timeline,
+                    annotations=annotations,
+                    cancel_event=self._encode_cancel_event,
+                    on_progress=_enqueue_progress,
+                )
+            except LiteGifError as exc:
+                err = exc
+            except Exception as exc:
+                err = LiteGifError("error.save.failed", reason=str(exc))
+            finally:
+                # Enfileira resultado final ANTES de marcar _encode_running = False
+                self._encode_queue.put(lambda: self._on_encode_finished_ui(result, err))
+                self._encode_running = False
+
+        self._encode_thread = threading.Thread(
+            target=_worker,
+            name="litegif-gif-encoder",
+            daemon=True,
+        )
+        self._encode_thread.start()
+        return True
+
+    def cancel_gif_generation(self, *, wait: bool = False) -> None:
+        """Cancela a geracao do GIF em andamento sem travar a interface."""
+        self._encode_cancel_event.set()
+        thread = self._encode_thread
+        if wait and thread is not None and thread.is_alive():
+            thread.join(timeout=5.0)
+            self._stop_encode_polling()
+            self.drain_encode_events()
+
+    def drain_encode_events(self) -> None:
+        """Processa na main thread os eventos pendentes da geracao de GIF."""
+        while True:
+            try:
+                fn = self._encode_queue.get_nowait()
+            except queue.Empty:
+                break
+            fn()
+
+    def _start_encode_polling(self) -> None:
+        if self._encode_poll_id is not None:
+            return
+        self._schedule_encode_poll()
+
+    def _schedule_encode_poll(self) -> None:
+        try:
+            if self.winfo_exists():
+                self._encode_poll_id = self.after(30, self._encode_poll_tick)
+        except tk.TclError:
+            self._encode_poll_id = None
+
+    def _stop_encode_polling(self) -> None:
+        if self._encode_poll_id is not None:
+            try:
+                if self.winfo_exists():
+                    self.after_cancel(self._encode_poll_id)
+            except tk.TclError:
+                pass
+            self._encode_poll_id = None
+
+    def _encode_poll_tick(self) -> None:
+        self._encode_poll_id = None
+        if not self.winfo_exists():
+            return
+        still_active = self._encode_running
+        self.drain_encode_events()
+        if still_active or not self._encode_queue.empty():
+            self._schedule_encode_poll()
+
+    def _on_encode_progress_ui(self, percent: int) -> None:
+        if not self.winfo_exists() or not self._encode_running:
+            return
+        self.quality_panel.set_generating(True, percent=percent)
+
+    def _on_encode_finished_ui(
+        self,
+        result: EncodeResult | None,
+        error: LiteGifError | None,
+    ) -> None:
+        self._stop_encode_polling()
+        self._encode_thread = None
+        if not self.winfo_exists():
+            return
+        if error is not None:
+            self.quality_panel.set_generating(False, percent=0)
+            self._report_error(error)
+            return
+        if result is None or result.cancelled:
+            self.quality_panel.set_cancelled()
+            self._refresh_size_estimate()
+            return
+        self._last_encode_result = result
+        self.quality_panel.set_generated_size(result.size_bytes)
+
     def _on_view_destroy(self, event: tk.Event[tk.Misc]) -> None:
         if event.widget is self:
             self._cancel_playback_timer()
+            self._stop_encode_polling()
+            self.cancel_gif_generation(wait=True)
             self._photo_image = None
             if self._playback is not None:
                 self._playback.close()
@@ -1051,5 +1246,6 @@ class EditorView(ttk.Frame):
     def retranslate(self) -> None:
         self._update_header_summary()
         self._update_controls_text()
+        self.quality_panel.retranslate()
         if self._playback is None or self._playback.frame_count == 0:
             self._render_current_frame()
