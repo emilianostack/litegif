@@ -7,7 +7,6 @@ import json
 import string
 import time
 import tkinter as tk
-from collections.abc import Iterator
 from pathlib import Path
 from tkinter import ttk
 from typing import cast
@@ -50,20 +49,6 @@ def _collect_source_keys(src_root: Path) -> set[str]:
             elif isinstance(node.func, ast.Name) and node.func.id == "LiteGifError":
                 keys.add(first.value)
     return keys
-
-
-@pytest.fixture(scope="module")
-def tk_root() -> Iterator[tk.Tk]:
-    """Cria um unico interpretador Tk por modulo para evitar instabilidade do Tcl no Windows."""
-    try:
-        root = tk.Tk()
-    except tk.TclError as exc:
-        pytest.skip(f"Tk indisponivel neste ambiente: {exc}")
-    root.withdraw()
-    try:
-        yield root
-    finally:
-        root.destroy()
 
 
 def _new_window_host(tk_root: tk.Tk) -> tk.Tk:
