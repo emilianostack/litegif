@@ -159,3 +159,9 @@
 | ID | Tipo | Criterio / Requisito | Cenario (Dado / Quando / Entao) | Automatizado |
 | --- | --- | --- | --- | --- |
 | CT-B-008-01 | Regressao | B-008, H-005, RF-05 | Dado uma anotacao com `Exibir no GIF inteiro` marcado, quando desmarco a checkbox uma unica vez e disparo uma sequencia de erros de intervalo (`abc`, `-0.5`, `inf`, `0.8 > 0.2`), entao `error.annotation.invalid_range` e exibida mantendo a checkbox desmarcada, campos `Inicio (s)`/`Fim (s)` habilitados e editaveis para correcao direta, sem quebrar a restauracao de texto vazio. | `tests/acceptance/test_h005_annotations.py::test_ct_b008_01_invalid_range_keeps_checkbox_unchecked_and_fields_editable` |
+
+### B-012 — Regressao de invalidacao do tamanho gerado ao editar cortes ou anotacoes (`H-006`, `RF-06`, `RNF-06`)
+
+| ID | Tipo | Criterio / Requisito | Cenario (Dado / Quando / Entao) | Automatizado |
+| --- | --- | --- | --- | --- |
+| CT-B-012-01 | Regressao | B-012, H-006, RF-06 | Dado um GIF gerado ou salvo na `EditorView`, quando aplico cortes ou adiciono/movo/removo anotacoes, entao `last_encode_result` e zerado, o feedback antigo e limpo e o rotulo volta para `Tamanho estimado`; erros de validacao nao invalidam o resultado atual. | `tests/acceptance/test_h006_quality.py::test_ct_b012_01_edits_after_generate_invalidate_result_and_restore_estimate` |

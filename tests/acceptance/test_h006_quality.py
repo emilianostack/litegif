@@ -673,3 +673,69 @@ def test_ct_h006_09_rnf06_quality_i18n_parity() -> None:
         assert pt_br[key].strip()
         assert en[key].strip()
         assert _placeholders(pt_br[key]) == _placeholders(en[key])
+
+
+def test_ct_b012_01_edits_after_generate_invalidate_result_and_restore_estimate(
+    isolated_config_dir: Path,
+    tmp_path: Path,
+    tk_root: tk.Tk,
+) -> None:
+    """CT-B-012-01 (B-012): editar cortes ou anotacoes invalida resultado e volta para estimado."""
+    temp_dir = tmp_path / "sessions"
+    temp_dir.mkdir()
+    host, window, sm = _build_window(tk_root, isolated_config_dir, temp_dir, system_locale="pt_BR")
+    try:
+        session = _create_colored_session(
+            sm,
+            [(220, 40, 40), (40, 220, 40), (40, 40, 220), (220, 220, 40), (120, 60, 180)],
+            width=200,
+            height=120,
+            step_ms=150,
+        )
+        window.open_editor_for_session(session)
+        host.update_idletasks()
+        ev = window.editor_view
+        qp = ev.quality_panel
+
+        def _gen() -> None:
+            assert ev.start_gif_generation() is True
+            _wait_for_generation(host, ev)
+            assert ev.last_encode_result is not None
+            assert qp._size_lbl.cget("text").startswith("Tamanho gerado:")
+
+        # 1) Corte (trim) invalida last_encode_result e volta para Tamanho estimado.
+        _gen()
+        assert ev.apply_trim(150, 750) is True
+        assert ev.last_encode_result is None
+        assert qp._size_lbl.cget("text").startswith("Tamanho estimado:")
+
+        # 2) Salvar GIF exibe feedback; adicionar anotacao limpa feedback e invalida resultado.
+        saved_path = tmp_path / "b012_saved.gif"
+        ev._ask_save_path = lambda _i, _n: str(saved_path)
+        assert ev.save_gif() is True
+        _wait_for_generation(host, ev)
+        assert "GIF salvo em" in qp._status_lbl.cget("text")
+
+        ann = ev.add_rect_annotation()
+        assert ann is not None
+        assert ev.last_encode_result is None
+        assert qp._size_lbl.cget("text").startswith("Tamanho estimado:")
+        assert qp._status_lbl.cget("text") == ""
+
+        # 3) Erro de validacao nao invalida resultado gerado; mover e remover anotacao invalidam.
+        _gen()
+        assert ev.add_text_annotation("   ") is None
+        assert ev.last_encode_result is not None
+        assert qp._size_lbl.cget("text").startswith("Tamanho gerado:")
+
+        assert ev.move_selected_annotation(12, 8) is not None
+        assert ev.last_encode_result is None
+        assert qp._size_lbl.cget("text").startswith("Tamanho estimado:")
+
+        _gen()
+        assert ev.remove_selected_annotation() is True
+        assert ev.last_encode_result is None
+        assert qp._size_lbl.cget("text").startswith("Tamanho estimado:")
+    finally:
+        window.close()
+    assert _leftover_session_dirs(temp_dir) == []
