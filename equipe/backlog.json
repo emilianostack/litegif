@@ -297,7 +297,7 @@
       "depende_de": [
         "H-003"
       ],
-      "status": "em_qa",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
@@ -347,6 +347,13 @@
           "de": "em_revisao",
           "para": "em_qa",
           "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-28 23:51",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
           "nota": ""
         }
       ]
@@ -669,6 +676,50 @@
       "historico": [
         {
           "quando": "2026-11-28 20:44",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-005",
+      "tipo": "bug",
+      "titulo": "Soltar Shift antes do mouse durante selecao na TimelineCanvas faz seek em vez de estender selecao",
+      "historia": "H-004",
+      "severidade": "media",
+      "passos": "1. Abrir uma gravacao na EditorView. 2. Pressionar Shift+Botao esquerdo na TimelineCanvas para iniciar selecao de trecho. 3. Soltar a tecla Shift antes de soltar o botao do mouse e continuar arrastando. 4. Soltar o botao do mouse.",
+      "esperado": "O arraste iniciado com Shift deve continuar atualizando o intervalo selecionado ate soltar o botao do mouse e limpar _sel_anchor_ratio no release.",
+      "obtido": "TimelineCanvas._handle_motion cai em seek_at_x movendo o cursor, nao atualiza a selecao na EditorView e deixa _sel_anchor_ratio residual apos _handle_release.",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-28 23:49",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-006",
+      "tipo": "bug",
+      "titulo": "Botoes de corte permanecem habilitados na EditorView quando a sessao tem 0 quadros",
+      "historia": "H-004",
+      "severidade": "baixa",
+      "passos": "1. Carregar uma RecordingSession vazia (0 quadros) na EditorView. 2. Inspecionar o estado dos botoes Inicio do trecho, Fim do trecho e Remover trecho.",
+      "esperado": "Assim como Reproduzir, os botoes de marcacao e remocao de trecho devem ficar desabilitados quando frame_count == 0.",
+      "obtido": "EditorView._update_cut_controls verifica apenas self._playback is None e mantem os botoes habilitados com 0 quadros.",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-28 23:49",
           "de": null,
           "para": "detalhada",
           "agente": "Analista de QA",
