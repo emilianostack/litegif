@@ -1335,7 +1335,7 @@
         "H-007",
         "H-008"
       ],
-      "status": "em_revisao",
+      "status": "em_qa",
       "tarefas": [
         {
           "id": "T1",
@@ -1390,6 +1390,13 @@
           "de": "em_dev",
           "para": "em_revisao",
           "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 17:39",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
           "nota": ""
         }
       ]
