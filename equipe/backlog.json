@@ -379,27 +379,27 @@
       "depende_de": [
         "H-003"
       ],
-      "status": "detalhada",
+      "status": "em_revisao",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Implementar modelos e AnnotationStore (text, arrow, rect; cor, posicao/tamanho, intervalo start_ms/end_ms ou full_gif; validacao contra texto vazio) em src/litegif/core/annotations.py + testes unitarios em tests/test_annotations.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar FrameRenderer com PIL.ImageDraw em src/litegif/core/renderer.py para renderizar texto, seta e retangulo somente nos quadros do intervalo definido + testes de renderizacao em tests/test_renderer.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Implementar edicao direta no canvas da EditorView (inserir texto/seta/retangulo, selecionar, mover, redimensionar com alcas e descartar/orientar texto vazio) em src/litegif/ui/editor_view.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Implementar controles de propriedades de anotacao (cor, tempo inicio/fim, Exibir no GIF inteiro e Remover) em src/litegif/ui/editor_view.py + chaves pt-BR.json/en.json",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -409,6 +409,20 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        },
+        {
+          "quando": "2026-11-28 23:55",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 00:03",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
         }
       ]
     },
