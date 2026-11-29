@@ -16,3 +16,4 @@
 - Abertura do aplicativo garantida com configuracoes padrao mesmo quando o arquivo de preferencias (config.json) estiver corrompido ou com formato invalido (B-001).
 - Reproducao no editor passa a pausar automaticamente ao falhar o carregamento de um quadro em disco, exibindo erro sem manter o temporizador ativo (B-004).
 - Selecao de trecho na linha do tempo com Shift + arraste continua estendendo o intervalo normalmente mesmo ao soltar a tecla Shift antes do botao do mouse (B-005).
+- Validacao dos campos de tempo (Inicio/Fim) das anotacoes para rejeitar valores nao finitos (como inf, -inf, nan ou numeros extremos) exibindo aviso claro sem erro interno (B-007).
