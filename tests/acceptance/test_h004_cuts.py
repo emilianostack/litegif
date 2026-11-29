@@ -630,3 +630,42 @@ def test_ct_h004_09_rnf06_cuts_i18n_parity() -> None:
         assert pt_br[key].strip()
         assert en[key].strip()
         assert _placeholders(pt_br[key]) == _placeholders(en[key])
+
+
+def test_ct_b005_01_shift_release_before_mouse_keeps_selection_and_clears_anchor(
+    isolated_config_dir: Path,
+    tmp_path: Path,
+    tk_root: tk.Tk,
+) -> None:
+    """CT-B-005-01 (B-005): soltar Shift antes do mouse estende selecao sem seek nem ancora."""
+    temp_dir = tmp_path / "sessions"
+    temp_dir.mkdir()
+    host, window, sm = _build_window(tk_root, isolated_config_dir, temp_dir)
+    colors = [(i * 40 % 255, 80, 160) for i in range(6)]
+    try:
+        session = _create_colored_session(sm, colors, step_ms=200)  # 1200 ms, quadros 1..6
+        window.open_editor_for_session(session)
+        host.update_idletasks()
+        ev = window.editor_view
+        assert ev.playback is not None
+        assert ev.timeline_state is not None
+
+        width = ev.timeline._canvas_width()
+        x_start = canvas_x_from_ratio(800 / 1200, width, padding=ev.timeline.TRACK_PADDING)
+        x_end = canvas_x_from_ratio(400 / 1200, width, padding=ev.timeline.TRACK_PADDING)
+
+        # Shift+press em 800ms, solta Shift e arrasta para esquerda ate 400ms, depois release.
+        ev.timeline._handle_shift_press(SimpleNamespace(x=x_start))  # type: ignore[arg-type]
+        ev.timeline._handle_motion(SimpleNamespace(x=x_end))  # type: ignore[arg-type]
+        ev.timeline._handle_release(SimpleNamespace(x=x_end))  # type: ignore[arg-type]
+
+        assert ev.playback.current_index == 0
+        assert ev.timeline._sel_anchor_ratio is None
+        assert (ev._cut_sel_start_ms, ev._cut_sel_end_ms) == (400, 800)
+
+        # Remover o trecho selecionado omite quadros 3 e 4 ([400, 800)).
+        assert ev.remove_selected_segment() is True
+        assert [f.index for f in ev.timeline_state.active_frames()] == [1, 2, 5, 6]
+    finally:
+        window.close()
+    assert _leftover_session_dirs(temp_dir) == []

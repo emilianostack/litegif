@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tkinter as tk
 from pathlib import Path
+from types import SimpleNamespace
 from typing import cast
 
 import pytest
@@ -23,6 +24,7 @@ from litegif.core.session import SESSION_DIR_PREFIX, SessionManager
 from litegif.platform.contracts import MonitorInfo, PermissionStatus, WindowInfo
 from litegif.ui.main_window import MainWindow
 from litegif.ui.widgets import (
+    TimelineCanvas,
     canvas_x_from_ratio,
     format_timestamp_ms,
     ratio_from_canvas_x,
@@ -529,6 +531,111 @@ def test_seek_during_active_playback_auto_pauses_on_missing_frame(
         assert ev._play_after_id is None
         assert ev._play_pause_btn.cget("text") == "Reproduzir"
         assert "Não foi possível carregar" in window._error_lbl.cget("text")
+    finally:
+        window.close()
+    assert list(temp_dir.glob(f"{SESSION_DIR_PREFIX}*")) == []
+
+
+def test_timeline_canvas_releasing_shift_before_mouse_keeps_extending_selection(
+    tk_root: tk.Tk,
+) -> None:
+    """Regressao B-005: soltar Shift durante arraste estende selecao sem seek nem ancora."""
+    host = tk.Toplevel(tk_root)
+    host.withdraw()
+    seek_calls: list[float] = []
+    sel_calls: list[tuple[float, float]] = []
+    try:
+        canvas = TimelineCanvas(
+            host,
+            on_seek_ratio=seek_calls.append,
+            on_selection_changed=lambda s, e: sel_calls.append((s, e)),
+        )
+        canvas.pack(fill="x")
+        canvas.set_duration_ms(1000)
+        canvas.set_progress(0.1)
+        host.update_idletasks()
+
+        width = canvas._canvas_width()
+        x_start = canvas_x_from_ratio(0.2, width, padding=canvas.TRACK_PADDING)
+        x_mid = canvas_x_from_ratio(0.5, width, padding=canvas.TRACK_PADDING)
+        x_end = canvas_x_from_ratio(0.7, width, padding=canvas.TRACK_PADDING)
+
+        # Inicia selecao com Shift+Botao esquerdo
+        canvas._handle_shift_press(SimpleNamespace(x=x_start))  # type: ignore[arg-type]
+        assert canvas._drag_mode == "select"
+        assert canvas._sel_anchor_ratio == pytest.approx(0.2)
+
+        # Solta Shift antes de soltar o mouse (<B1-Motion> -> _handle_motion)
+        canvas._handle_motion(SimpleNamespace(x=x_mid))  # type: ignore[arg-type]
+        canvas._handle_motion(SimpleNamespace(x=x_end))  # type: ignore[arg-type]
+
+        assert seek_calls == []
+        assert canvas.progress == pytest.approx(0.1)
+        assert sel_calls
+        assert sel_calls[-1][0] == pytest.approx(0.2)
+        assert sel_calls[-1][1] == pytest.approx(0.7)
+
+        # Solta o botao do mouse: deve limpar _drag_mode e _sel_anchor_ratio
+        canvas._handle_release(SimpleNamespace(x=x_end))  # type: ignore[arg-type]
+        assert canvas._drag_mode is None
+        assert canvas._sel_anchor_ratio is None
+
+        # Movimento posterior com Shift sem novo Shift+press nao deve alterar selecao
+        before_count = len(sel_calls)
+        canvas._handle_shift_motion(SimpleNamespace(x=x_start))  # type: ignore[arg-type]
+        assert len(sel_calls) == before_count
+    finally:
+        host.destroy()
+
+
+def test_editor_view_shift_release_during_timeline_selection_updates_cut_without_seek(
+    tk_root: tk.Tk,
+    isolated_config_dir: Path,
+    tmp_path: Path,
+) -> None:
+    """Regressao B-005 (integracao): selecao na EditorView apos soltar Shift remove trecho."""
+    temp_dir = tmp_path / "sessions"
+    temp_dir.mkdir()
+    host, window, _ = _build_editor_window(tk_root, isolated_config_dir, temp_dir)
+    try:
+        session = window.session_manager.create_session(width=120, height=80)
+        for idx in range(5):
+            img = Image.new("RGB", (120, 80), color=(idx * 45, 110, 190))
+            try:
+                window.session_manager.add_frame(
+                    session, img, timestamp_ms=idx * 200, duration_ms=200
+                )
+            finally:
+                img.close()
+        window.session_manager.save_manifest(session)
+
+        window.open_editor_for_session(session)
+        host.update()
+
+        ev = window.editor_view
+        assert ev.playback is not None
+        assert ev.playback.current_index == 0
+
+        width = ev.timeline._canvas_width()
+        x_start = canvas_x_from_ratio(200 / 1000, width, padding=ev.timeline.TRACK_PADDING)
+        x_end = canvas_x_from_ratio(600 / 1000, width, padding=ev.timeline.TRACK_PADDING)
+
+        # Shift+press em 200ms, solta Shift e arrasta ate 600ms, solta mouse
+        ev.timeline._handle_shift_press(SimpleNamespace(x=x_start))  # type: ignore[arg-type]
+        ev.timeline._handle_motion(SimpleNamespace(x=x_end))  # type: ignore[arg-type]
+        ev.timeline._handle_release(SimpleNamespace(x=x_end))  # type: ignore[arg-type]
+
+        # Nao fez seek; atualizou selecao na EditorView e limpou ancora
+        assert ev.playback.current_index == 0
+        assert ev.timeline._sel_anchor_ratio is None
+        assert ev._cut_sel_start_ms == 200
+        assert ev._cut_sel_end_ms == 600
+        assert "00:00.2" in ev._selection_lbl.cget("text")
+        assert "00:00.6" in ev._selection_lbl.cget("text")
+
+        # Remover trecho selecionado omite quadros 2 e 3 ([200, 600))
+        assert ev.remove_selected_segment() is True
+        assert [f.index for f in ev.playback.frames] == [1, 4, 5]
     finally:
         window.close()
     assert list(temp_dir.glob(f"{SESSION_DIR_PREFIX}*")) == []
