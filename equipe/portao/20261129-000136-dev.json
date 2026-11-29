@@ -1,0 +1,14 @@
+{
+  "quando": "2026-11-29 00:01",
+  "etapa": "dev",
+  "id": "H-005",
+  "resultado": "FALHOU",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/run_venv.py -m ruff check src tests scripts",
+      "codigo": 1,
+      "saida_final": "E501 Line too long (103 > 100)\n  --> src\\litegif\\core\\annotations.py:97:101\n   |\n95 |             est_h = max(20, int(self.font_size * 1.45) + 6)\n96 |             return (self.x, self.y, max(self.x2, self.x + est_w), max(self.y2, self.y + est_h))\n97 |         return (min(self.x, self.x2), min(self.y, self.y2), max(self.x, self.x2), max(self.y, self.y2))\n   |                                                                                                     ^^^\n98 |\n99 |     def is_visible_at(self, timestamp_ms: int) -> bool:\n   |\n\nFound 1 error.\n"
+    }
+  ]
+}
