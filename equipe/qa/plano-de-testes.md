@@ -147,3 +147,9 @@
 | ID | Tipo | Criterio / Requisito | Cenario (Dado / Quando / Entao) | Automatizado |
 | --- | --- | --- | --- | --- |
 | CT-B-005-01 | Regressao | B-005, H-004, RF-04 | Dado uma gravacao aberta na `EditorView`, quando inicio selecao com `Shift+clique` na `TimelineCanvas`, solto `Shift` antes do mouse, continuo arrastando (inclusive da direita para a esquerda) e solto o mouse, entao o cursor nao faz seek indevido, a selecao e atualizada, `_sel_anchor_ratio` e limpo e `Remover trecho` omite exatamente o intervalo selecionado. | `tests/acceptance/test_h004_cuts.py::test_ct_b005_01_shift_release_before_mouse_keeps_selection_and_clears_anchor` |
+
+### B-007 — Regressao de valores nao finitos em `Inicio (s)` / `Fim (s)` de anotacao (`H-005`, `RF-05`, `RNF-06`)
+
+| ID | Tipo | Criterio / Requisito | Cenario (Dado / Quando / Entao) | Automatizado |
+| --- | --- | --- | --- | --- |
+| CT-B-007-01 | Regressao | B-007, H-005, RF-05 | Dado uma anotacao selecionada na `EditorView` com `Exibir no GIF inteiro` desmarcado, quando informo `inf`, `-inf`, `Infinity`, `nan`, `1e308` ou `1e309` em `Inicio (s)`/`Fim (s)` e clico em `Aplicar`, entao nenhuma `OverflowError` ocorre, `error.annotation.invalid_range` e exibida e um intervalo valido posterior aplica normalmente. | `tests/acceptance/test_h005_annotations.py::test_ct_b007_01_non_finite_time_range_shows_error_without_overflow` |
