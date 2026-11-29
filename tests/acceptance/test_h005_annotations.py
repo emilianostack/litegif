@@ -672,3 +672,53 @@ def test_ct_h005_09_rnf06_annotations_i18n_parity() -> None:
         assert pt_br[key].strip()
         assert en[key].strip()
         assert _placeholders(pt_br[key]) == _placeholders(en[key])
+
+
+def test_ct_b007_01_non_finite_time_range_shows_error_without_overflow(
+    isolated_config_dir: Path,
+    tmp_path: Path,
+    tk_root: tk.Tk,
+) -> None:
+    """CT-B-007-01 (B-007): inf/-inf/nan/1e308 em Inicio/Fim exibem erro sem OverflowError."""
+    temp_dir = tmp_path / "sessions"
+    temp_dir.mkdir()
+    host, window, sm = _build_window(tk_root, isolated_config_dir, temp_dir, system_locale="pt_BR")
+    try:
+        session = _create_colored_session(sm, [(20, 20, 20)] * 4, step_ms=200)
+        window.open_editor_for_session(session)
+        host.update_idletasks()
+        ev = window.editor_view
+
+        ann = ev.add_rect_annotation()
+        assert ann is not None
+        original = ev.annotation_store.get(ann.id)
+
+        for start_val, end_val in [
+            ("inf", "1.0"),
+            ("-inf", "1.0"),
+            ("0.0", "Infinity"),
+            ("nan", "0.5"),
+            ("1e308", "1.0"),
+            ("0.0", "1e309"),
+        ]:
+            window.clear_error()
+            ev._ann_full_gif_var.set(False)
+            ev._on_full_gif_toggled()
+            ev._ann_start_var.set(start_val)
+            ev._ann_end_var.set(end_val)
+            assert ev.apply_annotation_properties() is False
+            assert window._error_key == "error.annotation.invalid_range"
+            assert ev.annotation_store.get(ann.id) == original
+
+        # Entrada valida posterior aplica normalmente e limpa erro.
+        ev._ann_full_gif_var.set(False)
+        ev._on_full_gif_toggled()
+        ev._ann_start_var.set("0,2")
+        ev._ann_end_var.set("0,6")
+        assert ev.apply_annotation_properties() is True
+        assert window._error_key is None
+        updated = ev.annotation_store.get(ann.id)
+        assert updated is not None and (updated.start_ms, updated.end_ms) == (200, 600)
+    finally:
+        window.close()
+    assert _leftover_session_dirs(temp_dir) == []

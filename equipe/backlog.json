@@ -904,7 +904,7 @@
       "passos": "1. Abrir gravacao na EditorView e adicionar uma anotacao. 2. Desmarcar Exibir no GIF inteiro. 3. Digitar inf ou -inf em Inicio (s) ou Fim (s) e clicar em Aplicar.",
       "esperado": "O aplicativo deve validar com math.isfinite ou capturar OverflowError e exibir o erro localizado error.annotation.invalid_range.",
       "obtido": "EditorView.apply_annotation_properties captura apenas ValueError e levanta OverflowError: cannot convert float infinity to integer.",
-      "status": "detalhada",
+      "status": "pronta",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -914,6 +914,34 @@
           "para": "detalhada",
           "agente": "Analista de QA",
           "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-11-29 10:41",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 10:53",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 10:55",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 11:02",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": ""
         }
       ]
     },
