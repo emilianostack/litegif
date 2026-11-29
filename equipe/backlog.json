@@ -954,7 +954,7 @@
       "passos": "1. Criar anotacao com Exibir no GIF inteiro marcado. 2. Desmarcar Exibir no GIF inteiro, informar intervalo invalido (ex.: inicio 0.6 e fim 0.2) e clicar em Aplicar.",
       "esperado": "O aplicativo exibe error.annotation.invalid_range mantendo a checkbox desmarcada e os campos editaveis para correcao.",
       "obtido": "except LiteGifError chama _sync_annotation_fields_from_selection(), remarcando Exibir no GIF inteiro e desabilitando os campos Inicio/Fim.",
-      "status": "em_qa",
+      "status": "pronta",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -984,6 +984,13 @@
           "de": "em_revisao",
           "para": "em_qa",
           "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 11:20",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
           "nota": ""
         }
       ]

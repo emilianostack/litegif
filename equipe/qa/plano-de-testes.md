@@ -153,3 +153,9 @@
 | ID | Tipo | Criterio / Requisito | Cenario (Dado / Quando / Entao) | Automatizado |
 | --- | --- | --- | --- | --- |
 | CT-B-007-01 | Regressao | B-007, H-005, RF-05 | Dado uma anotacao selecionada na `EditorView` com `Exibir no GIF inteiro` desmarcado, quando informo `inf`, `-inf`, `Infinity`, `nan`, `1e308` ou `1e309` em `Inicio (s)`/`Fim (s)` e clico em `Aplicar`, entao nenhuma `OverflowError` ocorre, `error.annotation.invalid_range` e exibida e um intervalo valido posterior aplica normalmente. | `tests/acceptance/test_h005_annotations.py::test_ct_b007_01_non_finite_time_range_shows_error_without_overflow` |
+
+### B-008 — Regressao de preservacao de checkbox e campos de tempo apos erro de intervalo (`H-005`, `RF-05`, `RNF-06`)
+
+| ID | Tipo | Criterio / Requisito | Cenario (Dado / Quando / Entao) | Automatizado |
+| --- | --- | --- | --- | --- |
+| CT-B-008-01 | Regressao | B-008, H-005, RF-05 | Dado uma anotacao com `Exibir no GIF inteiro` marcado, quando desmarco a checkbox uma unica vez e disparo uma sequencia de erros de intervalo (`abc`, `-0.5`, `inf`, `0.8 > 0.2`), entao `error.annotation.invalid_range` e exibida mantendo a checkbox desmarcada, campos `Inicio (s)`/`Fim (s)` habilitados e editaveis para correcao direta, sem quebrar a restauracao de texto vazio. | `tests/acceptance/test_h005_annotations.py::test_ct_b008_01_invalid_range_keeps_checkbox_unchecked_and_fields_editable` |
