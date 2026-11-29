@@ -8,6 +8,7 @@ from typing import Protocol
 
 from litegif.core.capture import CaptureTargetService, RecordingController
 from litegif.core.errors import LiteGifError
+from litegif.core.export_service import ExportService
 from litegif.core.i18n import I18nService
 from litegif.core.models import RecordingSession
 from litegif.core.session import SessionManager
@@ -37,6 +38,7 @@ class MainWindow:
         session_manager: SessionManager | None = None,
         recording_controller: RecordingController | None = None,
         confirm_discard: DiscardConfirmer | None = None,
+        export_service: ExportService | None = None,
     ) -> None:
         self.root = root
         self.i18n = i18n
@@ -47,6 +49,10 @@ class MainWindow:
         self.recording_controller = recording_controller or RecordingController(
             screen_capturer=self.capture_service.screen_capturer,
             session_manager=self.session_manager,
+        )
+        self.export_service = export_service or ExportService(
+            settings_store=self.settings_store,
+            settings=self.settings,
         )
 
         self.active_recording_session: RecordingSession | None = None
@@ -123,7 +129,9 @@ class MainWindow:
             on_discard_confirmed=self.discard_current_session,
             on_error=self.show_error,
             on_clear_error=self.clear_error,
+            on_status=self.set_status,
             confirm_discard=confirm_discard,
+            export_service=self.export_service,
         )
         self.register_view(self.editor_view)
 
