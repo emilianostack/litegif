@@ -14,6 +14,7 @@
 | RF-08 | Disponibilizar toda a interface em Portugues (Brasil) e Ingles, iniciando conforme o idioma do sistema (fallback para Ingles) com troca manual imediata e salva entre sessoes. | Deve | H-008 |
 | RF-09 | Pausar e retomar gravacao em andamento e configurar atalhos de teclado globais para iniciar/parar. | Deveria | — |
 | RF-10 | Recorte (crop) pos-gravacao, ajuste de velocidade, destaque de cliques do mouse, ferramenta de desfoque (blur) e exportacao em MP4/WebM. | Nao agora | — |
+| RF-11 | Disponibilizar instalador nativo para Windows (.exe via Inno Setup) com versao portatil (.zip) e imagem instaladora para macOS (.dmg para Apple Silicon ARM64 e Intel x86_64), com automacao de build multiplataforma via GitHub Actions (confirmado pela pessoa em 2026-11-29). | Deve | H-009, H-010 |
 
 ## Requisitos nao funcionais
 

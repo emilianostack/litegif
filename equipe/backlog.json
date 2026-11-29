@@ -1309,6 +1309,78 @@
           "nota": "bug aberto"
         }
       ]
+    },
+    {
+      "id": "H-009",
+      "tipo": "historia",
+      "titulo": "Gerar instalador Windows (.exe) e versao portatil (.zip)",
+      "como": "pessoa usuaria no Windows",
+      "quero": "baixar um instalador .exe ou uma versao portatil .zip do LiteGif",
+      "para": "instalar com atalho no Menu Iniciar e desinstalador ou usar sem precisar de Python instalado",
+      "criterios": [
+        "Dado o codigo do LiteGif no Windows x64, quando executo o empacotamento, entao e gerado o bundle LiteGif.exe com icone e traducoes PT-BR/EN embutidas que passa no smoke test sem depender do Python do sistema",
+        "Dado o bundle Windows gerado, quando executo a geracao de distribuicao, entao sao produzidos o instalador Inno Setup (.exe com interface PT-BR/EN, instalacao por usuario sem exigir administrador, atalho no Menu Iniciar e desinstalador) e o pacote portatil (.zip) com checksums SHA-256",
+        "Dado o instalador .exe gerado neste PC Windows, quando executo instalacao e desinstalacao de teste em pasta controlada, entao o app instalado executa corretamente (--check) e a desinstalacao remove os arquivos sem deixar lixo",
+        "Dado o fluxo de empacotamento, quando rodo o portao de qualidade do projeto, entao o portao leve continua passando sem quebrar testes existentes"
+      ],
+      "requisitos": [
+        "RF-11",
+        "RNF-01",
+        "RNF-04",
+        "RNF-06"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-007",
+        "H-008"
+      ],
+      "status": "definida",
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-29 17:00",
+          "de": "",
+          "para": "definida",
+          "agente": "Analista de Produto",
+          "nota": "Escopo v0.2.0 definido com a pessoa: instalador Windows .exe + portatil .zip gerados localmente"
+        }
+      ]
+    },
+    {
+      "id": "H-010",
+      "tipo": "historia",
+      "titulo": "Empacotar instalador macOS (.dmg) e automatizar build multiplataforma em CI",
+      "como": "pessoa usuaria no macOS ou mantenedora do LiteGif",
+      "quero": "ter script de empacotamento .app/.dmg (Apple Silicon e Intel) e workflow do GitHub Actions para gerar Windows e macOS automaticamente",
+      "para": "distribuir instaladores nativos de Windows e macOS a partir de qualquer release sem precisar compilar manualmente",
+      "criterios": [
+        "Dado o projeto LiteGif, quando executo o script de empacotamento macOS em um ambiente macOS (arm64 ou x86_64), entao e gerado LiteGif.app com icone, traducoes PT-BR/EN e Info.plist com NSScreenCaptureUsageDescription, empacotado em imagem .dmg arrastavel para Applications com checksum SHA-256",
+        "Dado o workflow .github/workflows/release-installers.yml, quando disparado manualmente (workflow_dispatch) ou por tag v*, entao compila e empacota Windows x64 (.exe + .zip), macOS Apple Silicon (arm64 .dmg) e macOS Intel (x86_64 .dmg) com checksums SHA-256",
+        "Dado que os instaladores iniciais nao possuem assinatura paga (SmartScreen/Gatekeeper), quando a pessoa consulta a documentacao, entao encontra orientacao clara em PT-BR e EN para abrir na primeira vez no Windows e macOS e para gerar o .dmg em um Mac"
+      ],
+      "requisitos": [
+        "RF-11",
+        "RNF-01",
+        "RNF-05",
+        "RNF-06"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-009"
+      ],
+      "status": "definida",
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-29 17:00",
+          "de": "",
+          "para": "definida",
+          "agente": "Analista de Produto",
+          "nota": "Escopo v0.2.0 definido com a pessoa: instalador macOS .dmg (ARM64/Intel) + workflow GitHub Actions"
+        }
+      ]
     }
   ]
 }
