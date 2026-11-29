@@ -17,3 +17,4 @@
 - Reproducao no editor passa a pausar automaticamente ao falhar o carregamento de um quadro em disco, exibindo erro sem manter o temporizador ativo (B-004).
 - Selecao de trecho na linha do tempo com Shift + arraste continua estendendo o intervalo normalmente mesmo ao soltar a tecla Shift antes do botao do mouse (B-005).
 - Validacao dos campos de tempo (Inicio/Fim) das anotacoes para rejeitar valores nao finitos (como inf, -inf, nan ou numeros extremos) exibindo aviso claro sem erro interno (B-007).
+- Ao informar um intervalo de tempo invalido em uma anotacao, a opcao "Exibir no GIF inteiro" permanece desmarcada e os campos Inicio/Fim continuam editaveis para correcao imediata (B-008).
