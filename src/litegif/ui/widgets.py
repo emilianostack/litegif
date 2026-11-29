@@ -244,6 +244,7 @@ class TimelineCanvas(tk.Canvas):
         return ratio
 
     def _handle_press(self, event: tk.Event[tk.Misc]) -> None:
+        self._sel_anchor_ratio = None
         width = self._canvas_width()
         x = float(event.x)
         start_x = canvas_x_from_ratio(self._trim_start_ratio, width, padding=self.TRACK_PADDING)
@@ -259,7 +260,19 @@ class TimelineCanvas(tk.Canvas):
         self._drag_mode = "seek"
         self.seek_at_x(x)
 
+    def _extend_selection_to_x(self, x: float) -> None:
+        if self._sel_anchor_ratio is None:
+            return
+        width = self._canvas_width()
+        ratio = ratio_from_canvas_x(x, width, padding=self.TRACK_PADDING)
+        self.set_selection_ratios((self._sel_anchor_ratio, ratio))
+        if self._on_selection_changed is not None and self._selection_ratios is not None:
+            self._on_selection_changed(*self._selection_ratios)
+
     def _handle_motion(self, event: tk.Event[tk.Misc]) -> None:
+        if self._drag_mode == "select":
+            self._extend_selection_to_x(float(event.x))
+            return
         width = self._canvas_width()
         ratio = ratio_from_canvas_x(float(event.x), width, padding=self.TRACK_PADDING)
         if self._drag_mode == "trim_start":
@@ -275,6 +288,7 @@ class TimelineCanvas(tk.Canvas):
     def _handle_release(self, _event: tk.Event[tk.Misc]) -> None:
         mode = self._drag_mode
         self._drag_mode = None
+        self._sel_anchor_ratio = None
         if mode in {"trim_start", "trim_end"} and self._on_trim_changed is not None:
             self._on_trim_changed(self._trim_start_ratio, self._trim_end_ratio)
 
@@ -286,13 +300,7 @@ class TimelineCanvas(tk.Canvas):
         self.set_selection_ratios((ratio, ratio))
 
     def _handle_shift_motion(self, event: tk.Event[tk.Misc]) -> None:
-        if self._sel_anchor_ratio is None:
-            return
-        width = self._canvas_width()
-        ratio = ratio_from_canvas_x(float(event.x), width, padding=self.TRACK_PADDING)
-        self.set_selection_ratios((self._sel_anchor_ratio, ratio))
-        if self._on_selection_changed is not None and self._selection_ratios is not None:
-            self._on_selection_changed(*self._selection_ratios)
+        self._extend_selection_to_x(float(event.x))
 
     def _handle_configure(self, _event: tk.Event[tk.Misc]) -> None:
         self.redraw()
