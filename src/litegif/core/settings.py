@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sys
 from dataclasses import asdict, dataclass
@@ -10,7 +11,22 @@ from pathlib import Path
 
 from litegif.core.profiles import DEFAULT_PROFILE_ID
 
+logger = logging.getLogger(__name__)
+
 CONFIG_FILENAME = "config.json"
+
+
+def _parse_schema_version(value: object) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return None
+    return None
 
 
 @dataclass(slots=True)
@@ -46,12 +62,25 @@ class SettingsStore:
             return AppSettings()
         try:
             raw = json.loads(self.config_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            logger.warning("Ignorando config.json corrompido em %s: %s", self.config_path, exc)
             return AppSettings()
         if not isinstance(raw, dict):
+            logger.warning(
+                "Ignorando config.json invalido em %s: raiz nao e objeto JSON",
+                self.config_path,
+            )
+            return AppSettings()
+        schema_version = _parse_schema_version(raw.get("schema_version", 1))
+        if schema_version is None:
+            logger.warning(
+                "Ignorando config.json corrompido em %s: schema_version invalido (%r)",
+                self.config_path,
+                raw.get("schema_version"),
+            )
             return AppSettings()
         return AppSettings(
-            schema_version=int(raw.get("schema_version", 1)),
+            schema_version=schema_version,
             language=raw.get("language") if isinstance(raw.get("language"), str) else None,
             last_save_dir=(
                 raw.get("last_save_dir", "") if isinstance(raw.get("last_save_dir"), str) else ""

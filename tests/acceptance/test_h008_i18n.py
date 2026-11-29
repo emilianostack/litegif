@@ -428,3 +428,46 @@ def test_ct_h008_10_rnf04_fast_offline_startup(
         assert elapsed <= 3.0, f"Abertura excedeu 3s: {elapsed:.2f}s"
     finally:
         host.destroy()
+
+
+@pytest.mark.parametrize(
+    "raw_payload",
+    [
+        b"\xff\xfe",
+        b'{"schema_version": "abc", "language": "en"}',
+        b'{"schema_version": null, "language": "en"}',
+        b'{"schema_version": true, "language": "en"}',
+    ],
+)
+def test_ct_b001_corrupted_utf8_and_schema_version_startup_and_recovery(
+    tmp_path: Path,
+    tk_root: tk.Tk,
+    raw_payload: bytes,
+) -> None:
+    """CT-B-001-01 (B-001): config.json invalido abre no padrao e recupera ao salvar."""
+    cfg_dir = tmp_path / "cfg"
+    cfg_dir.mkdir(parents=True, exist_ok=True)
+    cfg_file = cfg_dir / "config.json"
+    cfg_file.write_bytes(raw_payload)
+
+    host = _new_window_host(tk_root)
+    try:
+        ctx = create_app_context(cfg_dir, system_locale="pt_BR")
+        window = MainWindow(
+            root=host,
+            i18n=ctx.i18n,
+            settings_store=ctx.settings_store,
+            settings=ctx.settings,
+        )
+        host.update_idletasks()
+        assert ctx.i18n.language == "pt-BR"
+        assert window._title_lbl.cget("text") == "LiteGif"
+
+        # Trocar idioma sobrescreve o config.json corrompido com JSON valido persistido.
+        window.select_language("English")
+        saved = json.loads(cfg_file.read_text(encoding="utf-8"))
+        assert saved["schema_version"] == 1
+        assert saved["language"] == "en"
+    finally:
+        if host.winfo_exists():
+            host.destroy()

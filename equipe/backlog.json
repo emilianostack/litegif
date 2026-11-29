@@ -688,7 +688,7 @@
       "passos": "1. Gravar bytes invalidos (0xFF 0xFE) ou JSON com schema_version nao numerico (ex.: abc ou null) em config.json. 2. Abrir o LiteGif via create_app_context() ou python -m litegif.",
       "esperado": "SettingsStore.load() ignora o arquivo corrompido e retorna AppSettings() padrao, iniciando no idioma do sistema (fallback en).",
       "obtido": "SettingsStore.load() levanta UnicodeDecodeError ou ValueError/TypeError e interrompe a abertura (contorno: excluir config.json).",
-      "status": "detalhada",
+      "status": "pronta",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -698,6 +698,34 @@
           "para": "detalhada",
           "agente": "Analista de QA",
           "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-11-29 01:14",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 01:19",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 01:22",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 01:29",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": ""
         }
       ]
     },
