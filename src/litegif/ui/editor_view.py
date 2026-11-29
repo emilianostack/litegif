@@ -1,4 +1,4 @@
-"""Tela de edicao do LiteGif: pre-visualizacao, cortes (trim/meio) e descarte."""
+"""Tela de edicao do LiteGif: pre-visualizacao, cortes (H-004) e anotacoes (H-005)."""
 
 from __future__ import annotations
 
@@ -8,6 +8,13 @@ from tkinter import messagebox, ttk
 
 from PIL import ImageTk
 
+from litegif.core.annotations import (
+    COLOR_PALETTE,
+    DEFAULT_ANNOTATION_COLOR,
+    Annotation,
+    AnnotationKind,
+    AnnotationStore,
+)
 from litegif.core.errors import LiteGifError
 from litegif.core.i18n import I18nService
 from litegif.core.models import RecordingSession
@@ -19,10 +26,11 @@ DiscardConfirmer = Callable[[str, str], bool]
 
 
 class EditorView(ttk.Frame):
-    """Tela de edicao com pre-visualizacao, cortes nao destrutivos, Desfazer e Descartar."""
+    """Tela de edicao com pre-visualizacao, cortes nao destrutivos, anotacoes e descarte."""
 
     DEFAULT_CANVAS_WIDTH = 520
     DEFAULT_CANVAS_HEIGHT = 280
+    HANDLE_RADIUS = 6
 
     def __init__(
         self,
@@ -42,12 +50,25 @@ class EditorView(ttk.Frame):
         self._confirm_discard = confirm_discard
 
         self._playback: PlaybackController | None = None
+        self._annotation_store = AnnotationStore()
+        self._selected_annotation_id: str | None = None
+        self._rendered_annotation_ids: set[str] = set()
+
         self._play_after_id: str | None = None
         self._photo_image: ImageTk.PhotoImage | None = None
         self._canvas_image_id: int | None = None
         self._last_rendered_index: int | None = None
+        self._display_box: tuple[int, int, int, int] = (0, 0, 1, 1)
+        self._source_size: tuple[int, int] = (1, 1)
+
+        self._drag_ann_mode: str | None = None
+        self._drag_last_src: tuple[int, int] | None = None
+
         self._cut_sel_start_ms: int | None = None
         self._cut_sel_end_ms: int | None = None
+
+        self._color_hex_to_label: dict[str, str] = {}
+        self._color_label_to_hex: dict[str, str] = {}
 
         self._build_ui()
         self.bind("<Destroy>", self._on_view_destroy)
@@ -73,6 +94,9 @@ class EditorView(ttk.Frame):
         )
         self.preview_canvas.pack(fill="both", expand=True, pady=(0, 8))
         self.preview_canvas.bind("<Configure>", self._on_preview_resize)
+        self.preview_canvas.bind("<ButtonPress-1>", self._on_canvas_press)
+        self.preview_canvas.bind("<B1-Motion>", self._on_canvas_drag)
+        self.preview_canvas.bind("<ButtonRelease-1>", self._on_canvas_release)
 
         self.timeline = TimelineCanvas(
             self,
@@ -97,9 +121,8 @@ class EditorView(ttk.Frame):
         self._discard_btn = ttk.Button(controls, command=self.request_discard)
         self._discard_btn.pack(side="right")
 
-        # Barra de cortes (trim inicio/fim, trecho do meio, Desfazer e Restaurar original)
         self._cut_frame = ttk.LabelFrame(self, padding=(8, 6))
-        self._cut_frame.pack(fill="x")
+        self._cut_frame.pack(fill="x", pady=(0, 8))
 
         cut_row = ttk.Frame(self._cut_frame)
         cut_row.pack(fill="x")
@@ -128,6 +151,72 @@ class EditorView(ttk.Frame):
         self._trim_lbl = ttk.Label(info_row)
         self._trim_lbl.pack(side="right")
 
+        self._ann_frame = ttk.LabelFrame(self, padding=(8, 6))
+        self._ann_frame.pack(fill="x")
+
+        ann_add_row = ttk.Frame(self._ann_frame)
+        ann_add_row.pack(fill="x")
+
+        self._ann_text_lbl = ttk.Label(ann_add_row)
+        self._ann_text_lbl.pack(side="left", padx=(0, 4))
+
+        self._ann_text_var = tk.StringVar()
+        self._ann_text_entry = ttk.Entry(ann_add_row, textvariable=self._ann_text_var, width=20)
+        self._ann_text_entry.pack(side="left", padx=(0, 6))
+        self._ann_text_entry.bind("<Return>", self._on_text_entry_commit)
+        self._ann_text_entry.bind("<FocusOut>", self._on_text_entry_focus_out)
+
+        self._add_text_btn = ttk.Button(ann_add_row, command=self.add_text_annotation)
+        self._add_text_btn.pack(side="left", padx=(0, 6))
+
+        self._add_arrow_btn = ttk.Button(ann_add_row, command=self.add_arrow_annotation)
+        self._add_arrow_btn.pack(side="left", padx=(0, 6))
+
+        self._add_rect_btn = ttk.Button(ann_add_row, command=self.add_rect_annotation)
+        self._add_rect_btn.pack(side="left")
+
+        ann_props_row = ttk.Frame(self._ann_frame)
+        ann_props_row.pack(fill="x", pady=(6, 0))
+
+        self._ann_color_lbl = ttk.Label(ann_props_row)
+        self._ann_color_lbl.pack(side="left", padx=(0, 4))
+
+        self._ann_color_var = tk.StringVar()
+        self._ann_color_combo = ttk.Combobox(
+            ann_props_row,
+            textvariable=self._ann_color_var,
+            state="readonly",
+            width=11,
+        )
+        self._ann_color_combo.pack(side="left", padx=(0, 10))
+        self._ann_color_combo.bind("<<ComboboxSelected>>", self._on_annotation_color_selected)
+
+        self._ann_full_gif_var = tk.BooleanVar(value=True)
+        self._ann_full_gif_chk = ttk.Checkbutton(
+            ann_props_row,
+            variable=self._ann_full_gif_var,
+            command=self._on_full_gif_toggled,
+        )
+        self._ann_full_gif_chk.pack(side="left", padx=(0, 10))
+
+        self._ann_start_lbl = ttk.Label(ann_props_row)
+        self._ann_start_lbl.pack(side="left", padx=(0, 4))
+        self._ann_start_var = tk.StringVar(value="0.0")
+        self._ann_start_entry = ttk.Entry(ann_props_row, textvariable=self._ann_start_var, width=6)
+        self._ann_start_entry.pack(side="left", padx=(0, 8))
+
+        self._ann_end_lbl = ttk.Label(ann_props_row)
+        self._ann_end_lbl.pack(side="left", padx=(0, 4))
+        self._ann_end_var = tk.StringVar(value="0.0")
+        self._ann_end_entry = ttk.Entry(ann_props_row, textvariable=self._ann_end_var, width=6)
+        self._ann_end_entry.pack(side="left", padx=(0, 8))
+
+        self._ann_apply_btn = ttk.Button(ann_props_row, command=self.apply_annotation_properties)
+        self._ann_apply_btn.pack(side="left", padx=(0, 6))
+
+        self._ann_remove_btn = ttk.Button(ann_props_row, command=self.remove_selected_annotation)
+        self._ann_remove_btn.pack(side="right")
+
     @property
     def playback(self) -> PlaybackController | None:
         return self._playback
@@ -137,6 +226,14 @@ class EditorView(ttk.Frame):
         return self._playback.timeline if self._playback is not None else None
 
     @property
+    def annotation_store(self) -> AnnotationStore:
+        return self._annotation_store
+
+    @property
+    def selected_annotation_id(self) -> str | None:
+        return self._selected_annotation_id
+
+    @property
     def session(self) -> RecordingSession | None:
         return self._playback.session if self._playback is not None else None
 
@@ -144,6 +241,7 @@ class EditorView(ttk.Frame):
         """Carrega uma sessao gravada no editor e exibe o primeiro quadro."""
         self.unload_session()
         self._playback = PlaybackController(session)
+        self._source_size = (max(1, session.width), max(1, session.height))
         self._cut_sel_start_ms = None
         self._cut_sel_end_ms = None
         self._sync_timeline_visuals()
@@ -151,11 +249,14 @@ class EditorView(ttk.Frame):
         self.retranslate()
 
     def unload_session(self) -> None:
-        """Para timers, libera cache de quadros e limpa o canvas."""
+        """Para timers, libera cache de quadros, limpa anotacoes e canvas."""
         self._cancel_playback_timer()
         if self._playback is not None:
             self._playback.close()
             self._playback = None
+        self._annotation_store.clear()
+        self._selected_annotation_id = None
+        self._rendered_annotation_ids.clear()
         self._photo_image = None
         self._canvas_image_id = None
         self._last_rendered_index = None
@@ -178,7 +279,6 @@ class EditorView(ttk.Frame):
             self._on_error(err)
 
     def toggle_playback(self) -> bool:
-        """Alterna entre reproduzir e pausar a pre-visualizacao."""
         if self._playback is None:
             return False
         playing = self._playback.toggle_play()
@@ -205,14 +305,12 @@ class EditorView(ttk.Frame):
         self._update_controls_text()
 
     def seek_ratio(self, ratio: float) -> None:
-        """Move o cursor na linha do tempo e atualiza imediatamente a imagem exibida."""
         if self._playback is None:
             return
         self._playback.seek_original_ratio(ratio)
         self._render_current_frame()
 
     def apply_trim(self, start_ms: int, end_ms: int) -> bool:
-        """Aplica marcadores de inicio e fim (trim), bloqueando duracao/quadros zero."""
         if self._playback is None:
             return False
         try:
@@ -230,14 +328,12 @@ class EditorView(ttk.Frame):
         return True
 
     def set_cut_selection(self, start_ms: int, end_ms: int) -> None:
-        """Define o intervalo selecionado para remocao de trecho do meio."""
         self._cut_sel_start_ms = min(int(start_ms), int(end_ms))
         self._cut_sel_end_ms = max(int(start_ms), int(end_ms))
         self._sync_timeline_visuals()
         self._update_cut_controls()
 
     def mark_cut_start(self) -> None:
-        """Marca o instante atual do cursor como inicio do trecho a remover."""
         if self._playback is None:
             return
         pos_ms = self._playback.current_original_time_ms
@@ -248,7 +344,6 @@ class EditorView(ttk.Frame):
         self._update_cut_controls()
 
     def mark_cut_end(self) -> None:
-        """Marca o fim do quadro atual como fim do trecho a remover."""
         if self._playback is None:
             return
         spans = self._playback.timeline.active_frame_spans()
@@ -265,7 +360,6 @@ class EditorView(ttk.Frame):
         self._update_cut_controls()
 
     def remove_selected_segment(self) -> bool:
-        """Remove o trecho selecionado do meio da gravacao de forma nao destrutiva."""
         if self._playback is None:
             return False
         if self._cut_sel_start_ms is None or self._cut_sel_end_ms is None:
@@ -288,7 +382,6 @@ class EditorView(ttk.Frame):
         return True
 
     def undo_cut(self) -> bool:
-        """Desfaz o ultimo corte aplicado sem precisar regravar."""
         if self._playback is None:
             return False
         if not self._playback.timeline.undo():
@@ -301,7 +394,6 @@ class EditorView(ttk.Frame):
         return True
 
     def restore_original(self) -> bool:
-        """Restaura todos os quadros originais da gravacao."""
         if self._playback is None:
             return False
         if not self._playback.timeline.restore_original():
@@ -315,8 +407,361 @@ class EditorView(ttk.Frame):
         self._update_header_summary()
         return True
 
+    def _current_color_hex(self) -> str:
+        return self._color_label_to_hex.get(self._ann_color_var.get(), DEFAULT_ANNOTATION_COLOR)
+
+    def _default_shape_box(self) -> tuple[int, int, int, int]:
+        src_w, src_h = self._source_size
+        w = max(40, round(src_w * 0.35))
+        h = max(24, round(src_h * 0.25))
+        x = max(4, (src_w - w) // 2)
+        y = max(4, (src_h - h) // 2)
+        return (x, y, min(src_w - 2, x + w), min(src_h - 2, y + h))
+
+    def _current_duration_ms(self) -> int:
+        return self._playback.original_duration_ms if self._playback is not None else 0
+
+    def add_text_annotation(self, text: str | None = None) -> Annotation | None:
+        if self._playback is None:
+            return None
+        raw_text = self._ann_text_var.get() if text is None else text
+        x, y, x2, y2 = self._default_shape_box()
+        try:
+            ann = self._annotation_store.add(
+                AnnotationKind.TEXT,
+                x=x,
+                y=y,
+                x2=x2,
+                y2=y2,
+                color=self._current_color_hex(),
+                text=raw_text,
+                full_gif=True,
+                start_ms=0,
+                end_ms=self._current_duration_ms(),
+            )
+        except LiteGifError as err:
+            self._report_error(err)
+            return None
+
+        self._clear_error()
+        self.select_annotation(ann.id)
+        return ann
+
+    def add_arrow_annotation(self) -> Annotation | None:
+        if self._playback is None:
+            return None
+        x, y, x2, y2 = self._default_shape_box()
+        ann = self._annotation_store.add(
+            AnnotationKind.ARROW,
+            x=x,
+            y=y2,
+            x2=x2,
+            y2=y,
+            color=self._current_color_hex(),
+            full_gif=True,
+            start_ms=0,
+            end_ms=self._current_duration_ms(),
+        )
+        self._clear_error()
+        self.select_annotation(ann.id)
+        return ann
+
+    def add_rect_annotation(self) -> Annotation | None:
+        if self._playback is None:
+            return None
+        x, y, x2, y2 = self._default_shape_box()
+        ann = self._annotation_store.add(
+            AnnotationKind.RECT,
+            x=x,
+            y=y,
+            x2=x2,
+            y2=y2,
+            color=self._current_color_hex(),
+            full_gif=True,
+            start_ms=0,
+            end_ms=self._current_duration_ms(),
+        )
+        self._clear_error()
+        self.select_annotation(ann.id)
+        return ann
+
+    def select_annotation(self, annotation_id: str | None) -> None:
+        if annotation_id is not None and self._annotation_store.get(annotation_id) is None:
+            annotation_id = None
+        self._selected_annotation_id = annotation_id
+        self._sync_annotation_fields_from_selection()
+        self._render_current_frame()
+
+    def move_selected_annotation(self, dx: int, dy: int) -> Annotation | None:
+        if self._selected_annotation_id is None:
+            return None
+        src_w, src_h = self._source_size
+        updated = self._annotation_store.move(
+            self._selected_annotation_id,
+            dx,
+            dy,
+            frame_width=src_w,
+            frame_height=src_h,
+        )
+        self._render_current_frame()
+        return updated
+
+    def resize_selected_annotation(
+        self,
+        *,
+        x: int,
+        y: int,
+        x2: int,
+        y2: int,
+    ) -> Annotation | None:
+        if self._selected_annotation_id is None:
+            return None
+        updated = self._annotation_store.resize(
+            self._selected_annotation_id,
+            x=x,
+            y=y,
+            x2=x2,
+            y2=y2,
+        )
+        self._render_current_frame()
+        return updated
+
+    def apply_annotation_properties(self) -> bool:
+        """Aplica cor, texto e intervalo de tempo na anotacao selecionada."""
+        if self._selected_annotation_id is None:
+            return False
+        ann = self._annotation_store.get(self._selected_annotation_id)
+        if ann is None:
+            return False
+
+        full_gif = bool(self._ann_full_gif_var.get())
+        start_ms = ann.start_ms
+        end_ms = ann.end_ms
+        if not full_gif:
+            try:
+                start_ms = round(float(self._ann_start_var.get().replace(",", ".")) * 1000)
+                end_ms = round(float(self._ann_end_var.get().replace(",", ".")) * 1000)
+            except ValueError:
+                self._report_error(LiteGifError("error.annotation.invalid_range"))
+                return False
+
+        try:
+            self._annotation_store.update(
+                ann.id,
+                color=self._current_color_hex(),
+                text=self._ann_text_var.get() if ann.kind == AnnotationKind.TEXT else None,
+                full_gif=full_gif,
+                start_ms=start_ms,
+                end_ms=end_ms,
+                max_duration_ms=self._current_duration_ms(),
+            )
+        except LiteGifError as err:
+            self._report_error(err)
+            self._sync_annotation_fields_from_selection()
+            return False
+
+        self._clear_error()
+        self._sync_annotation_fields_from_selection()
+        self._render_current_frame()
+        return True
+
+    def remove_selected_annotation(self) -> bool:
+        if self._selected_annotation_id is None:
+            return False
+        removed = self._annotation_store.remove(self._selected_annotation_id)
+        if removed:
+            self._selected_annotation_id = None
+            self._clear_error()
+            self._sync_annotation_fields_from_selection()
+            self._render_current_frame()
+        return removed
+
+    def _on_annotation_color_selected(self, _event: object) -> None:
+        if self._selected_annotation_id is not None:
+            self.apply_annotation_properties()
+
+    def _on_full_gif_toggled(self) -> None:
+        self._update_annotation_controls()
+        if self._selected_annotation_id is not None and self._ann_full_gif_var.get():
+            self.apply_annotation_properties()
+
+    def _on_text_entry_commit(self, _event: object) -> None:
+        if self._selected_annotation_id is None:
+            self.add_text_annotation()
+            return
+        ann = self._annotation_store.get(self._selected_annotation_id)
+        if ann is not None and ann.kind == AnnotationKind.TEXT:
+            self.apply_annotation_properties()
+
+    def _on_text_entry_focus_out(self, _event: object) -> None:
+        if self._selected_annotation_id is None:
+            return
+        ann = self._annotation_store.get(self._selected_annotation_id)
+        if ann is not None and ann.kind == AnnotationKind.TEXT:
+            if self._ann_text_var.get().strip() != ann.text:
+                self.apply_annotation_properties()
+
+    def _sync_annotation_fields_from_selection(self) -> None:
+        ann = (
+            self._annotation_store.get(self._selected_annotation_id)
+            if self._selected_annotation_id is not None
+            else None
+        )
+        if ann is None:
+            self._update_annotation_controls()
+            return
+
+        if ann.kind == AnnotationKind.TEXT:
+            self._ann_text_var.set(ann.text)
+        label = self._color_hex_to_label.get(ann.color)
+        if label:
+            self._ann_color_var.set(label)
+        self._ann_full_gif_var.set(ann.full_gif)
+        self._ann_start_var.set(f"{ann.start_ms / 1000:.1f}")
+        self._ann_end_var.set(f"{ann.end_ms / 1000:.1f}")
+        self._update_annotation_controls()
+
+    def _source_to_canvas(self, sx: float, sy: float) -> tuple[float, float]:
+        left, top, disp_w, disp_h = self._display_box
+        src_w, src_h = self._source_size
+        return (left + (sx / src_w) * disp_w, top + (sy / src_h) * disp_h)
+
+    def _canvas_to_source(self, cx: float, cy: float) -> tuple[int, int]:
+        left, top, disp_w, disp_h = self._display_box
+        src_w, src_h = self._source_size
+        sx = round(((cx - left) / max(1, disp_w)) * src_w)
+        sy = round(((cy - top) / max(1, disp_h)) * src_h)
+        return (min(max(0, sx), src_w), min(max(0, sy), src_h))
+
+    def _on_canvas_press(self, event: tk.Event[tk.Misc]) -> None:
+        if self._playback is None:
+            return
+        cx, cy = float(event.x), float(event.y)
+        src_pt = self._canvas_to_source(cx, cy)
+
+        if self._selected_annotation_id is not None:
+            sel = self._annotation_store.get(self._selected_annotation_id)
+            if sel is not None and sel.id in self._rendered_annotation_ids:
+                hx1, hy1 = self._source_to_canvas(sel.x, sel.y)
+                hx2, hy2 = self._source_to_canvas(sel.x2, sel.y2)
+                tol = self.HANDLE_RADIUS + 4
+                if abs(cx - hx1) <= tol and abs(cy - hy1) <= tol:
+                    self._drag_ann_mode = "resize_start"
+                    self._drag_last_src = src_pt
+                    return
+                if abs(cx - hx2) <= tol and abs(cy - hy2) <= tol:
+                    self._drag_ann_mode = "resize_end"
+                    self._drag_last_src = src_pt
+                    return
+
+        ts_ms = self._playback.current_original_time_ms
+        for ann in reversed(self._annotation_store.active_at(ts_ms)):
+            if ann.contains_point(src_pt[0], src_pt[1], tolerance=10):
+                self.select_annotation(ann.id)
+                self._drag_ann_mode = "move"
+                self._drag_last_src = src_pt
+                return
+
+        self._drag_ann_mode = None
+        self._drag_last_src = None
+        self.select_annotation(None)
+
+    def _on_canvas_drag(self, event: tk.Event[tk.Misc]) -> None:
+        if self._drag_ann_mode is None or self._selected_annotation_id is None:
+            return
+        ann = self._annotation_store.get(self._selected_annotation_id)
+        if ann is None or self._drag_last_src is None:
+            return
+
+        cur_src = self._canvas_to_source(float(event.x), float(event.y))
+        if self._drag_ann_mode == "move":
+            dx = cur_src[0] - self._drag_last_src[0]
+            dy = cur_src[1] - self._drag_last_src[1]
+            self._drag_last_src = cur_src
+            if dx != 0 or dy != 0:
+                self.move_selected_annotation(dx, dy)
+        elif self._drag_ann_mode == "resize_start":
+            self.resize_selected_annotation(x=cur_src[0], y=cur_src[1], x2=ann.x2, y2=ann.y2)
+        elif self._drag_ann_mode == "resize_end":
+            self.resize_selected_annotation(x=ann.x, y=ann.y, x2=cur_src[0], y2=cur_src[1])
+
+    def _on_canvas_release(self, _event: tk.Event[tk.Misc]) -> None:
+        self._drag_ann_mode = None
+        self._drag_last_src = None
+
+    def _render_annotations_overlay(self) -> None:
+        self._rendered_annotation_ids.clear()
+        if self._playback is None:
+            return
+        ts_ms = self._playback.current_original_time_ms
+        visible = self._annotation_store.active_at(ts_ms)
+        _, _, disp_w, disp_h = self._display_box
+        src_w, src_h = self._source_size
+        avg_scale = ((disp_w / max(1, src_w)) + (disp_h / max(1, src_h))) / 2.0
+
+        for ann in visible:
+            self._rendered_annotation_ids.add(ann.id)
+            x1, y1 = self._source_to_canvas(ann.x, ann.y)
+            x2, y2 = self._source_to_canvas(ann.x2, ann.y2)
+            width = max(1, round(ann.stroke_width * avg_scale))
+
+            if ann.kind == AnnotationKind.RECT:
+                self.preview_canvas.create_rectangle(
+                    min(x1, x2),
+                    min(y1, y2),
+                    max(x1, x2),
+                    max(y1, y2),
+                    outline=ann.color,
+                    width=width,
+                )
+            elif ann.kind == AnnotationKind.ARROW:
+                self.preview_canvas.create_line(
+                    x1,
+                    y1,
+                    x2,
+                    y2,
+                    fill=ann.color,
+                    width=width,
+                    arrow=tk.LAST,
+                    arrowshape=(12, 14, 6),
+                )
+            elif ann.kind == AnnotationKind.TEXT:
+                font_px = max(8, round(ann.font_size * avg_scale))
+                self.preview_canvas.create_text(
+                    x1,
+                    y1,
+                    text=ann.text,
+                    fill=ann.color,
+                    anchor="nw",
+                    font=("TkDefaultFont", font_px, "bold"),
+                )
+
+            if ann.id == self._selected_annotation_id:
+                bl, bt, br, bb = ann.bounds()
+                cx1, cy1 = self._source_to_canvas(bl, bt)
+                cx2, cy2 = self._source_to_canvas(br, bb)
+                self.preview_canvas.create_rectangle(
+                    cx1 - 3,
+                    cy1 - 3,
+                    cx2 + 3,
+                    cy2 + 3,
+                    outline="#38bdf8",
+                    dash=(4, 2),
+                    width=1,
+                )
+                for hx, hy in ((x1, y1), (x2, y2)):
+                    r = self.HANDLE_RADIUS
+                    self.preview_canvas.create_rectangle(
+                        hx - r,
+                        hy - r,
+                        hx + r,
+                        hy + r,
+                        fill="#ffffff",
+                        outline="#2563eb",
+                        width=2,
+                    )
+
     def request_discard(self) -> bool:
-        """Solicita confirmacao antes de descartar a gravacao atual e voltar a captura."""
         title = self.i18n.t("editor.discard.confirm_title")
         message = self.i18n.t("editor.discard.confirm_message")
         if self._confirm_discard is not None:
@@ -421,6 +866,7 @@ class EditorView(ttk.Frame):
             return
         self.preview_canvas.delete("all")
         self._canvas_image_id = None
+        self._rendered_annotation_ids.clear()
 
         if self._playback is None or self._playback.frame_count == 0:
             self._photo_image = None
@@ -445,6 +891,10 @@ class EditorView(ttk.Frame):
             return
 
         if img is not None:
+            disp_w, disp_h = img.size
+            left = (canvas_w - disp_w) // 2
+            top = (canvas_h - disp_h) // 2
+            self._display_box = (left, top, disp_w, disp_h)
             self._photo_image = ImageTk.PhotoImage(img, master=self.preview_canvas)
             self._canvas_image_id = self.preview_canvas.create_image(
                 canvas_w // 2,
@@ -453,9 +903,51 @@ class EditorView(ttk.Frame):
                 anchor="center",
             )
             self._last_rendered_index = self._playback.current_index
+            self._render_annotations_overlay()
 
         self.timeline.set_progress(self._playback.original_progress_ratio)
         self._update_controls_text()
+
+    def _refresh_color_options(self) -> None:
+        current_hex = self._current_color_hex()
+        self._color_hex_to_label = {
+            hex_val: self.i18n.t(key) for hex_val, key in COLOR_PALETTE
+        }
+        self._color_label_to_hex = {v: k for k, v in self._color_hex_to_label.items()}
+        labels = tuple(self._color_hex_to_label[h] for h, _ in COLOR_PALETTE)
+        self._ann_color_combo.configure(values=labels)
+        self._ann_color_var.set(self._color_hex_to_label[current_hex])
+
+    def _update_annotation_controls(self) -> None:
+        self._ann_frame.configure(text=self.i18n.t("editor.ann.section"))
+        self._ann_text_lbl.configure(text=self.i18n.t("editor.ann.text_label"))
+        self._add_text_btn.configure(text=self.i18n.t("editor.ann.add_text"))
+        self._add_arrow_btn.configure(text=self.i18n.t("editor.ann.add_arrow"))
+        self._add_rect_btn.configure(text=self.i18n.t("editor.ann.add_rect"))
+        self._ann_color_lbl.configure(text=self.i18n.t("editor.ann.color_label"))
+        self._ann_full_gif_chk.configure(text=self.i18n.t("editor.ann.full_gif"))
+        self._ann_start_lbl.configure(text=self.i18n.t("editor.ann.start_label"))
+        self._ann_end_lbl.configure(text=self.i18n.t("editor.ann.end_label"))
+        self._ann_apply_btn.configure(text=self.i18n.t("editor.ann.apply"))
+        self._ann_remove_btn.configure(text=self.i18n.t("editor.ann.remove"))
+        self._refresh_color_options()
+
+        has_session = self._playback is not None
+        has_selection = (
+            self._selected_annotation_id is not None
+            and self._annotation_store.get(self._selected_annotation_id) is not None
+        )
+        session_flag = "!disabled" if has_session else "disabled"
+        sel_flag = "!disabled" if has_selection else "disabled"
+        for btn in (self._add_text_btn, self._add_arrow_btn, self._add_rect_btn):
+            btn.state([session_flag])
+        for ctrl in (self._ann_full_gif_chk, self._ann_apply_btn, self._ann_remove_btn):
+            ctrl.state([sel_flag])
+
+        range_enabled = has_selection and not self._ann_full_gif_var.get()
+        range_flag = "!disabled" if range_enabled else "disabled"
+        self._ann_start_entry.state([range_flag])
+        self._ann_end_entry.state([range_flag])
 
     def _update_cut_controls(self) -> None:
         self._cut_frame.configure(text=self.i18n.t("editor.cut.section"))
@@ -515,6 +1007,7 @@ class EditorView(ttk.Frame):
             self._frame_lbl.configure(text="")
             self._play_pause_btn.state(["disabled"])
             self._update_cut_controls()
+            self._update_annotation_controls()
             return
 
         self._play_pause_btn.state(["!disabled"])
@@ -529,6 +1022,7 @@ class EditorView(ttk.Frame):
             )
         )
         self._update_cut_controls()
+        self._update_annotation_controls()
 
     def _update_header_summary(self) -> None:
         self._title_lbl.configure(text=self.i18n.t("editor.placeholder.title"))
