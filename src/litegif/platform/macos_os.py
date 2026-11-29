@@ -7,8 +7,10 @@ import json
 import logging
 import subprocess
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
+from litegif.core.errors import LiteGifError
 from litegif.core.models import Region
 from litegif.platform.contracts import PermissionStatus, WindowInfo
 
@@ -164,3 +166,45 @@ class MacOSWindowProvider:
                 continue
             windows.append(WindowInfo(id=window_id, title=title, region=region))
         return windows
+
+
+_APPLESCRIPT_COPY_FILE = (
+    "on run argv\n"
+    "set the clipboard to (POSIX file (item 1 of argv))\n"
+    "end run"
+)
+
+
+class MacOSClipboardAdapter:
+    """Copia um arquivo .gif no macOS via osascript com shell=False e POSIX file via argv."""
+
+    def __init__(
+        self,
+        *,
+        runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
+        timeout_seconds: float = 5.0,
+    ) -> None:
+        self._runner = runner
+        self._timeout_seconds = timeout_seconds
+
+    def copy_file(self, file_path: Path) -> None:
+        if not file_path.is_file():
+            raise LiteGifError("error.clipboard.failed", reason=f"file not found: {file_path.name}")
+
+        cmd = ["osascript", "-e", _APPLESCRIPT_COPY_FILE, str(file_path.resolve())]
+        try:
+            completed = self._runner(
+                cmd,
+                shell=False,
+                capture_output=True,
+                text=True,
+                timeout=self._timeout_seconds,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            logger.warning("Falha ao executar osascript para clipboard no macOS: %s", exc)
+            raise LiteGifError("error.clipboard.failed", reason=str(exc)) from exc
+
+        if completed.returncode != 0:
+            reason = (completed.stderr or "").strip() or f"osascript exited {completed.returncode}"
+            raise LiteGifError("error.clipboard.failed", reason=reason)
