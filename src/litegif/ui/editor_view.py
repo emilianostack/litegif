@@ -613,6 +613,7 @@ class EditorView(ttk.Frame):
                 end_ms = _parse_seconds_to_ms(self._ann_end_var.get())
             except (ValueError, OverflowError):
                 self._report_error(LiteGifError("error.annotation.invalid_range"))
+                self._update_annotation_controls()
                 return False
 
         try:
@@ -627,7 +628,10 @@ class EditorView(ttk.Frame):
             )
         except LiteGifError as err:
             self._report_error(err)
-            self._sync_annotation_fields_from_selection()
+            if err.code == "error.annotation.invalid_range":
+                self._update_annotation_controls()
+            else:
+                self._sync_annotation_fields_from_selection()
             return False
 
         self._clear_error()
