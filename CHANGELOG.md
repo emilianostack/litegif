@@ -14,3 +14,4 @@
 
 ### Corrigido
 - Abertura do aplicativo garantida com configuracoes padrao mesmo quando o arquivo de preferencias (config.json) estiver corrompido ou com formato invalido (B-001).
+- Reproducao no editor passa a pausar automaticamente ao falhar o carregamento de um quadro em disco, exibindo erro sem manter o temporizador ativo (B-004).
