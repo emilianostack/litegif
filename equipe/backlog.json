@@ -548,22 +548,22 @@
         "H-005",
         "H-006"
       ],
-      "status": "detalhada",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Implementar ClipboardAdapter para copiar arquivo .gif em src/litegif/platform/windows_os.py (ctypes CF_HDROP/DROPFILES) e src/litegif/platform/macos_os.py (osascript com shell=False e POSIX file via argv) + testes com mocks em tests/test_clipboard.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar ExportService em src/litegif/core/export_service.py (cache de exportacao na sessao, escrita atomica de .gif, persistencia de last_save_dir, copia para clipboard e tratamento de PermissionError/OSError) + testes em tests/test_export_service.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Integrar Salvar GIF (dialogo lembrando ultima pasta, confirmacao com tamanho final, mensagem clara em erro de escrita/disco cheio sem fechar app) e Copiar GIF (confirmacao visual) em src/litegif/ui/editor_view.py + chaves pt-BR.json/en.json",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -573,6 +573,34 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura definida e tarefas tecnicas detalhadas"
+        },
+        {
+          "quando": "2026-11-29 00:41",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 00:50",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 00:53",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 01:07",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": ""
         }
       ]
     },
@@ -930,6 +958,50 @@
       "historico": [
         {
           "quando": "2026-11-29 00:32",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-014",
+      "tipo": "bug",
+      "titulo": "Salvar GIF com nome contendo ponto sem .gif (ex.: demo.v1) sobrescreve o sufixo em vez de acrescentar .gif",
+      "historia": "H-007",
+      "severidade": "media",
+      "passos": "1. Chamar Salvar GIF escolhendo um nome com ponto sem extensao .gif, como demo.v1 ou relatorio.2026.final. 2. Verificar o nome do arquivo gravado em disco.",
+      "esperado": "O aplicativo deve acrescentar .gif preservando o nome completo (demo.v1.gif, relatorio.2026.final.gif).",
+      "obtido": "ExportService.save_gif usa final_path.with_suffix('.gif'), substituindo .v1/.final por .gif (demo.gif, relatorio.2026.gif).",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-29 00:57",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-015",
+      "tipo": "bug",
+      "titulo": "ExportService.save_gif deixa OSError escapar sem converter em LiteGifError quando mkdir do diretorio pai falha",
+      "historia": "H-007",
+      "severidade": "baixa",
+      "passos": "1. Chamar ExportService.save_gif apontando para um caminho cujo diretorio pai e um arquivo existente ou sem permissao de criacao.",
+      "esperado": "_atomic_copy_file deve envolver destination.parent.mkdir no bloco try/except OSError e levantar LiteGifError('error.save.failed').",
+      "obtido": "destination.parent.mkdir executa fora do try/except e levanta FileExistsError/OSError cru na camada de dominio (na UI e capturado pelo fallback generico).",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-11-29 00:57",
           "de": null,
           "para": "detalhada",
           "agente": "Analista de QA",

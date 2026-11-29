@@ -95,5 +95,9 @@
   "editor.quality.generate_btn": "Gerar GIF",
   "editor.quality.cancel_btn": "Cancelar geração",
   "editor.quality.generating": "Gerando GIF... {percent}%",
-  "editor.quality.cancelled": "Geração cancelada"
+  "editor.quality.cancelled": "Geração cancelada",
+  "editor.export.save_dialog_title": "Salvar GIF",
+  "editor.export.saved": "GIF salvo em {filename} ({size})",
+  "editor.export.copied": "GIF copiado para a área de transferência ({size})",
+  "error.clipboard.failed": "Não foi possível copiar o GIF para a área de transferência: {reason}"
 }

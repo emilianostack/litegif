@@ -7,7 +7,7 @@ import threading
 import tkinter as tk
 from collections.abc import Callable
 from pathlib import Path
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 
 from PIL import ImageTk
 
@@ -19,6 +19,7 @@ from litegif.core.annotations import (
     AnnotationStore,
 )
 from litegif.core.errors import LiteGifError
+from litegif.core.export_service import ExportService
 from litegif.core.gif_encoder import EncodeResult, GifEncoder
 from litegif.core.i18n import I18nService
 from litegif.core.models import RecordingSession
@@ -26,6 +27,7 @@ from litegif.core.playback import PlaybackController
 from litegif.core.profiles import (
     ExportOptions,
     estimate_gif_size_bytes,
+    format_file_size,
     resolve_export_settings,
 )
 from litegif.core.timeline import TimelineState
@@ -37,6 +39,7 @@ from litegif.ui.widgets import (
 )
 
 DiscardConfirmer = Callable[[str, str], bool]
+SavePathPicker = Callable[[str | None, str], str]
 
 
 class EditorView(ttk.Frame):
@@ -54,14 +57,19 @@ class EditorView(ttk.Frame):
         on_discard_confirmed: Callable[[], None],
         on_error: Callable[[LiteGifError | str], None] | None = None,
         on_clear_error: Callable[[], None] | None = None,
+        on_status: Callable[..., None] | None = None,
         confirm_discard: DiscardConfirmer | None = None,
+        export_service: ExportService | None = None,
+        ask_save_path: SavePathPicker | None = None,
     ) -> None:
         super().__init__(master)
         self.i18n = i18n
         self._on_discard_confirmed = on_discard_confirmed
         self._on_error = on_error
         self._on_clear_error = on_clear_error
+        self._on_status = on_status
         self._confirm_discard = confirm_discard
+        self._ask_save_path = ask_save_path
 
         self._playback: PlaybackController | None = None
         self._annotation_store = AnnotationStore()
@@ -84,7 +92,8 @@ class EditorView(ttk.Frame):
         self._color_hex_to_label: dict[str, str] = {}
         self._color_label_to_hex: dict[str, str] = {}
 
-        self._gif_encoder = GifEncoder()
+        self._export_service = export_service or ExportService(encoder=GifEncoder())
+        self._gif_encoder = self._export_service.encoder
         self._encode_queue: queue.SimpleQueue[Callable[[], None]] = queue.SimpleQueue()
         self._encode_poll_id: str | None = None
         self._encode_cancel_event = threading.Event()
@@ -245,6 +254,8 @@ class EditorView(ttk.Frame):
             on_options_changed=self._on_quality_options_changed,
             on_generate=self.start_gif_generation,
             on_cancel=self.cancel_gif_generation,
+            on_save=self.save_gif,
+            on_copy=self.copy_gif,
         )
         self.quality_panel.pack(fill="x", pady=(8, 0))
 
@@ -293,6 +304,7 @@ class EditorView(ttk.Frame):
         """Para timers, libera cache de quadros, limpa anotacoes e canvas."""
         self._cancel_playback_timer()
         self.cancel_gif_generation(wait=True)
+        self._export_service.invalidate_cache()
         self._last_encode_result = None
         if self._playback is not None:
             self._playback.close()
@@ -1108,19 +1120,20 @@ class EditorView(ttk.Frame):
         )
         self.quality_panel.set_estimated_size(est)
 
-    def start_gif_generation(self, output_path: Path | None = None) -> bool:
-        """Inicia geracao do GIF em thread de fundo com progresso e cancelamento seguro."""
+    @property
+    def export_service(self) -> ExportService:
+        return self._export_service
+
+    def _run_export_job(
+        self,
+        action: str,
+        job_fn: Callable[[threading.Event, Callable[[float], None]], EncodeResult],
+    ) -> bool:
+        """Executa geracao, salvamento ou copia do GIF em thread sem travar a UI."""
         if self._playback is None or self.session is None or self._encode_running:
             return False
 
-        session = self.session
-        timeline = self._playback.timeline
-        annotations = self._annotation_store.items
-        options = self.quality_panel.current_options()
-        target_path = output_path or (session.session_dir / "export_cache.gif")
-
         self._clear_error()
-        self._last_encode_result = None
         self._encode_cancel_event = threading.Event()
         self._encode_running = True
         self.quality_panel.set_generating(True, percent=0)
@@ -1134,31 +1147,123 @@ class EditorView(ttk.Frame):
             result: EncodeResult | None = None
             err: LiteGifError | None = None
             try:
-                result = self._gif_encoder.encode(
-                    session,
-                    target_path,
-                    options,
-                    timeline=timeline,
-                    annotations=annotations,
-                    cancel_event=self._encode_cancel_event,
-                    on_progress=_enqueue_progress,
-                )
+                result = job_fn(self._encode_cancel_event, _enqueue_progress)
             except LiteGifError as exc:
                 err = exc
             except Exception as exc:
                 err = LiteGifError("error.save.failed", reason=str(exc))
             finally:
-                # Enfileira resultado final ANTES de marcar _encode_running = False
-                self._encode_queue.put(lambda: self._on_encode_finished_ui(result, err))
+                self._encode_queue.put(lambda: self._on_encode_finished_ui(action, result, err))
                 self._encode_running = False
 
         self._encode_thread = threading.Thread(
             target=_worker,
-            name="litegif-gif-encoder",
+            name=f"litegif-gif-{action}",
             daemon=True,
         )
         self._encode_thread.start()
         return True
+
+    def start_gif_generation(self, output_path: Path | None = None) -> bool:
+        """Inicia geracao do GIF em thread de fundo com progresso e cancelamento seguro."""
+        if self._playback is None or self.session is None:
+            return False
+        session = self.session
+        timeline = self._playback.timeline
+        annotations = self._annotation_store.items
+        options = self.quality_panel.current_options()
+
+        def _job(cancel_ev: threading.Event, on_prog: Callable[[float], None]) -> EncodeResult:
+            if output_path is not None:
+                return self._gif_encoder.encode(
+                    session,
+                    output_path,
+                    options,
+                    timeline=timeline,
+                    annotations=annotations,
+                    cancel_event=cancel_ev,
+                    on_progress=on_prog,
+                )
+            return self._export_service.ensure_encoded_gif(
+                session,
+                options,
+                timeline=timeline,
+                annotations=annotations,
+                cancel_event=cancel_ev,
+                on_progress=on_prog,
+            )
+
+        return self._run_export_job("generate", _job)
+
+    def save_gif(self) -> bool:
+        """Abre dialogo lembrando ultima pasta e salva o GIF final no local escolhido."""
+        if self._playback is None or self.session is None or self._encode_running:
+            return False
+
+        initial_dir_path = self._export_service.initial_save_dir()
+        initial_dir = str(initial_dir_path) if initial_dir_path is not None else None
+        default_name = f"litegif-{self.session.session_id}.gif"
+
+        if self._ask_save_path is not None:
+            chosen = self._ask_save_path(initial_dir, default_name)
+        else:
+            kwargs: dict[str, object] = {
+                "parent": self.winfo_toplevel(),
+                "title": self.i18n.t("editor.export.save_dialog_title"),
+                "defaultextension": ".gif",
+                "filetypes": [("GIF", "*.gif")],
+                "initialfile": default_name,
+            }
+            if initial_dir is not None:
+                kwargs["initialdir"] = initial_dir
+            chosen = filedialog.asksaveasfilename(**kwargs)  # type: ignore[arg-type]
+
+        if not chosen:
+            return False
+        return self.save_gif_to_path(Path(chosen))
+
+    def save_gif_to_path(self, destination: Path) -> bool:
+        """Salva o GIF editado no caminho informado em background thread."""
+        if self._playback is None or self.session is None:
+            return False
+        session = self.session
+        timeline = self._playback.timeline
+        annotations = self._annotation_store.items
+        options = self.quality_panel.current_options()
+
+        def _job(cancel_ev: threading.Event, on_prog: Callable[[float], None]) -> EncodeResult:
+            return self._export_service.save_gif(
+                session,
+                destination,
+                options,
+                timeline=timeline,
+                annotations=annotations,
+                cancel_event=cancel_ev,
+                on_progress=on_prog,
+            )
+
+        return self._run_export_job("save", _job)
+
+    def copy_gif(self) -> bool:
+        """Gera/reutiliza o GIF e copia o arquivo para a area de transferencia do sistema."""
+        if self._playback is None or self.session is None:
+            return False
+        session = self.session
+        timeline = self._playback.timeline
+        annotations = self._annotation_store.items
+        options = self.quality_panel.current_options()
+
+        def _job(cancel_ev: threading.Event, on_prog: Callable[[float], None]) -> EncodeResult:
+            return self._export_service.copy_gif(
+                session,
+                options,
+                timeline=timeline,
+                annotations=annotations,
+                cancel_event=cancel_ev,
+                on_progress=on_prog,
+            )
+
+        return self._run_export_job("copy", _job)
 
     def cancel_gif_generation(self, *, wait: bool = False) -> None:
         """Cancela a geracao do GIF em andamento sem travar a interface."""
@@ -1215,6 +1320,7 @@ class EditorView(ttk.Frame):
 
     def _on_encode_finished_ui(
         self,
+        action: str,
         result: EncodeResult | None,
         error: LiteGifError | None,
     ) -> None:
@@ -1232,6 +1338,23 @@ class EditorView(ttk.Frame):
             return
         self._last_encode_result = result
         self.quality_panel.set_generated_size(result.size_bytes)
+        size_text = format_file_size(result.size_bytes)
+        if action == "save" and result.output_path is not None:
+            self.quality_panel.set_feedback(
+                "editor.export.saved",
+                filename=result.output_path.name,
+                size=size_text,
+            )
+            if self._on_status is not None:
+                self._on_status(
+                    "editor.export.saved",
+                    filename=result.output_path.name,
+                    size=size_text,
+                )
+        elif action == "copy":
+            self.quality_panel.set_feedback("editor.export.copied", size=size_text)
+            if self._on_status is not None:
+                self._on_status("editor.export.copied", size=size_text)
 
     def _on_view_destroy(self, event: tk.Event[tk.Misc]) -> None:
         if event.widget is self:

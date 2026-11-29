@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import ctypes
 import logging
+import struct
 import sys
+import time
 from ctypes import wintypes
+from pathlib import Path
 from typing import Any
 
+from litegif.core.errors import LiteGifError
 from litegif.core.models import Region
 from litegif.platform.contracts import PermissionStatus, WindowInfo
 
@@ -161,3 +165,119 @@ class WindowsWindowProvider:
             return []
 
         return windows
+
+
+CF_HDROP = 15
+GMEM_MOVEABLE = 0x0002
+GMEM_ZEROINIT = 0x0040
+DROPFILES_HEADER_SIZE = 20
+
+
+def build_dropfiles_payload(file_path: Path) -> bytes:
+    """Constroi buffer Win32 DROPFILES (UTF-16LE com duplo NUL) para CF_HDROP."""
+    header = struct.pack("<IiiII", DROPFILES_HEADER_SIZE, 0, 0, 0, 1)
+    encoded_path = str(file_path.resolve()).encode("utf-16le") + b"\x00\x00\x00\x00"
+    return header + encoded_path
+
+
+def _configure_clipboard_prototypes(user32: Any, kernel32: Any) -> None:
+    """Configura argtypes/restype 64-bit seguros para chamadas Win32 de clipboard."""
+    if isinstance(kernel32, ctypes.CDLL):
+        kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
+        kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
+        kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
+        kernel32.GlobalLock.restype = ctypes.c_void_p
+        kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
+        kernel32.GlobalUnlock.restype = wintypes.BOOL
+        kernel32.GlobalFree.argtypes = [wintypes.HGLOBAL]
+        kernel32.GlobalFree.restype = wintypes.HGLOBAL
+    if isinstance(user32, ctypes.CDLL):
+        user32.OpenClipboard.argtypes = [wintypes.HWND]
+        user32.OpenClipboard.restype = wintypes.BOOL
+        user32.EmptyClipboard.argtypes = []
+        user32.EmptyClipboard.restype = wintypes.BOOL
+        user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
+        user32.SetClipboardData.restype = wintypes.HANDLE
+        user32.CloseClipboard.argtypes = []
+        user32.CloseClipboard.restype = wintypes.BOOL
+
+
+class WindowsClipboardAdapter:
+    """Copia um arquivo .gif para o clipboard do Windows via CF_HDROP/DROPFILES."""
+
+    def __init__(
+        self,
+        *,
+        user32: Any | None = None,
+        kernel32: Any | None = None,
+        memmove_fn: Any | None = None,
+    ) -> None:
+        self._user32 = user32
+        self._kernel32 = kernel32
+        self._memmove = memmove_fn or ctypes.memmove
+
+    def _get_libs(self) -> tuple[Any, Any]:
+        if self._user32 is not None and self._kernel32 is not None:
+            return self._user32, self._kernel32
+        if sys.platform != "win32":
+            raise LiteGifError("error.clipboard.failed", reason="Windows clipboard unavailable")
+        user32 = ctypes.windll.user32
+        kernel32 = ctypes.windll.kernel32
+        _configure_clipboard_prototypes(user32, kernel32)
+        return user32, kernel32
+
+    def copy_file(self, file_path: Path) -> None:
+        if not file_path.is_file():
+            raise LiteGifError("error.clipboard.failed", reason=f"file not found: {file_path.name}")
+
+        user32, kernel32 = self._get_libs()
+        payload = build_dropfiles_payload(file_path)
+
+        hglobal = kernel32.GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, len(payload))
+        if not hglobal:
+            raise LiteGifError("error.clipboard.failed", reason="GlobalAlloc failed")
+
+        ownership_transferred = False
+        clipboard_opened = False
+        try:
+            ptr = kernel32.GlobalLock(hglobal)
+            if not ptr:
+                raise LiteGifError("error.clipboard.failed", reason="GlobalLock failed")
+            try:
+                self._memmove(ptr, payload, len(payload))
+            finally:
+                kernel32.GlobalUnlock(hglobal)
+
+            for attempt in range(3):
+                if user32.OpenClipboard(None):
+                    clipboard_opened = True
+                    break
+                if attempt < 2:
+                    time.sleep(0.02)
+
+            if not clipboard_opened:
+                raise LiteGifError("error.clipboard.failed", reason="OpenClipboard failed")
+
+            if not user32.EmptyClipboard():
+                raise LiteGifError("error.clipboard.failed", reason="EmptyClipboard failed")
+
+            handle = user32.SetClipboardData(CF_HDROP, hglobal)
+            if not handle:
+                raise LiteGifError("error.clipboard.failed", reason="SetClipboardData failed")
+            ownership_transferred = True
+        except LiteGifError:
+            raise
+        except Exception as exc:
+            logger.warning("Erro inesperado ao copiar arquivo no Windows: %s", exc, exc_info=True)
+            raise LiteGifError("error.clipboard.failed", reason=str(exc)) from exc
+        finally:
+            if clipboard_opened:
+                try:
+                    user32.CloseClipboard()
+                except Exception:
+                    pass
+            if not ownership_transferred:
+                try:
+                    kernel32.GlobalFree(hglobal)
+                except Exception:
+                    pass

@@ -374,6 +374,8 @@ class QualityPanel(ttk.LabelFrame):
         on_options_changed: Callable[[ExportOptions], None],
         on_generate: Callable[[], object],
         on_cancel: Callable[[], object],
+        on_save: Callable[[], object] | None = None,
+        on_copy: Callable[[], object] | None = None,
     ) -> None:
         super().__init__(master, padding=(8, 6))
         self.i18n = i18n
@@ -391,14 +393,18 @@ class QualityPanel(ttk.LabelFrame):
         self._progress_percent: int = 0
         self._was_cancelled: bool = False
         self._has_session: bool = False
+        self._feedback_key: str | None = None
+        self._feedback_params: dict[str, object] = {}
 
-        self._build_ui(on_generate, on_cancel)
+        self._build_ui(on_generate, on_cancel, on_save, on_copy)
         self.retranslate()
 
     def _build_ui(
         self,
         on_generate: Callable[[], object],
         on_cancel: Callable[[], object],
+        on_save: Callable[[], object] | None,
+        on_copy: Callable[[], object] | None,
     ) -> None:
         row1 = ttk.Frame(self)
         row1.pack(fill="x")
@@ -473,6 +479,12 @@ class QualityPanel(ttk.LabelFrame):
         self._cancel_btn = ttk.Button(row2, command=on_cancel)
         self._cancel_btn.pack(side="right", padx=(6, 0))
 
+        self._copy_btn = ttk.Button(row2, command=on_copy or (lambda: None))
+        self._copy_btn.pack(side="right", padx=(6, 0))
+
+        self._save_btn = ttk.Button(row2, command=on_save or (lambda: None))
+        self._save_btn.pack(side="right", padx=(6, 0))
+
         self._generate_btn = ttk.Button(row2, command=on_generate)
         self._generate_btn.pack(side="right")
 
@@ -505,6 +517,8 @@ class QualityPanel(ttk.LabelFrame):
             self._is_generating = False
             self._progress_percent = 0
             self._was_cancelled = False
+            self._feedback_key = None
+            self._feedback_params = {}
             self._progress_var.set(0.0)
         self._update_states_and_texts()
 
@@ -522,9 +536,18 @@ class QualityPanel(ttk.LabelFrame):
         self._progress_var.set(100.0)
         self._update_states_and_texts()
 
+    def set_feedback(self, key: str | None, **params: object) -> None:
+        self._feedback_key = key
+        self._feedback_params = dict(params)
+        self._was_cancelled = False
+        self._update_states_and_texts()
+
     def set_generating(self, generating: bool, percent: int = 0) -> None:
         self._is_generating = generating
         self._was_cancelled = False
+        if generating:
+            self._feedback_key = None
+            self._feedback_params = {}
         self._progress_percent = min(100, max(0, int(percent)))
         self._progress_var.set(float(self._progress_percent))
         self._update_states_and_texts()
@@ -538,6 +561,8 @@ class QualityPanel(ttk.LabelFrame):
 
     def _notify_options_changed(self) -> None:
         self._was_cancelled = False
+        self._feedback_key = None
+        self._feedback_params = {}
         self._on_options_changed(self.current_options())
 
     def _on_fps_selected(self, _event: object) -> None:
@@ -582,6 +607,8 @@ class QualityPanel(ttk.LabelFrame):
             self._fps_combo,
             self._scale_combo,
             self._generate_btn,
+            self._save_btn,
+            self._copy_btn,
         ):
             widget.state([ctrl_flag])
         self._cancel_btn.state(["!disabled" if self._is_generating else "disabled"])
@@ -609,6 +636,10 @@ class QualityPanel(ttk.LabelFrame):
             )
         elif self._was_cancelled:
             self._status_lbl.configure(text=self.i18n.t("editor.quality.cancelled"))
+        elif self._feedback_key is not None:
+            self._status_lbl.configure(
+                text=self.i18n.t(self._feedback_key, **self._feedback_params)
+            )
         else:
             self._status_lbl.configure(text="")
 
@@ -621,6 +652,8 @@ class QualityPanel(ttk.LabelFrame):
         self._fps_lbl.configure(text=self.i18n.t("editor.quality.fps_label"))
         self._scale_lbl.configure(text=self.i18n.t("editor.quality.scale_label"))
         self._generate_btn.configure(text=self.i18n.t("editor.quality.generate_btn"))
+        self._save_btn.configure(text=self.i18n.t("editor.action.save_gif"))
+        self._copy_btn.configure(text=self.i18n.t("editor.action.copy_gif"))
         self._cancel_btn.configure(text=self.i18n.t("editor.quality.cancel_btn"))
         self._refresh_override_combos()
         self._update_states_and_texts()
