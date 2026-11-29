@@ -129,3 +129,9 @@
 | CT-H-007-08 | RNF | RNF-04 | Dado gravacao em disco, apos gerar, salvar e copiar GIF, todos os PNGs originais permanecem intactos (SHA-256), o arquivo salvo pelo usuario e preservado e fechar a janela remove `export_cache.gif`, `clipboard.gif` e `litegif-session-*`. | `tests/acceptance/test_h007_export.py::test_ct_h007_08_non_destructive_and_temp_cleanup` |
 | CT-H-007-09 | i18n dinamico | RF-07, RF-08, RNF-06 | Dado a `MainWindow` com `EditorView` exibindo feedback de salvo/copiado e erro de clipboard/salvamento, quando alterno o idioma ao vivo entre `pt-BR` e `en`, entao botoes, status, feedback e erros mudam imediatamente sem reiniciar. | `tests/acceptance/test_h007_export.py::test_ct_h007_09_live_language_switch_export_and_errors` |
 | CT-H-007-10 | RNF | RNF-06 | Dado os catalogos `pt-BR.json` e `en.json`, quando validados para as chaves de salvar, copiar e erro de clipboard, entao ha 100% de paridade de chaves, zero textos vazios e placeholders `{...}` identicos. | `tests/acceptance/test_h007_export.py::test_ct_h007_10_rnf06_export_i18n_parity` |
+
+### B-001 — Regressao de `config.json` com UTF-8 invalido ou `schema_version` nao numerico (`H-008`, `RF-08`, `RNF-04`)
+
+| ID | Tipo | Criterio / Requisito | Cenario (Dado / Quando / Entao) | Automatizado |
+| --- | --- | --- | --- | --- |
+| CT-B-001-01 | Regressao | B-001, H-008, RNF-04 | Dado `config.json` com bytes UTF-8 invalidos (`0xFF 0xFE`) ou `schema_version` nao numerico (`"abc"`, `null`, `true`), quando abro o LiteGif (`create_app_context` + `MainWindow`), entao o app abre normalmente no idioma do sistema sem erro e grava JSON valido ao trocar de idioma. | `tests/acceptance/test_h008_i18n.py::test_ct_b001_corrupted_utf8_and_schema_version_startup_and_recovery` |
