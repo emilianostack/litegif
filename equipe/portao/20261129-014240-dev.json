@@ -1,0 +1,26 @@
+{
+  "quando": "2026-11-29 01:42",
+  "etapa": "dev",
+  "id": "B-004",
+  "resultado": "OK",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/run_venv.py -m ruff check src tests scripts",
+      "codigo": 0,
+      "saida_final": "All checks passed!\n"
+    },
+    {
+      "passo": "teste",
+      "comando": "python scripts/run_venv.py -m pytest -q",
+      "codigo": 0,
+      "saida_final": "........................................................................ [ 30%]\n........................................................................ [ 61%]\n........................................................................ [ 91%]\n....................                                                     [100%]\n"
+    },
+    {
+      "passo": "build",
+      "comando": "python scripts/run_venv.py scripts/build_check.py",
+      "codigo": 0,
+      "saida_final": "1/3 Compilando bytecode Python...\n2/3 Validando recursos de internacionalizacao e especificacao de empacotamento...\n3/3 Executando smoke test headless do ponto de entrada...\nLiteGif 0.1.0 check OK (lang=pt-BR)\nOK build_check concluido com sucesso.\n"
+    }
+  ]
+}
