@@ -8,3 +8,4 @@
 - Gravacao da tela com contagem regressiva, indicador visual de gravacao com tempo decorrido, opcao de parar para editar ou cancelar descartando os arquivos temporarios (H-002).
 - Pre-visualizacao da gravacao na tela de edicao com reproducao, pausa, navegacao pela linha do tempo e opcao de descartar e voltar para a captura (H-003).
 - Cortes nao destrutivos na linha do tempo do editor: ajustar inicio e fim da gravacao, remover trechos do meio, desfazer cortes e restaurar a gravacao original (H-004).
+- Anotacoes simples na tela de edicao: adicionar, mover, editar cor/texto, definir intervalo de tempo e remover textos, setas e retangulos sem alterar a gravacao original (H-005).
