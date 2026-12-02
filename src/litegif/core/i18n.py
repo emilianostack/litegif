@@ -66,8 +66,11 @@ def detect_system_language(system_locale: str | None = None) -> str:
 
 
 def _load_locale_dict(lang: str) -> dict[str, str]:
-    locales_pkg = resources.files("litegif.i18n.locales")
-    text = (locales_pkg / f"{lang}.json").read_text(encoding="utf-8")
+    try:
+        locales_pkg = resources.files("litegif.i18n.locales")
+        text = (locales_pkg / f"{lang}.json").read_text(encoding="utf-8")
+    except (FileNotFoundError, ModuleNotFoundError, OSError):
+        text = (locales_directory() / f"{lang}.json").read_text(encoding="utf-8")
     data = json.loads(text)
     if not isinstance(data, dict):
         raise ValueError(f"Locale {lang} invalido")
@@ -75,7 +78,12 @@ def _load_locale_dict(lang: str) -> dict[str, str]:
 
 
 def locales_directory() -> Path:
-    """Retorna o caminho fisico da pasta de locales (util para verificacoes)."""
+    """Retorna o caminho fisico da pasta de locales (compativel com bundle PyInstaller)."""
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        bundled = Path(str(meipass)) / "litegif" / "i18n" / "locales"
+        if bundled.is_dir():
+            return bundled
     return Path(__file__).resolve().parent.parent / "i18n" / "locales"
 
 

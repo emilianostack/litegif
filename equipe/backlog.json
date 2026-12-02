@@ -1335,32 +1335,32 @@
         "H-007",
         "H-008"
       ],
-      "status": "detalhada",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Criar scripts/generate_icons.py usando Pillow para gerar de forma deterministica packaging/assets/litegif.png (1024x1024), litegif.ico (16..256 px) e litegif.icns + testes unitarios em tests/test_packaging_assets.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Atualizar packaging/litegif.spec e scripts/build_bundle.py para embutir icone (.ico/.icns), versao de litegif.__version__ e traducoes PT-BR/EN, executando smoke test isolado (--check) no executavel gerado + testes de validacao em tests/test_packaging_windows.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Criar packaging/windows/litegif.iss (Inno Setup PT-BR/EN, PrivilegesRequired=lowest, atalho Menu Iniciar, desinstalador limpo), scripts/checksums.py (SHA-256) e scripts/build_windows_installer.py (gerando .exe, .zip portatil e SHA256SUMS.txt) + testes unitarios em tests/test_packaging_windows.py",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Instalar PyInstaller no .venv (pip install -e .[packaging]) e Inno Setup gratuito neste PC Windows, executar o build Windows x64 localmente e confirmar geracao do bundle, instalador .exe, pacote .zip e SHA256SUMS.txt",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T5",
           "descricao": "Criar scripts/verify_windows_installer.py para validar instalacao silenciosa em pasta temporaria (/VERYSILENT /DIR=<tmp>), execucao de LiteGif.exe --check e desinstalacao limpa sem arquivos orfaos, garantindo que o portao leve (DT portao --etapa dev) continue rapido (< 5 s) e passando",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -1377,6 +1377,34 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura v0.2.0 (ADR-007) definida e tarefas tecnicas de instalador Windows detalhadas"
+        },
+        {
+          "quando": "2026-11-29 17:07",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 17:34",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 17:39",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-11-29 19:13",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": ""
         }
       ]
     },
