@@ -1,0 +1,38 @@
+{
+  "quando": "2026-12-01 21:41",
+  "etapa": "release",
+  "id": null,
+  "resultado": "OK",
+  "passos": [
+    {
+      "passo": "instalar",
+      "comando": "python scripts/setup_env.py",
+      "codigo": 0,
+      "saida_final": "Obtaining file:///C:/Users/XPS/Documents/EquipeDev/projetos/litegif\n  Installing build dependencies: started\n  Installing build dependencies: finished with status 'done'\n  Checking if build backend supports build_editable: started\n  Checking if build backend supports build_editable: finished with status 'done'\n  Getting requirements to build editable: started\n  Getting requirements to build editable: finished with status 'done'\n  Preparing editable metadata (pyproject.toml): started\n  Preparing editable metadata (pyproject.toml): finished with status 'done'\nRequirement already satisfied: Pillow<14.0,>=11.0 in c:\\users\\xps\\documents\\equipedev\\projetos\\litegif\\.venv\\lib\\site-packages (from litegif==0.1.0) (13.0.0)\nRequirement already satisfied: mss<11.0,>=9.0 in c:\\users\\xps\\documents\\equipedev\\projetos\\litegif\\.venv\\lib\\site-packages (from litegif==0.1.0) (10.2.0)\nRequirement already satisfied: pytest<10.0,>=8.0 in c:\\users\\xps\\documents\\equipedev\\projetos\\litegif\\.venv\\lib\\site-packages (from litegif==0.1.0) (9.2.0)\nRequirement already satisfied: ruff<1.0,>=0.9 in c:\\users\\xps\\documents\\equipedev\\projetos\\litegif\\.venv\\lib\\site-packages (from litegif==0.1.0) (0.17.6)\nRequirement already satisfied: colorama>=0.4 in c:\\users\\xps\\documents\\equipedev\\projetos\\litegif\\.venv\\lib\\site-packages (from pytest<10.0,>=8.0->litegif==0.1.0) (0.4.6)\nRequirement already satisfied: iniconfig>=2 in c:\\users\\xps\\documents\\equipedev\\projetos\\litegif\\.venv\\lib\\site-packages (from pytest<10.0,>=8.0->litegif==0.1.0) (2.3.1)\nRequirement already satisfied: packaging>=24 in c:\\users\\xps\\documents\\equipedev\\projetos\\litegif\\.venv\\lib\\site-packages (from pytest<10.0,>=8.0->litegif==0.1.0) (26.4)\nRequirement already satisfied: pluggy<2,>=1.6 in c:\\users\\xps\\documents\\equipedev\\projetos\\litegif\\.venv\\lib\\site-packages (from pytest<10.0,>=8.0->litegif==0.1.0) (1.7.0)\nRequirement already satisfied: pygments>=2.15 in c:\\users\\xps\\documents\\equipedev\\projetos\\litegif\\.venv\\lib\\site-packages (from pytest<10.0,>=8.0->litegif==0.1.0) (2.21.0)\nBuilding wheels for collected packages: litegif\n  Building editable for litegif (pyproject.toml): started\n  Building editable for litegif (pyproject.toml): finished with status 'done'\n  Created wheel for litegif: filename=litegif-0.1.0-0.editable-py3-none-any.whl size=2258 sha256=c0e1141751e04a2bd631f679c35a8d01b8c6aeafdaa6e62d41779857a0b1ba71\n  Stored in directory: C:\\Users\\XPS\\AppData\\Local\\Temp\\pip-ephem-wheel-cache-i5k4skmp\\wheels\\ca\\eb\\bf\\9d5ab7d3c6a9cdf31c7f17e61a44dca3858df86a7d5d8a71e5\nSuccessfully built litegif\nInstalling collected packages: litegif\n  Attempting uninstall: litegif\n    Found existing installation: litegif 0.1.0\n    Uninstalling litegif-0.1.0:\n      Successfully uninstalled litegif-0.1.0\nSuccessfully installed litegif-0.1.0\nExecutando: C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\.venv\\Scripts\\python.exe -m pip install -e .[dev]\n\n[notice] A new release of pip is available: 25.0.1 -> 26.3\n[notice] To update, run: C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\.venv\\Scripts\\python.exe -m pip install --upgrade pip\n"
+    },
+    {
+      "passo": "lint",
+      "comando": "python scripts/run_venv.py -m ruff check src tests scripts",
+      "codigo": 0,
+      "saida_final": "All checks passed!\n"
+    },
+    {
+      "passo": "teste",
+      "comando": "python scripts/run_venv.py -m pytest -q",
+      "codigo": 0,
+      "saida_final": "........................................................................ [ 25%]\n........................................................................ [ 50%]\n........................................................................ [ 75%]\n.....................................................................    [100%]\n"
+    },
+    {
+      "passo": "build",
+      "comando": "python scripts/run_venv.py scripts/build_check.py",
+      "codigo": 0,
+      "saida_final": "1/3 Compilando bytecode Python...\n2/3 Validando recursos de internacionalizacao e especificacao de empacotamento...\n3/3 Executando smoke test headless do ponto de entrada...\nLiteGif 0.1.0 check OK (lang=pt-BR)\nOK build_check concluido com sucesso.\n"
+    },
+    {
+      "passo": "aceitacao",
+      "comando": "python scripts/run_venv.py -m pytest -q tests/acceptance",
+      "codigo": 0,
+      "saida_final": "........................................................................ [ 63%]\n.........................................                                [100%]\n"
+    }
+  ]
+}

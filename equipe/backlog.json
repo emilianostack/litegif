@@ -1335,7 +1335,7 @@
         "H-007",
         "H-008"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -1404,6 +1404,13 @@
           "de": "em_qa",
           "para": "pronta",
           "agente": "Analista de QA",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-01 21:42",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
           "nota": ""
         }
       ]

@@ -2,6 +2,11 @@
 
 ## [Nao lancado]
 
+## [0.2.0-python] - 2026-12-01
+
+### Adicionado
+- Empacotamento completo para Windows com instalador Inno Setup (`.exe`), versao portatil (`.zip`), geracao deterministica de icones multiplataforma (`.ico`, `.icns`, `.png`), verificacao automatizada de instalacao silenciosa e arquivo de checksums `SHA256SUMS.txt` (H-009).
+
 ## [0.1.0] - 2026-11-29
 
 ### Adicionado
