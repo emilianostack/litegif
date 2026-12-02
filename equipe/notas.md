@@ -2,6 +2,14 @@
 
 Decisoes, combinados com a pessoa e problemas conhecidos (mais recente em cima).
 
+## 2026-12-01 — Aprovacao da reescrita em Rust + Linux/Windows/macOS (instaladores e portables) (Analista de Produto)
+- A pessoa solicitou e aprovou o plano completo de reescrita do **LiteGif** em **Rust**:
+  1. **Preservacao do Python**: ciclo Python consolidado (incluindo `H-009`) preservado na branch `legacy/python-v0.2` e tag `v0.2.0-python` no GitHub (`emilianostack/litegif`).
+  2. **Escopo Rust na `main` (`H-011` a `H-015`)**: paridade funcional 100% com o LiteGif (incorporando correcoes de todos os defeitos historicos `B-001`..`B-015`), suporte nativo a **Linux x64 (X11/Wayland)**, **Windows x64**, **macOS ARM64** e **macOS Intel x86_64**, alem de **instaladores nativos + versoes portateis** para todas as 4 plataformas.
+  3. **Toolchain local**: `rustup` (`rustc 1.100.1`, `stable-x86_64-pc-windows-gnu` com linker LLD autocontido) instalado e validado na maquina de 8 GB de RAM.
+  4. **GitHub e CI/CD**: autorizado configurar GitHub Actions multiplataforma e sincronizar branches, tags e releases em `origin`.
+  5. **Separacao de agentes**: operacao com subagentes dedicados (`Arquiteto`, `Desenvolvedor`, `Revisor de Codigo`, `Analista de QA`, `Engenheiro de Release`) passando obrigatoriamente pelo `ferramentas/devtool.py`, 1 agente/build por vez (8 GB RAM).
+
 ## 2026-11-29 — Arquitetura de instaladores v0.2.0 (H-009 e H-010) (Arquiteto)
 - Definido `ADR-007` e atualizada `docs/arquitetura.md` para empacotamento da v0.2.0 (RF-11):
   - **Icones**: gerados deterministicamente via Pillow (`scripts/generate_icons.py` -> `.png`, `.ico`, `.icns`), sem binarios opacos sem fonte.

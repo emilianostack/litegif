@@ -801,7 +801,7 @@
       "passos": "1. Ocultar/minimizar MainWindow (withdraw/iconify). 2. Chamar show_error(...) e em seguida clear_error(). 3. Reexibir a janela.",
       "esperado": "O frame de erro e removido com pack_forget() e o botao Fechar/Close nao aparece ao reexibir a janela.",
       "obtido": "clear_error() checa winfo_ismapped() (False com janela oculta), pula pack_forget() e deixa o frame empacotado com o botao Fechar/Close visivel ao lado de texto vazio.",
-      "status": "detalhada",
+      "status": "cancelada",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -811,6 +811,13 @@
           "para": "detalhada",
           "agente": "Analista de QA",
           "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-12-01 21:46",
+          "de": "detalhada",
+          "para": "cancelada",
+          "agente": "Analista de Produto",
+          "nota": "Substituido pela reescrita nativa em Rust (H-011..H-015); criterios de nao-regressao incorporados nas historias Rust."
         }
       ]
     },
@@ -823,7 +830,7 @@
       "passos": "1. Abrir o LiteGif e selecionar modo Tela inteira. 2. Observar o texto de resumo do alvo no rodape da CaptureView.",
       "esperado": "Exibir o nome do monitor e suas dimensoes uma unica vez (ex.: Alvo pronto: Monitor 1 — Principal (1920 x 1080 px)).",
       "obtido": "Exibe a resolucao repetida duas vezes: Alvo pronto: Monitor 1 — Principal (1920x1080) (1920 x 1080 px).",
-      "status": "detalhada",
+      "status": "cancelada",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -833,6 +840,13 @@
           "para": "detalhada",
           "agente": "Analista de QA",
           "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-12-01 21:46",
+          "de": "detalhada",
+          "para": "cancelada",
+          "agente": "Analista de Produto",
+          "nota": "Substituido pela reescrita nativa em Rust (H-011..H-015); criterios de nao-regressao incorporados nas historias Rust."
         }
       ]
     },
@@ -959,7 +973,7 @@
       "passos": "1. Carregar uma RecordingSession vazia (0 quadros) na EditorView. 2. Inspecionar o estado dos botoes Inicio do trecho, Fim do trecho e Remover trecho.",
       "esperado": "Assim como Reproduzir, os botoes de marcacao e remocao de trecho devem ficar desabilitados quando frame_count == 0.",
       "obtido": "EditorView._update_cut_controls verifica apenas self._playback is None e mantem os botoes habilitados com 0 quadros.",
-      "status": "detalhada",
+      "status": "cancelada",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -969,6 +983,13 @@
           "para": "detalhada",
           "agente": "Analista de QA",
           "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-12-01 21:46",
+          "de": "detalhada",
+          "para": "cancelada",
+          "agente": "Analista de Produto",
+          "nota": "Substituido pela reescrita nativa em Rust (H-011..H-015); criterios de nao-regressao incorporados nas historias Rust."
         }
       ]
     },
@@ -1095,7 +1116,7 @@
       "passos": "1. Abrir gravacao na EditorView, digitar texto no campo de anotacao e iniciar arraste de uma anotacao no canvas. 2. Descartar ou trocar de sessao (unload_session).",
       "esperado": "O campo _ann_text_var deve ser limpo e _drag_ann_mode/_drag_last_src devem voltar para None.",
       "obtido": "O texto digitado permanece visivel na nova sessao e _drag_ann_mode/_drag_last_src ficam com valores residuais.",
-      "status": "detalhada",
+      "status": "cancelada",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -1105,6 +1126,13 @@
           "para": "detalhada",
           "agente": "Analista de QA",
           "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-12-01 21:46",
+          "de": "detalhada",
+          "para": "cancelada",
+          "agente": "Analista de Produto",
+          "nota": "Substituido pela reescrita nativa em Rust (H-011..H-015); criterios de nao-regressao incorporados nas historias Rust."
         }
       ]
     },
@@ -1117,7 +1145,7 @@
       "passos": "1. Criar anotacao de texto na EditorView. 2. Arrastar a alca inicial alem da alca final (ex.: x=150, y=100, x2=40, y2=20).",
       "esperado": "AnnotationStore.resize deve normalizar ou garantir nx2 >= nx e ny2 >= ny para anotacoes de texto.",
       "obtido": "Armazena x > x2 e y > y2 deixando a alca final desalinhada em relacao a bounds().",
-      "status": "detalhada",
+      "status": "cancelada",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -1127,6 +1155,13 @@
           "para": "detalhada",
           "agente": "Analista de QA",
           "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-12-01 21:46",
+          "de": "detalhada",
+          "para": "cancelada",
+          "agente": "Analista de Produto",
+          "nota": "Substituido pela reescrita nativa em Rust (H-011..H-015); criterios de nao-regressao incorporados nas historias Rust."
         }
       ]
     },
@@ -1139,7 +1174,7 @@
       "passos": "1. Carregar uma RecordingSession vazia (0 quadros) na EditorView. 2. Verificar o estado dos botoes + Texto, + Seta e + Retangulo.",
       "esperado": "Os botoes de adicionar anotacao devem ficar desabilitados quando frame_count == 0.",
       "obtido": "EditorView._update_annotation_controls checa apenas self._playback is not None e permite adicionar anotacoes em sessao sem quadros.",
-      "status": "detalhada",
+      "status": "cancelada",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -1149,6 +1184,13 @@
           "para": "detalhada",
           "agente": "Analista de QA",
           "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-12-01 21:46",
+          "de": "detalhada",
+          "para": "cancelada",
+          "agente": "Analista de Produto",
+          "nota": "Substituido pela reescrita nativa em Rust (H-011..H-015); criterios de nao-regressao incorporados nas historias Rust."
         }
       ]
     },
@@ -1218,7 +1260,7 @@
       "passos": "1. Carregar uma RecordingSession vazia (0 quadros) na EditorView. 2. Inspecionar o estado do botao Gerar GIF no QualityPanel.",
       "esperado": "Os controles de geracao devem ficar desabilitados quando frame_count == 0.",
       "obtido": "load_session chama quality_panel.set_has_session(True) sem checar frame_count > 0, mantendo Gerar GIF habilitado (ao clicar, falha com error.timeline.empty).",
-      "status": "detalhada",
+      "status": "cancelada",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -1228,6 +1270,13 @@
           "para": "detalhada",
           "agente": "Analista de QA",
           "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-12-01 21:46",
+          "de": "detalhada",
+          "para": "cancelada",
+          "agente": "Analista de Produto",
+          "nota": "Substituido pela reescrita nativa em Rust (H-011..H-015); criterios de nao-regressao incorporados nas historias Rust."
         }
       ]
     },
@@ -1297,7 +1346,7 @@
       "passos": "1. Chamar ExportService.save_gif apontando para um caminho cujo diretorio pai e um arquivo existente ou sem permissao de criacao.",
       "esperado": "_atomic_copy_file deve envolver destination.parent.mkdir no bloco try/except OSError e levantar LiteGifError('error.save.failed').",
       "obtido": "destination.parent.mkdir executa fora do try/except e levanta FileExistsError/OSError cru na camada de dominio (na UI e capturado pelo fallback generico).",
-      "status": "detalhada",
+      "status": "cancelada",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -1307,6 +1356,13 @@
           "para": "detalhada",
           "agente": "Analista de QA",
           "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-12-01 21:46",
+          "de": "detalhada",
+          "para": "cancelada",
+          "agente": "Analista de Produto",
+          "nota": "Substituido pela reescrita nativa em Rust (H-011..H-015); criterios de nao-regressao incorporados nas historias Rust."
         }
       ]
     },
@@ -1438,7 +1494,7 @@
       "depende_de": [
         "H-009"
       ],
-      "status": "detalhada",
+      "status": "cancelada",
       "tarefas": [
         {
           "id": "T1",
@@ -1475,8 +1531,171 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura v0.2.0 (ADR-007) definida e tarefas tecnicas de macOS .dmg e CI detalhadas"
+        },
+        {
+          "quando": "2026-12-01 21:46",
+          "de": "detalhada",
+          "para": "cancelada",
+          "agente": "Analista de Produto",
+          "nota": "Substituido pela reescrita nativa em Rust (H-011..H-015); criterios de nao-regressao incorporados nas historias Rust."
         }
       ]
+    },
+    {
+      "id": "H-011",
+      "tipo": "historia",
+      "titulo": "Nucleo de dominio em Rust: sessoes, configuracoes com modo portatil, i18n PT-BR/EN, timeline e anotacoes",
+      "como": "pessoa usuaria do LiteGif em Linux, Windows ou macOS",
+      "quero": "contar com um nucleo nativo em Rust que gerencie sessoes temporarias em disco, preferencias locais/portateis, idiomas PT-BR/EN, cortes nao destrutivos e anotacoes validadas",
+      "para": "editar gravacoes com seguranca, rapidez, baixo consumo de RAM e zero perda de estado",
+      "criterios": [
+        "Dado o aplicativo em modo padrao ou com portable.marker/--portable ao lado do binario, quando salvo preferencias ou abro um config.json corrompido (bytes UTF-8 invalidos ou schema_version invalido, ref. B-001), entao o nucleo recupera valores padrao sem erro e grava atomicamente na pasta do SO ou na pasta local data/config.json sem sujar o sistema",
+        "Dado os catalogos de idioma pt-BR e en embutidos no binario Rust, quando consulto qualquer chave ou alterno o idioma em tempo real, entao todas as 101+ chaves e placeholders possuem 100% de paridade e a deteccao inicial respeita locale pt* com fallback en",
+        "Dado uma sessao de gravacao em disco (litegif-session-*), quando adiciono quadros, encerro, descarto ou inicio o app com pastas orfas, entao os quadros PNG e manifest.json sao gerenciados atomicamente com duracoes reais e sessoes orfas sao removidas com validacao segura de caminho",
+        "Dado uma sessao com quadros na TimelineState, quando aplico trim de inicio/fim, removo multiplos trechos do meio (com mesclagem de intervalos adjacentes/sobrepostos), desfaco ou restauro o original, entao a edicao preserva os PNGs originais e bloqueia qualquer corte que resulte em zero quadros ativos",
+        "Dado o gerenciador de anotacoes (texto, seta e retangulo nas 6 cores da paleta), quando crio, movo com clamp, redimensiono (normalizando coordenadas invertidas em texto e formas, ref. B-010) ou valido intervalos de tempo (rejeitando vazio e NaN/Inf, ref. B-007), entao todas as invariantes geometricas e temporais sao mantidas"
+      ],
+      "requisitos": [
+        "RF-03",
+        "RF-04",
+        "RF-05",
+        "RF-08",
+        "RF-12",
+        "RNF-04",
+        "RNF-05",
+        "RNF-06",
+        "RNF-07"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [],
+      "status": "definida",
+      "tarefas": [],
+      "historico": []
+    },
+    {
+      "id": "H-012",
+      "tipo": "historia",
+      "titulo": "Renderizador grafico, motor de otimizacao GIF89a e servico de exportacao em Rust",
+      "como": "pessoa usuaria que precisa compartilhar demonstracoes leves",
+      "quero": "gerar e exportar GIFs otimizados em Rust com anotacoes renderizadas, perfis de qualidade, estimativa e cache de exportacao",
+      "para": "obter arquivos GIF pequenos rapidamente e salva-los com seguranca em qualquer pasta",
+      "criterios": [
+        "Dado quadros com anotacoes ativas de texto (com fonte TrueType embutida e contorno de contraste), seta e retangulo, quando o FrameRenderer desenha o quadro em resolucao original ou escalada, entao os elementos sao renderizados com fidelidade proporcional em Linux, Windows e macOS",
+        "Dado os perfis Leve (60%, max 800px, 8fps, 64 cores, MAE<=2.5), Equilibrado (80%, max 1080px, 12fps, 128 cores, MAE<=0.8) e Alta (100%, 15fps, 256 cores, Floyd-Steinberg, MAE==0) e overrides opcionais de FPS (5..15) e escala (50%, 75%, 100%), quando estimo ou codifico uma gravacao de referencia, entao o arquivo GIF89a gerado pelo perfil Leve tem tamanho menor ou igual a 50% do perfil Alta (RNF-03)",
+        "Dado uma codificacao GIF em andamento, quando aciono o sinal de cancelamento (AtomicBool), entao o motor interrompe imediatamente, apaga o arquivo temporario .tmp parcial e nao deixa artefato corrompido",
+        "Dado o ExportService com cache por assinatura deterministica, quando salvo um GIF informando nome com pontos intermediarios sem .gif (ex.: demo.v1, ref. B-014) ou ocorre falha de permissao/mkdir no destino (ref. B-015), entao a extensao .gif e anexada preservando o nome completo na escrita atomica ou o erro de dominio error.save.failed e retornado sem panic"
+      ],
+      "requisitos": [
+        "RF-05",
+        "RF-06",
+        "RF-07",
+        "RNF-02",
+        "RNF-03",
+        "RNF-05"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-011"
+      ],
+      "status": "definida",
+      "tarefas": [],
+      "historico": []
+    },
+    {
+      "id": "H-013",
+      "tipo": "historia",
+      "titulo": "Adaptadores nativos multiplataforma (Linux, Windows e macOS ARM/Intel) e controlador de gravacao",
+      "como": "pessoa usuaria em Linux, Windows ou macOS (Apple Silicon ou Intel)",
+      "quero": "capturar regiao, janela especifica ou monitor inteiro e copiar o arquivo GIF para a area de transferencia do sistema",
+      "para": "gravar minha tela e colar o GIF diretamente nos aplicativos do meu sistema operacional",
+      "criterios": [
+        "Dado os adaptadores de plataforma em crates/litegif-platform, quando enumero monitores, enumero janelas visiveis (>=16x16 px) ou capturo uma regiao valida, entao o sistema opera nativamente em Windows x64, Linux (X11/Wayland) e macOS (ARM64/Intel) respeitando escala DPI e permissao de gravacao de tela",
+        "Dado o RecordingController configurado com alvo valido (>=16x16 px), quando inicio a gravacao, acompanho a contagem regressiva de 3s, paro ou cancelo, entao os quadros sao gravados em thread dedicada a ~15 FPS em disco sem bloquear a UI e o cancelamento apaga imediatamente a pasta temporaria",
+        "Dado um arquivo GIF exportado na sessao, quando aciono copiar para a area de transferencia, entao o adaptador registra CF_HDROP (UTF-16LE) no Windows, POSIX file via osascript seguro (sem shell) no macOS e text/uri-list + x-special/gnome-copied-files no Linux, mantendo clipboard.gif vivo ate encerrar a sessao"
+      ],
+      "requisitos": [
+        "RF-01",
+        "RF-02",
+        "RF-07",
+        "RNF-01",
+        "RNF-04",
+        "RNF-05"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-011"
+      ],
+      "status": "definida",
+      "tarefas": [],
+      "historico": []
+    },
+    {
+      "id": "H-014",
+      "tipo": "historia",
+      "titulo": "Interface grafica desktop nativa em Rust (egui/eframe) e verificacao headless (--check)",
+      "como": "pessoa usuaria do LiteGif",
+      "quero": "usar uma interface desktop nativa rapida, intuitiva e bilingue para capturar, cortar na timeline, anotar no canvas e exportar o GIF",
+      "para": "concluir todo o fluxo gravar -> editar -> salvar/copiar em poucos cliques em qualquer sistema operacional",
+      "criterios": [
+        "Dado o executavel litegif chamado com --check (inclusive com --portable), quando executo em ambiente headless sem monitor, entao valida contexto, traducoes e perfis, imprime LiteGif <versao> check OK e encerra com codigo 0",
+        "Dado a tela de captura, quando seleciono Area recortada (com overlay fullscreen multi-monitor cancelavel com Esc/clique direito), Janela especifica ou Tela inteira (sem duplicar resolucao no resumo, ref. B-003), entao posso iniciar, acompanhar e parar/cancelar a gravacao com feedback em tempo real e troca imediata PT-BR/EN (ocultando erros corretamente mesmo apos minimizar, ref. B-002)",
+        "Dado a tela de edicao com sessao carregada, quando reproduzo em loop com cache LRU (pausando automaticamente se falhar leitura de quadro, ref. B-004), arrasto alcas de trim ou seleciono trecho com Shift+arraste na timeline (mesmo soltando Shift antes do mouse, ref. B-005), entao os controles refletem os cortes em tempo real e ficam desabilitados se a sessao tiver 0 quadros (ref. B-006, B-011, B-013)",
+        "Dado o canvas de anotacoes e o painel de qualidade no editor, quando crio/arrasto/redimensiono anotacoes (preservando campos editaveis em erro de intervalo, ref. B-008, e limpando estado ao descarregar sessao, ref. B-009) ou gero/salvo/copio o GIF (invalidando tamanho gerado apos nova edicao, ref. B-012), entao a UI permanece responsiva com progresso e cancelamento"
+      ],
+      "requisitos": [
+        "RF-01",
+        "RF-02",
+        "RF-03",
+        "RF-04",
+        "RF-05",
+        "RF-06",
+        "RF-07",
+        "RF-08",
+        "RNF-02",
+        "RNF-04",
+        "RNF-06"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-012",
+        "H-013"
+      ],
+      "status": "definida",
+      "tarefas": [],
+      "historico": []
+    },
+    {
+      "id": "H-015",
+      "tipo": "historia",
+      "titulo": "Instaladores nativos, versoes portateis e CI/CD multiplataforma (Linux, Windows e macOS ARM/Intel)",
+      "como": "pessoa usuaria final em Linux, Windows ou macOS (ARM64 ou Intel)",
+      "quero": "baixar tanto um instalador nativo quanto uma versao portatil pronta para rodar sem instalacao, com integridade verificada",
+      "para": "instalar ou executar o LiteGif direto de uma pasta/pendrive na minha plataforma preferida",
+      "criterios": [
+        "Dado o build de release no Windows x64, quando executo o empacotamento, entao sao gerados LiteGif-<ver>-windows-x64-setup.exe (Inno Setup 6 sem exigir admin, PT-BR/EN, atalhos e desinstalador limpo verificado silenciosamente) e LiteGif-<ver>-windows-x64-portable.zip (binario unico + portable.marker) com SHA256SUMS.txt",
+        "Dado os scripts de empacotamento Linux x64, quando executados em ambiente Linux/CI, entao geram instaladores nativos (.deb e .rpm com entrada .desktop e icones) e pacotes portateis (.AppImage e portable.tar.gz com portable.marker)",
+        "Dado os scripts de empacotamento macOS para aarch64-apple-darwin e x86_64-apple-darwin, quando executados em macOS/CI, entao geram instaladores .dmg arrastaveis para /Applications (com Info.plist e NSScreenCaptureUsageDescription) e pacotes portateis macos-arm64-portable.zip e macos-x64-portable.zip contendo LiteGif.app autocontido",
+        "Dado os workflows .github/workflows/ci.yml e .github/workflows/release.yml e o guia bilingue docs/instalacao.md, quando ocorre push/PR ou tag v*, entao o GitHub Actions valida testes/clippy nos 3 SOs e compila/publica todos os instaladores, portables e SHA256SUMS.txt consolidado"
+      ],
+      "requisitos": [
+        "RF-11",
+        "RF-12",
+        "RNF-01",
+        "RNF-02",
+        "RNF-07"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-014"
+      ],
+      "status": "definida",
+      "tarefas": [],
+      "historico": []
     }
   ]
 }
