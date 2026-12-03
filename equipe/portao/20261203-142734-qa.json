@@ -1,0 +1,14 @@
+{
+  "quando": "2026-12-03 14:27",
+  "etapa": "qa",
+  "id": "H-013",
+  "resultado": "FALHOU",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/cargo_gate.py lint",
+      "codigo": 101,
+      "saida_final": "[cargo_gate] $ C:\\Users\\XPS\\.cargo\\bin\\cargo.EXE fmt --all -- --check\n[cargo_gate] $ C:\\Users\\XPS\\.cargo\\bin\\cargo.EXE clippy --workspace --all-targets -- -D warnings\n    Checking litegif-platform v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-platform)\nerror: unnecessary use of `clone` to create a slice from a reference\n    --> crates\\litegif-platform\\tests\\acceptance_h013.rs:1345:9\n     |\n1345 |         &[staged.path.clone()]\n     |         ^^^^^^^^^^^^^^^^^^^^^^ help: try: `std::slice::from_ref(&staged.path)`\n     |\n     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#cloned_ref_to_slice_refs\n     = note: `-D clippy::cloned-ref-to-slice-refs` implied by `-D warnings`\n     = help: to override `-D warnings` add `#[allow(clippy::cloned_ref_to_slice_refs)]`\n\nerror: could not compile `litegif-platform` (test \"acceptance_h013\") due to 1 previous error\n"
+    }
+  ]
+}
