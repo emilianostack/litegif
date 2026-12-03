@@ -2,6 +2,9 @@
 
 ## [Nao lancado]
 
+### Adicionado
+- Nucleo de dominio em Rust (`litegif-core`) com configuracoes persistentes e modo portatil (`portable.marker` / `--portable`), internacionalizacao imediata PT-BR/EN com fallback seguro, sessoes temporarias isoladas em disco com protecao contra path traversal, linha do tempo nao-destrutiva com historico de desfazer/restaurar e anotacoes visuais (texto, seta e retangulo) com validacao estrita de intervalos finitos (H-011).
+
 ## [0.2.0-python] - 2026-12-01
 
 ### Adicionado
