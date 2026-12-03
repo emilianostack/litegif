@@ -1,0 +1,26 @@
+{
+  "quando": "2026-12-03 09:39",
+  "etapa": "dev",
+  "id": "H-012",
+  "resultado": "OK",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/cargo_gate.py lint",
+      "codigo": 0,
+      "saida_final": "[cargo_gate] $ C:\\Users\\XPS\\.cargo\\bin\\cargo.EXE fmt --all -- --check\n[cargo_gate] $ C:\\Users\\XPS\\.cargo\\bin\\cargo.EXE clippy --workspace --all-targets -- -D warnings\n    Checking litegif-core v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-core)\n    Checking litegif-platform v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-platform)\n    Checking litegif-app v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-app)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.35s\n"
+    },
+    {
+      "passo": "teste",
+      "comando": "python scripts/cargo_gate.py teste",
+      "codigo": 0,
+      "saida_final": "[cargo_gate] $ C:\\Users\\XPS\\.cargo\\bin\\cargo.EXE test --workspace --lib --bins\n\nrunning 1 test\ntest tests::parses_check_and_portable_flags ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 12 tests\ntest profiles::tests::estimator_and_formatter_behave_monotonically_and_satisfy_rnf03_ratio ... ok\ntest profiles::tests::output_dimensions_enforce_minimum_16x16_preserving_proportion ... ok\ntest profiles::tests::profile_specs_match_exact_contract ... ok\ntest profiles::tests::validates_allowed_and_rejected_fps_and_scale_overrides ... ok\ntest profiles::tests::output_dimensions_respect_max_width_aspect_ratio_and_scale_override ... ok\ntest tests::embedded_catalog_has_full_parity_and_101_keys ... ok\ntest settings::tests::resolves_standard_os_config_paths_across_windows_macos_linux ... ok\ntest tests::corrupt_settings_file_recovers_defaults ... ok\ntest settings::tests::resolves_explicit_env_override_with_highest_priority ... ok\ntest settings::tests::detects_portable_marker_beside_linux_appimage_and_macos_bundle ... ok\ntest settings::tests::portable_marker_and_flag_isolate_from_os_folders ... ok\ntest settings::tests::recovers_cleanly_from_corrupt_utf8_truncated_and_invalid_schema_versions ... ok\n\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s\n\n\nrunning 1 test\ntest tests::locale_detection_maps_pt_variants_and_defaults_to_en ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.54s\n     Running unittests src\\main.rs (target\\debug\\build\\litegif-app/b3c32dcc6d5e0f3b\\out\\litegif-b3c32dcc6d5e0f3b.exe)\n     Running unittests src\\lib.rs (target\\debug\\build\\litegif-core/501738d80dbfd1d5\\out\\litegif_core-501738d80dbfd1d5.exe)\n     Running unittests src\\lib.rs (target\\debug\\build\\litegif-platform/6c4df04b557ecf34\\out\\litegif_platform-6c4df04b557ecf34.exe)\n"
+    },
+    {
+      "passo": "build",
+      "comando": "python scripts/cargo_gate.py build",
+      "codigo": 0,
+      "saida_final": "[cargo_gate] $ C:\\Users\\XPS\\.cargo\\bin\\cargo.EXE build --workspace --bins\n[cargo_gate] $ C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\target\\debug\\litegif.exe --check\n[cargo_gate] LiteGif 0.3.0 check OK\n   Compiling litegif-app v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-app)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 26.32s\n"
+    }
+  ]
+}

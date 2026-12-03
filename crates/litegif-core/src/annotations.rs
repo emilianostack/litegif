@@ -155,6 +155,10 @@ impl Annotation {
         ((x_start, y_start), (x_end, y_end))
     }
 
+    pub fn is_visible_at(&self, timestamp_ms: u64) -> bool {
+        self.is_visible_at_ms(timestamp_ms)
+    }
+
     pub fn is_visible_at_ms(&self, timestamp_ms: u64) -> bool {
         if self.full_gif {
             true

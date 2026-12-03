@@ -1661,32 +1661,32 @@
       "depende_de": [
         "H-011"
       ],
-      "status": "detalhada",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Implementar FrameRenderer em crates/litegif-core/src/renderer.rs renderizando retangulo, seta vetorial com cabeca proporcional e texto com contorno de alto contraste usando fonte TrueType embutida UBUNTU_LIGHT (epaint_default_fonts + ab_glyph) em resolucao original ou escalada + testes em crates/litegif-core/tests/renderer_tests.rs",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar crates/litegif-core/src/profiles.rs com perfis Light, Balanced e High, overrides opcionais validados de FPS (5, 8, 10, 12, 15) e escala (50%, 75%, 100%), calculo de dimensoes minimas (>=16x16) preservando proporcao e estimador rapido de tamanho do GIF + testes unitarios",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Implementar GifEncoder GIF89a em crates/litegif-core/src/gif_encoder.rs (filtro TimelineState, reamostragem FPS, resize Lanczos3, FrameRenderer, deduplicacao temporal por MAE somando duracoes, quantizacao NeuQuant/Floyd-Steinberg e LZW loop=0) + teste comprovando Light <= 50% de High (RNF-03) em crates/litegif-core/tests/gif_encoder_tests.rs",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Adicionar callback de progresso e cancelamento cooperativo imediato via Arc<AtomicBool> em crates/litegif-core/src/gif_encoder.rs removendo o arquivo .tmp parcial sem deixar artefato corrompido + testes automatizados de cancelamento",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T5",
           "descricao": "Implementar ExportService em crates/litegif-core/src/export_service.rs (cache por assinatura deterministica de edicao+perfil, escrita atomica anexando .gif sem sobrescrever pontos intermediarios como demo.v1.gif ref. B-014, conversao de erros de mkdir/permissao em error.save.failed ref. B-015 e staging de clipboard.gif) + testes em crates/litegif-core/tests/export_tests.rs",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -1696,6 +1696,34 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        },
+        {
+          "quando": "2026-12-03 09:13",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-03 09:39",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-03 09:45",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-03 09:59",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": ""
         }
       ]
     },

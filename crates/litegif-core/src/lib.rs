@@ -1,7 +1,11 @@
 pub mod annotations;
 pub mod errors;
+pub mod export_service;
+pub mod gif_encoder;
 pub mod i18n;
 pub mod models;
+pub mod profiles;
+pub mod renderer;
 pub mod session;
 pub mod settings;
 pub mod timeline;
