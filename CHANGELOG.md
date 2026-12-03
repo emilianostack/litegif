@@ -3,6 +3,7 @@
 ## [Nao lancado]
 
 ### Adicionado
+- Adaptadores nativos de captura de tela, enumeracao de janelas/monitores, verificacao de permissoes e copia de arquivo `.gif` na area de transferencia para Windows x64, Linux (X11 e Wayland via XDG Desktop Portal + PipeWire) e macOS (ARM64 e Intel), acompanhados de `RecordingController` em thread dedicada com gravacao deterministica e descarte seguro de sessoes (H-013).
 - Renderizador grafico de anotacoes (`FrameRenderer`) com fonte TrueType embutida, perfis de qualidade (`Leve`, `Equilibrado` e `Alta`), motor GIF89a em streaming com deduplicacao temporal e cancelamento cooperativo, e servico de exportacao (`ExportService`) com cache deterministico e salvamento atomico (H-012).
 - Nucleo de dominio em Rust (`litegif-core`) com configuracoes persistentes e modo portatil (`portable.marker` / `--portable`), internacionalizacao imediata PT-BR/EN com fallback seguro, sessoes temporarias isoladas em disco com protecao contra path traversal, linha do tempo nao-destrutiva com historico de desfazer/restaurar e anotacoes visuais (texto, seta e retangulo) com validacao estrita de intervalos finitos (H-011).
 
