@@ -1752,32 +1752,32 @@
       "depende_de": [
         "H-011"
       ],
-      "status": "detalhada",
+      "status": "em_dev",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Estruturar contratos, factory multiplataforma e builders puros/testaveis de payloads (DROPFILES UTF-16LE, file:// URI RFC 8089 percent-encoded, argv seguro para osascript e validacao/filtro de alvos >=16x16 px) em crates/litegif-platform/src/payloads.rs e lib.rs + testes unitarios",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar adaptador nativo Windows em crates/litegif-platform/src/windows_os.rs via windows-sys (monitores multi-DPI com coordenadas virtuais, captura GDI BitBlt + GetDIBits BGRA->RGBA compativel com Intel HD 3000+, EnumWindows + DwmGetWindowAttribute sem janelas cloaked e clipboard CF_HDROP UTF-16LE com RAII) + testes",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Implementar adaptador nativo Linux em crates/litegif-platform/src/linux_os.rs (xcap para monitores, janelas e captura em X11/Wayland + clipboard de arquivo .gif via wl-copy/xclip sem shell para text/uri-list e x-special/gnome-copied-files retornando error.clipboard.failed claro se ausentes) + testes de contrato",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Implementar adaptador nativo macOS (aarch64 e x86_64) em crates/litegif-platform/src/macos_os.rs (FFI CoreGraphics CGPreflightScreenCaptureAccess/CGRequestScreenCaptureAccess emitindo error.permission.screen_recording, captura/janelas Retina via xcap e clipboard POSIX file via Command::new(\"osascript\") com argv) + testes",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T5",
           "descricao": "Implementar RecordingController em crates/litegif-platform/src/recording.rs (validacao de permissao e alvo >=16x16 px, contagem regressiva cancelavel de 3s, captura em thread dedicada a ~15 FPS gravando em SessionManager, parada imediata e cancelamento apagando temporarios) + testes com mock em crates/litegif-platform/tests/recording_tests.rs",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -1787,6 +1787,13 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        },
+        {
+          "quando": "2026-12-03 10:03",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
         }
       ]
     },
