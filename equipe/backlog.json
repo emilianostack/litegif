@@ -1569,32 +1569,32 @@
       "prioridade": "alta",
       "estimativa": "M",
       "depende_de": [],
-      "status": "detalhada",
+      "status": "em_dev",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Expandir crates/litegif-core/src/settings.rs e models.rs com suporte completo a modo portatil (--portable e portable.marker ao lado do binario/$APPIMAGE/.app gravando em ./data/config.json sem tocar pastas do SO, RNF-07), escrita atomica e recuperacao resiliente de bytes UTF-8 invalidos ou schema_version invalido (ref. B-001) + testes unitarios",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Expandir crates/litegif-core/src/i18n.rs com formatacao segura de placeholders {key}, troca dinamica de idioma (pt-BR / en), deteccao pt* com fallback en e validacao de 100% de paridade das 101+ chaves e placeholders em locales/pt-BR.json e locales/en.json + testes em crates/litegif-core/tests/i18n_tests.rs",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Implementar SessionManager e RecordingSession em crates/litegif-core/src/session.rs (pasta temporaria litegif-session-*, adicao de quadros PNG + manifest.json atomico com duracoes reais em ms, descarte limpo e remocao segura de sessoes orfas sem seguir symlinks) + testes em crates/litegif-core/tests/session_tests.rs",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Implementar TimelineState e CutRange em crates/litegif-core/src/timeline.rs (trim de inicio/fim, remocao de multiplos trechos do meio com mesclagem de intervalos adjacentes/sobrepostos, pilha undo, restore_original e bloqueio error.timeline.empty quando restarem zero quadros ativos) + testes em crates/litegif-core/tests/timeline_tests.rs",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T5",
           "descricao": "Implementar AnnotationStore e modelos geometricos em crates/litegif-core/src/annotations.rs (texto, seta e retangulo nas 6 cores da paleta, movimento com clamp, normalizacao de coordenadas invertidas no resize de texto e formas ref. B-010, rejeicao de texto vazio e rejeicao de NaN/Inf em intervalos ref. B-007) + testes em crates/litegif-core/tests/annotations_tests.rs",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -1604,6 +1604,13 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        },
+        {
+          "quando": "2026-12-02 21:20",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
         }
       ]
     },

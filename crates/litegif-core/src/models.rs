@@ -1,8 +1,10 @@
+use std::fmt;
+
 use serde::{Deserialize, Serialize};
 
 pub const MIN_CAPTURE_SIZE_PX: u32 = 16;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 pub enum Language {
     #[serde(rename = "pt-BR")]
     PtBr,
@@ -12,6 +14,8 @@ pub enum Language {
 }
 
 impl Language {
+    pub const ALL: [Self; 2] = [Self::PtBr, Self::En];
+
     pub fn as_code(self) -> &'static str {
         match self {
             Self::PtBr => "pt-BR",
@@ -19,9 +23,17 @@ impl Language {
         }
     }
 
+    /// Detects the initial UI language from OS/POSIX/Windows locale tags.
+    /// Maps `pt`, `pt-*`, `pt_*`, `pt.*` and `portuguese*` to `PtBr`, falling back to `En`.
     pub fn from_locale_tag(tag: &str) -> Self {
         let normalized = tag.trim().to_ascii_lowercase();
-        if normalized.starts_with("pt") {
+        if normalized == "pt"
+            || normalized.starts_with("pt-")
+            || normalized.starts_with("pt_")
+            || normalized.starts_with("pt.")
+            || normalized.starts_with("portuguese")
+            || normalized.starts_with("português")
+        {
             Self::PtBr
         } else {
             Self::En
@@ -29,7 +41,13 @@ impl Language {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+impl fmt::Display for Language {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_code())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum QualityProfileId {
     Light,
@@ -50,6 +68,8 @@ pub struct QualityProfileSpec {
 }
 
 impl QualityProfileId {
+    pub const ALL: [Self; 3] = [Self::Light, Self::Balanced, Self::High];
+
     pub fn spec(self) -> QualityProfileSpec {
         match self {
             Self::Light => QualityProfileSpec {
@@ -92,6 +112,19 @@ pub struct CaptureRect {
 }
 
 impl CaptureRect {
+    pub fn from_points(x1: i32, y1: i32, x2: i32, y2: i32) -> Self {
+        let left = x1.min(x2);
+        let top = y1.min(y2);
+        let width = x1.abs_diff(x2);
+        let height = y1.abs_diff(y2);
+        Self {
+            x: left,
+            y: top,
+            width,
+            height,
+        }
+    }
+
     pub fn is_valid(self) -> bool {
         self.width >= MIN_CAPTURE_SIZE_PX && self.height >= MIN_CAPTURE_SIZE_PX
     }
