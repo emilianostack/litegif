@@ -1,20 +1,26 @@
+pub mod annotations;
 pub mod errors;
 pub mod i18n;
 pub mod models;
+pub mod session;
 pub mod settings;
+pub mod timeline;
 
 use ab_glyph::FontRef;
 use color_quant::NeuQuant;
 use image::{Rgba, RgbaImage};
 
+use crate::annotations::{AnnotationStore, DEFAULT_ANNOTATION_COLOR};
 use crate::errors::{LiteGifError, Result};
 use crate::i18n::I18nCatalog;
 use crate::models::{Language, QualityProfileId};
+use crate::session::FrameMeta;
 use crate::settings::SettingsStore;
+use crate::timeline::TimelineState;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// Runs headless self-check validating embedded i18n catalogs, font assets, and GIF89a pipeline.
+/// Runs headless self-check validating embedded i18n catalogs, font assets, domain invariants, and GIF89a pipeline.
 pub fn run_self_check(force_portable: bool, detected_language: Language) -> Result<String> {
     let store = SettingsStore::resolve(force_portable, None);
     let settings = store.load_or_default(detected_language);
@@ -24,6 +30,7 @@ pub fn run_self_check(force_portable: bool, detected_language: Language) -> Resu
         .map_err(|err| LiteGifError::new("error.font.load", err.to_string()))?;
 
     verify_gif_pipeline()?;
+    verify_domain_invariants()?;
 
     let light = QualityProfileId::Light.spec();
     let high = QualityProfileId::High.spec();
@@ -35,6 +42,42 @@ pub fn run_self_check(force_portable: bool, detected_language: Language) -> Resu
     }
 
     Ok(format!("LiteGif {VERSION} check OK"))
+}
+
+fn verify_domain_invariants() -> Result<()> {
+    let frames = vec![
+        FrameMeta {
+            index: 0,
+            filename: "000001.png".to_owned(),
+            timestamp_ms: 0,
+            duration_ms: 100,
+        },
+        FrameMeta {
+            index: 1,
+            filename: "000002.png".to_owned(),
+            timestamp_ms: 100,
+            duration_ms: 100,
+        },
+    ];
+    let mut timeline = TimelineState::new(&frames);
+    timeline.add_cut_range(50, 150)?;
+    if timeline.effective_duration_ms() != 100 {
+        return Err(LiteGifError::new(
+            "error.check.invariants",
+            "timeline effective duration invariant failed",
+        ));
+    }
+
+    let mut annotations = AnnotationStore::new();
+    let ann = annotations.add_text("OK", DEFAULT_ANNOTATION_COLOR, 320, 240)?;
+    let resized = annotations.resize(ann.id, (200, 180, 40, 20), (320, 240))?;
+    if resized.x > resized.x2 || resized.y > resized.y2 {
+        return Err(LiteGifError::new(
+            "error.check.invariants",
+            "annotation bounds normalization failed",
+        ));
+    }
+    Ok(())
 }
 
 fn verify_gif_pipeline() -> Result<()> {

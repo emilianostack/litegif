@@ -15,6 +15,10 @@ impl LiteGifError {
             details: details.into(),
         }
     }
+
+    pub fn code(&self) -> &'static str {
+        self.code
+    }
 }
 
 pub type Result<T> = std::result::Result<T, LiteGifError>;
