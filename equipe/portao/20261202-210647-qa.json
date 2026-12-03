@@ -1,0 +1,32 @@
+{
+  "quando": "2026-12-02 21:06",
+  "etapa": "qa",
+  "id": null,
+  "resultado": "OK",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/cargo_gate.py lint",
+      "codigo": 0,
+      "saida_final": "[cargo_gate] $ C:\\Users\\XPS\\.cargo\\bin\\cargo.EXE fmt --all -- --check\n[cargo_gate] $ C:\\Users\\XPS\\.cargo\\bin\\cargo.EXE clippy --workspace --all-targets -- -D warnings\n Downloading crates ...\n  Downloaded arboard v3.4.1\n  Downloaded parking_lot v0.12.3\n  Downloaded windows-targets v0.48.5\n  Downloaded libloading v0.8.6\n  Downloaded windows_x86_64_gnu v0.48.5\n  Downloaded parking_lot_core v0.9.10\n  Downloaded windows-sys v0.48.0\n   Compiling windows_x86_64_gnu v0.48.5\n    Checking image v0.25.10\n   Compiling parking_lot_core v0.9.10\n   Compiling winapi-x86_64-pc-windows-gnu v0.4.0\n    Checking error-code v3.4.0\n    Checking clipboard-win v5.4.3\n    Checking windows-targets v0.48.5\n    Checking windows-sys v0.48.0\n    Checking parking_lot v0.12.3\n    Checking libloading v0.8.6\n    Checking epaint v0.31.1\n    Checking glutin v0.32.3\n    Checking winapi v0.3.9\n    Checking glutin-winit v0.5.0\n    Checking egui v0.31.1\n    Checking litegif-core v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-core)\n    Checking arboard v3.4.1\n    Checking litegif-platform v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-platform)\n    Checking egui_glow v0.31.1\n    Checking egui-winit v0.31.1\n    Checking eframe v0.31.1\n    Checking litegif-app v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-app)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 04s\n"
+    },
+    {
+      "passo": "teste",
+      "comando": "python scripts/cargo_gate.py teste",
+      "codigo": 0,
+      "saida_final": "[cargo_gate] $ C:\\Users\\XPS\\.cargo\\bin\\cargo.EXE test --workspace --lib --bins\n\nrunning 1 test\ntest tests::parses_check_and_portable_flags ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest tests::corrupt_settings_file_recovers_defaults ... ok\ntest tests::embedded_catalog_has_full_parity_and_101_keys ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 1 test\ntest tests::locale_detection_maps_pt_variants_and_defaults_to_en ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Compiling windows_x86_64_gnu v0.48.5\n   Compiling image v0.25.10\n   Compiling parking_lot_core v0.9.10\n   Compiling windows-targets v0.48.5\n   Compiling error-code v3.4.0\n   Compiling windows-sys v0.48.0\n   Compiling clipboard-win v5.4.3\n   Compiling parking_lot v0.12.3\n   Compiling epaint v0.31.1\n   Compiling libloading v0.8.6\n   Compiling glutin v0.32.3\n   Compiling winapi-x86_64-pc-windows-gnu v0.4.0\n   Compiling winapi v0.3.9\n   Compiling egui v0.31.1\n   Compiling litegif-core v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-core)\n   Compiling arboard v3.4.1\n   Compiling glutin-winit v0.5.0\n   Compiling litegif-platform v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-platform)\n   Compiling egui_glow v0.31.1\n   Compiling egui-winit v0.31.1\n   Compiling eframe v0.31.1\n   Compiling litegif-app v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-app)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 27s\n     Running unittests src\\main.rs (target\\debug\\build\\litegif-app/b3c32dcc6d5e0f3b\\out\\litegif-b3c32dcc6d5e0f3b.exe)\n     Running unittests src\\lib.rs (target\\debug\\build\\litegif-core/501738d80dbfd1d5\\out\\litegif_core-501738d80dbfd1d5.exe)\n     Running unittests src\\lib.rs (target\\debug\\build\\litegif-platform/6c4df04b557ecf34\\out\\litegif_platform-6c4df04b557ecf34.exe)\n"
+    },
+    {
+      "passo": "build",
+      "comando": "python scripts/cargo_gate.py build",
+      "codigo": 0,
+      "saida_final": "[cargo_gate] $ C:\\Users\\XPS\\.cargo\\bin\\cargo.EXE build --workspace --bins\n[cargo_gate] $ C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\target\\debug\\litegif.exe --check\n[cargo_gate] LiteGif 0.3.0 check OK\n   Compiling litegif-app v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-app)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.41s\n"
+    },
+    {
+      "passo": "aceitacao",
+      "comando": "python scripts/cargo_gate.py aceitacao",
+      "codigo": 0,
+      "saida_final": "[cargo_gate] $ C:\\Users\\XPS\\.cargo\\bin\\cargo.EXE test --workspace --tests\n\nrunning 1 test\ntest tests::parses_check_and_portable_flags ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\nrunning 2 tests\ntest tests::embedded_catalog_has_full_parity_and_101_keys ... ok\ntest tests::corrupt_settings_file_recovers_defaults ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 1 test\ntest smoke_core_self_check_and_domain_invariants ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n\nrunning 1 test\ntest tests::locale_detection_maps_pt_variants_and_defaults_to_en ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Compiling litegif-core v0.3.0 (C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-core)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.12s\n     Running unittests src\\main.rs (target\\debug\\build\\litegif-app/b3c32dcc6d5e0f3b\\out\\litegif-b3c32dcc6d5e0f3b.exe)\n     Running unittests src\\lib.rs (target\\debug\\build\\litegif-core/501738d80dbfd1d5\\out\\litegif_core-501738d80dbfd1d5.exe)\n     Running tests\\smoke.rs (target\\debug\\build\\litegif-core/10ee36b6cb661eb2\\out\\smoke-10ee36b6cb661eb2.exe)\n     Running unittests src\\lib.rs (target\\debug\\build\\litegif-platform/6c4df04b557ecf34\\out\\litegif_platform-6c4df04b557ecf34.exe)\n"
+    }
+  ]
+}

@@ -1,43 +1,43 @@
 # LiteGif
 
-Aplicativo desktop leve, gratuito e 100% offline para gravar a tela, fazer cortes, adicionar anotacoes simples e gerar arquivos GIF realmente leves (Windows x64 e macOS ARM64/Intel).
+Aplicativo desktop nativo em **Rust**, ultraleve, gratuito e **100% offline** para gravar a tela (area recortada, janela ou monitor inteiro), fazer cortes nao destrutivos, adicionar anotacoes simples (texto, seta e retangulo) e exportar arquivos GIF realmente leves — com **instaladores nativos e versoes portateis** para **Linux (x64)**, **Windows (x64)**, **macOS Apple Silicon (ARM64)** e **macOS Intel (x86_64)**.
 
-## Requisitos
+> A implementacao legada em Python (`v0.2.0`) permanece preservada na branch `legacy/python-v0.2` (tag `v0.2.0-python`).
 
-- Python 3.12+ (com Tkinter incluso — no macOS, use o instalador oficial do python.org Universal2).
+## Principais recursos
 
-## Como instalar e rodar
+- **Captura flexivel**: regiao recortada, janela especifica ou tela inteira (multi-monitor e HiDPI).
+- **Edicao rapida e nao destrutiva**: cortes de inicio/fim (trim) e remocao de trechos do meio com Desfazer e Restaurar original.
+- **Anotacoes integradas**: texto com contorno legivel, seta e retangulo em 6 cores, visiveis em intervalo especifico ou no GIF inteiro.
+- **GIFs realmente leves**: perfis **Leve**, **Equilibrado** e **Alta** com quantizacao adaptativa, deduplicacao temporal e estimativa de tamanho.
+- **Salvar e Copiar arquivo GIF**: salva em disco ou copia o arquivo `.gif` direto para a area de transferencia do sistema (`Ctrl+V` / `Cmd+V`).
+- **Bilingue em tempo real**: Portugues (Brasil) e English embutidos no binario unico.
+- **Modo instalado ou portatil**: instaladores nativos (`.exe`, `.deb`, `.rpm`, `.dmg`) e pacotes portateis (`.zip`, `.AppImage`, `.tar.gz` com `portable.marker` gravando configuracoes em `./data/config.json`).
 
-```powershell
-# Criar ambiente virtual (.venv) e instalar dependencias
-python scripts/setup_env.py
+## Estrutura do Workspace Rust
 
-# Executar o LiteGif
-python scripts/run_venv.py -m litegif
-```
+- `crates/litegif-core`: nucleo de dominio puro (configuracoes, modo portatil, i18n PT-BR/EN, sessoes em disco, timeline, anotacoes, renderizador e codificador GIF89a).
+- `crates/litegif-platform`: adaptadores nativos de captura, janelas, permissoes e clipboard por sistema operacional (Windows Win32/GDI, Linux X11/Wayland, macOS CoreGraphics).
+- `crates/litegif-app`: executavel desktop `litegif` (`eframe`/`egui` + modo headless `--check`).
 
-## Qualidade, testes e build
+## Como compilar, testar e rodar
 
-```powershell
-# Lint
-python scripts/run_venv.py -m ruff check src tests scripts
-
-# Testes automatizados
-python scripts/run_venv.py -m pytest -q
-
-# Verificacao de build (portao de qualidade)
-python scripts/run_venv.py scripts/build_check.py
-```
-
-## Empacotamento nativo (Release)
+Requisitos de desenvolvimento: **Rust** (`rustup` stable, `rustc >= 1.81`) e **Python 3** (apenas stdlib, usado nos scripts auxiliares de portao e empacotamento).
 
 ```powershell
-python scripts/run_venv.py -m pip install -e ".[packaging]"
-python scripts/run_venv.py scripts/build_bundle.py
-```
+# Executar o aplicativo desktop
+cargo run -p litegif-app --bin litegif
 
-- No **Windows x64**, gera `dist/LiteGif/LiteGif.exe`.
-- No **macOS (ARM64 / Intel x86_64)**, execute o mesmo comando na respectiva arquitetura macOS para gerar `dist/LiteGif.app`.
+# Verificacao headless rapida (inclusive em modo portatil)
+cargo run -p litegif-app --bin litegif -- --check --portable
+
+# Rodar etapas do portao de qualidade (com CARGO_BUILD_JOBS=4)
+python scripts/cargo_gate.py instalar
+python scripts/cargo_gate.py lint
+python scripts/cargo_gate.py teste
+python scripts/cargo_gate.py build
+python scripts/cargo_gate.py aceitacao
+```
 
 ## Documentacao
 

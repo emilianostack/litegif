@@ -1569,9 +1569,43 @@
       "prioridade": "alta",
       "estimativa": "M",
       "depende_de": [],
-      "status": "definida",
-      "tarefas": [],
-      "historico": []
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Expandir crates/litegif-core/src/settings.rs e models.rs com suporte completo a modo portatil (--portable e portable.marker ao lado do binario/$APPIMAGE/.app gravando em ./data/config.json sem tocar pastas do SO, RNF-07), escrita atomica e recuperacao resiliente de bytes UTF-8 invalidos ou schema_version invalido (ref. B-001) + testes unitarios",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Expandir crates/litegif-core/src/i18n.rs com formatacao segura de placeholders {key}, troca dinamica de idioma (pt-BR / en), deteccao pt* com fallback en e validacao de 100% de paridade das 101+ chaves e placeholders em locales/pt-BR.json e locales/en.json + testes em crates/litegif-core/tests/i18n_tests.rs",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Implementar SessionManager e RecordingSession em crates/litegif-core/src/session.rs (pasta temporaria litegif-session-*, adicao de quadros PNG + manifest.json atomico com duracoes reais em ms, descarte limpo e remocao segura de sessoes orfas sem seguir symlinks) + testes em crates/litegif-core/tests/session_tests.rs",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Implementar TimelineState e CutRange em crates/litegif-core/src/timeline.rs (trim de inicio/fim, remocao de multiplos trechos do meio com mesclagem de intervalos adjacentes/sobrepostos, pilha undo, restore_original e bloqueio error.timeline.empty quando restarem zero quadros ativos) + testes em crates/litegif-core/tests/timeline_tests.rs",
+          "feita": false
+        },
+        {
+          "id": "T5",
+          "descricao": "Implementar AnnotationStore e modelos geometricos em crates/litegif-core/src/annotations.rs (texto, seta e retangulo nas 6 cores da paleta, movimento com clamp, normalizacao de coordenadas invertidas no resize de texto e formas ref. B-010, rejeicao de texto vazio e rejeicao de NaN/Inf em intervalos ref. B-007) + testes em crates/litegif-core/tests/annotations_tests.rs",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-01 22:05",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        }
+      ]
     },
     {
       "id": "H-012",
@@ -1599,9 +1633,43 @@
       "depende_de": [
         "H-011"
       ],
-      "status": "definida",
-      "tarefas": [],
-      "historico": []
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Implementar FrameRenderer em crates/litegif-core/src/renderer.rs renderizando retangulo, seta vetorial com cabeca proporcional e texto com contorno de alto contraste usando fonte TrueType embutida UBUNTU_LIGHT (epaint_default_fonts + ab_glyph) em resolucao original ou escalada + testes em crates/litegif-core/tests/renderer_tests.rs",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Implementar crates/litegif-core/src/profiles.rs com perfis Light, Balanced e High, overrides opcionais validados de FPS (5, 8, 10, 12, 15) e escala (50%, 75%, 100%), calculo de dimensoes minimas (>=16x16) preservando proporcao e estimador rapido de tamanho do GIF + testes unitarios",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Implementar GifEncoder GIF89a em crates/litegif-core/src/gif_encoder.rs (filtro TimelineState, reamostragem FPS, resize Lanczos3, FrameRenderer, deduplicacao temporal por MAE somando duracoes, quantizacao NeuQuant/Floyd-Steinberg e LZW loop=0) + teste comprovando Light <= 50% de High (RNF-03) em crates/litegif-core/tests/gif_encoder_tests.rs",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Adicionar callback de progresso e cancelamento cooperativo imediato via Arc<AtomicBool> em crates/litegif-core/src/gif_encoder.rs removendo o arquivo .tmp parcial sem deixar artefato corrompido + testes automatizados de cancelamento",
+          "feita": false
+        },
+        {
+          "id": "T5",
+          "descricao": "Implementar ExportService em crates/litegif-core/src/export_service.rs (cache por assinatura deterministica de edicao+perfil, escrita atomica anexando .gif sem sobrescrever pontos intermediarios como demo.v1.gif ref. B-014, conversao de erros de mkdir/permissao em error.save.failed ref. B-015 e staging de clipboard.gif) + testes em crates/litegif-core/tests/export_tests.rs",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-01 22:05",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        }
+      ]
     },
     {
       "id": "H-013",
@@ -1628,9 +1696,43 @@
       "depende_de": [
         "H-011"
       ],
-      "status": "definida",
-      "tarefas": [],
-      "historico": []
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Estruturar contratos, factory multiplataforma e builders puros/testaveis de payloads (DROPFILES UTF-16LE, file:// URI RFC 8089 percent-encoded, argv seguro para osascript e validacao/filtro de alvos >=16x16 px) em crates/litegif-platform/src/payloads.rs e lib.rs + testes unitarios",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Implementar adaptador nativo Windows em crates/litegif-platform/src/windows_os.rs via windows-sys (monitores multi-DPI com coordenadas virtuais, captura GDI BitBlt + GetDIBits BGRA->RGBA compativel com Intel HD 3000+, EnumWindows + DwmGetWindowAttribute sem janelas cloaked e clipboard CF_HDROP UTF-16LE com RAII) + testes",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Implementar adaptador nativo Linux em crates/litegif-platform/src/linux_os.rs (xcap para monitores, janelas e captura em X11/Wayland + clipboard de arquivo .gif via wl-copy/xclip sem shell para text/uri-list e x-special/gnome-copied-files retornando error.clipboard.failed claro se ausentes) + testes de contrato",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Implementar adaptador nativo macOS (aarch64 e x86_64) em crates/litegif-platform/src/macos_os.rs (FFI CoreGraphics CGPreflightScreenCaptureAccess/CGRequestScreenCaptureAccess emitindo error.permission.screen_recording, captura/janelas Retina via xcap e clipboard POSIX file via Command::new(\"osascript\") com argv) + testes",
+          "feita": false
+        },
+        {
+          "id": "T5",
+          "descricao": "Implementar RecordingController em crates/litegif-platform/src/recording.rs (validacao de permissao e alvo >=16x16 px, contagem regressiva cancelavel de 3s, captura em thread dedicada a ~15 FPS gravando em SessionManager, parada imediata e cancelamento apagando temporarios) + testes com mock em crates/litegif-platform/tests/recording_tests.rs",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-01 22:06",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        }
+      ]
     },
     {
       "id": "H-014",
@@ -1664,9 +1766,43 @@
         "H-012",
         "H-013"
       ],
-      "status": "definida",
-      "tarefas": [],
-      "historico": []
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Implementar FrameCache LRU (ate 30 quadros) e PlaybackController (loop, play/pause, seek sobre TimelineState e pausa automatica imediata ao falhar leitura de quadro emitindo error.editor.frame_load_failed ref. B-004) em crates/litegif-core/src/playback.rs + expandir litegif --check [--portable] + testes unitarios",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Implementar AppShell (barra bilingue PT-BR/EN em tempo real, banner de erro reativo sem residuo apos minimizar ref. B-002 e limpeza de sessao no on_exit) e CaptureView + AreaOverlay multi-monitor (Area, Janela e Tela inteira sem duplicar resolucao ref. B-003, Esc/clique direito e barra de gravacao) em crates/litegif-app/src/ui/",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Implementar EditorView e TimelineWidget customizado em crates/litegif-app/src/ui/timeline_widget.rs (pre-visualizacao fluida, alcas de trim, Shift+arraste preservando ancora mesmo se soltar Shift antes do mouse ref. B-005, Desfazer, Restaurar, Descartar com confirmacao e bloqueio com 0 quadros ref. B-006)",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Implementar canvas interativo e painel de anotacoes em crates/litegif-app/src/ui/editor_view.rs (criar/selecionar/mover/redimensionar texto, seta e retangulo, 6 cores, intervalo preservando checkbox e campos editaveis em erro de range ref. B-008, limpeza ao descarregar sessao ref. B-009 e bloqueio com 0 quadros ref. B-011)",
+          "feita": false
+        },
+        {
+          "id": "T5",
+          "descricao": "Implementar QualityExportPanel em crates/litegif-app/src/ui/export_panel.rs (perfis Leve/Equilibrado/Alta, overrides FPS/escala, progresso em thread com cancelamento, invalidacao do tamanho gerado apos editar cortes/anotacoes ref. B-012, bloqueio com 0 quadros ref. B-013, dialogo rfd com last_save_dir e Copiar GIF) + testes de estado de UI",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-01 22:06",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        }
+      ]
     },
     {
       "id": "H-015",
@@ -1693,9 +1829,43 @@
       "depende_de": [
         "H-014"
       ],
-      "status": "definida",
-      "tarefas": [],
-      "historico": []
+      "status": "detalhada",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Adaptar packaging/windows/litegif.iss para o binario Rust litegif.exe (0.3.0) e implementar scripts/package_windows.py e scripts/verify_windows_installer.py (gerando setup.exe sem admin e portable.zip com portable.marker, validando instalacao silenciosa /VERYSILENT /DIR=<tmp>, --check instalado/portatil e desinstalacao limpa)",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Criar packaging/linux/litegif.desktop e scripts/package_linux.py para gerar em Linux x64 os instaladores nativos (.deb e .rpm com icone e atalho .desktop) e os pacotes portateis (.AppImage e portable.tar.gz com portable.marker)",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Criar packaging/macos/Info.plist (CFBundleShortVersionString, NSHighResolutionCapable e NSScreenCaptureUsageDescription) e scripts/package_macos.py para gerar instaladores .dmg arrastaveis para /Applications (assinatura ad-hoc codesign -s -) e pacotes portateis macos-arm64-portable.zip e macos-x64-portable.zip",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Criar workflows .github/workflows/ci.yml (push/PR validando fmt, clippy -D warnings, cargo test e --check em Ubuntu, Windows e macOS) e .github/workflows/release.yml (tags v* e workflow_dispatch compilando os 4 alvos, gerando instaladores + portables + SHA256SUMS.txt via scripts/checksums.py e publicando release)",
+          "feita": false
+        },
+        {
+          "id": "T5",
+          "descricao": "Criar guia bilingue docs/instalacao.md (PT-BR e EN cobrindo instaladores vs portables, SmartScreen, Gatekeeper + permissao de tela, utilitarios Linux X11/Wayland e verificacao SHA-256), atualizar README.md e criar testes automatizados de validacao de pacotes/workflows em crates/litegif-core/tests/packaging_specs.rs",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-01 22:06",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        }
+      ]
     }
   ]
 }

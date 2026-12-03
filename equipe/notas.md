@@ -2,6 +2,16 @@
 
 Decisoes, combinados com a pessoa e problemas conhecidos (mais recente em cima).
 
+## 2026-12-01 — Arquitetura Rust v0.3.0, Cargo Workspace e detalhamento de H-011..H-015 (Arquiteto)
+- Estruturado o Cargo Workspace na `main` (`crates/litegif-core`, `crates/litegif-platform`, `crates/litegif-app`) com `.cargo/config.toml` (`jobs = 4`), catalogos `pt-BR.json` e `en.json` preservados integralmente (101 chaves), `scripts/cargo_gate.py` e ADRs `008`, `009` e `010`.
+- Historias `H-011` a `H-015` detalhadas em tarefas atomicas (`T1..T5`) incorporando explicitamente todas as invariantes de nao-regressao de `B-001` a `B-015`.
+- **Riscos tecnicos mapeados para execucao**:
+  1. **RAM de 8 GB no notebook local**: manter sempre `CARGO_BUILD_JOBS=4` e nunca executar dois processos `cargo` simultaneos.
+  2. **Toolchain Windows GNU (`x86_64-pc-windows-gnu`) sem `gcc.exe` externo**: usar exclusivamente crates 100% Rust no alvo Windows (`windows-sys`, `eframe/glow`, `rfd`, `image`, `gif`, `color_quant`, `ab_glyph`). Nao adicionar dependencias que disparem `cc-rs` no Windows.
+  3. **Compatibilidade GPU OpenGL no Windows/Linux**: manter feature `glow` no `eframe` (evitar `wgpu` obrigatorio) para rodar perfeitamente em GPUs antigas como Intel HD 3000.
+  4. **Clipboard Linux em X11/Wayland**: validar `wl-copy` / `xclip` sem shell (`Command::new`) e retornar `error.clipboard.failed` amigavel quando ausentes em ambientes minimos.
+  5. **Empacotamento Linux/macOS**: gerado e testado por scripts modulares (`package_linux.py`, `package_macos.py`) com validacao local de estrutura/manifestos e compilacao completa nos runners oficiais do GitHub Actions (`ubuntu-22.04`, `windows-latest`, `macos-14`).
+
 ## 2026-12-01 — Aprovacao da reescrita em Rust + Linux/Windows/macOS (instaladores e portables) (Analista de Produto)
 - A pessoa solicitou e aprovou o plano completo de reescrita do **LiteGif** em **Rust**:
   1. **Preservacao do Python**: ciclo Python consolidado (incluindo `H-009`) preservado na branch `legacy/python-v0.2` e tag `v0.2.0-python` no GitHub (`emilianostack/litegif`).

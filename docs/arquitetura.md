@@ -1,263 +1,177 @@
-# Arquitetura: LiteGif
+# Arquitetura: LiteGif (Edicao Rust Multiplataforma — v0.3.0)
 
 ## Visao geral
 
-O **LiteGif** e um aplicativo desktop multiplataforma (Windows x64, macOS Apple Silicon ARM64 e macOS Intel x86_64), 100% offline, sem conta e focado em gravar telas com fluxo linear (`capturar -> editar -> salvar/copiar`) e gerar arquivos GIF realmente leves.
+O **LiteGif** e um aplicativo desktop nativo multiplataforma escrito 100% em **Rust**, 100% offline e sem conta, disponivel para **Linux (`x86_64`)**, **Windows (`x86_64`)**, **macOS Apple Silicon (`aarch64-apple-darwin`)** e **macOS Intel (`x86_64-apple-darwin`)**, tanto em **instaladores nativos** quanto em **versoes portateis** (sem instalacao, com isolamento local de configuracao).
 
-A arquitetura separa estritamente:
-- **Nucleo de dominio (`core/`)**: modelos, linha do tempo com cortes, anotacoes, perfis de qualidade, motor de otimizacao GIF, preferencias e i18n — 100% testavel sem interface grafica nem hardware de tela.
-- **Adaptadores de plataforma (`platform/`)**: captura de tela/monitores, enumeracao de janelas, checagem de permissao de gravacao no macOS e copia de arquivo `.gif` para a area de transferencia do sistema.
-- **Interface grafica (`ui/`)**: telas enxutas em Tkinter (`ttk` + `tk.Canvas`), desacopladas do dominio via servicos e callbacks, permitindo troca de idioma imediata (`pt-BR` / `en`).
+> A implementacao anterior em Python (`v0.1.0`..`v0.2.0`) foi integralmente preservada na branch `legacy/python-v0.2` (tag `v0.2.0-python`). Na `main`, toda a aplicacao e compilada como binario unico nativo em Rust sem runtime externo.
 
-## Stack
+A arquitetura utiliza um **Cargo Workspace** enxuto dividido em tres crates desacoplados:
+- **`crates/litegif-core`**: dominio puro e deterministico (configuracoes com modo portatil, i18n PT-BR/EN embutido, sessoes temporarias em disco, linha do tempo nao destrutiva, anotacoes validadas, renderizador vetorial/tipografico, codificador GIF89a otimizado e servico de exportacao). Zero dependencia de janela grafica, SO especifico ou rede.
+- **`crates/litegif-platform`**: contratos de sistema operacional (`ScreenCapturer`, `WindowProvider`, `PermissionChecker`, `ClipboardAdapter`), controlador de gravacao em thread dedicada (`RecordingController`) e adaptadores condicionais por `cfg` para Windows, Linux (X11/Wayland) e macOS (ARM64/Intel).
+- **`crates/litegif-app`**: executavel desktop `litegif` com interface grafica nativa em modo imediato (`eframe`/`egui` + OpenGL `glow` + dialogos `rfd`) e autoverificacao headless (`litegif --check [--portable]`).
 
-| Camada | Tecnologia | Versao alvo | Justificativa |
+## Stack tecnologica
+
+| Camada | Crate / Ferramenta | Versao | Justificativa |
 | --- | --- | --- | --- |
-| Linguagem / Runtime | Python | 3.12+ (verificado em 3.12.10) | Ja instalado na maquina de referencia; popular, gratuito, suporte nativo a Windows x64, macOS ARM64 e Intel x86_64 (Universal2). |
-| Interface grafica (GUI) | Tkinter + `ttk` (stdlib) | Tcl/Tk 8.6+ | Zero dependencia pesada, abertura < 0,5 s, baixo consumo de RAM (~40-70 MB) em notebook de 8 GB; `tk.Canvas` atende selecao de area, timeline e anotacoes vetoriais. |
-| Captura de tela e monitores | `mss` | >= 9.0, < 11.0 | Python puro (~25 KB), rapido, multi-monitor nativo (GDI no Windows, CoreGraphics no macOS ARM64/x86_64). |
-| Processamento de imagem e GIF | `Pillow` (`PIL`) | >= 11.0, < 14.0 | Ja instalado (13.0.0), wheels nativos para Win/macOS ARM/Intel, 100% offline, renderizacao de anotacoes (`ImageDraw`) e codificacao GIF com quantizacao e compressao LZW. |
-| Janelas, permissoes e clipboard | Adaptadores nativos via `ctypes` / `osascript` | stdlib | Zero binario externo pago ou compilacao C local: Win32 (`user32`/`dwmapi`) no Windows; `CoreGraphics` e `osascript` (`POSIX file`) no macOS. |
-| Lint e formatacao | `ruff` | >= 0.9 | Unico binario leve (~11 MB), extremamente rapido em 8 GB RAM, cobre estilo, imports e bugs comuns. |
-| Testes automatizados | `pytest` | >= 8.0 | Padrao de mercado em Python, fixtures limpas, execucao headless rapida. |
-| Empacotamento nativo (release) | `PyInstaller` (extra opcional `packaging`) | >= 6.10 | Gera bundle nativo leve (~25-35 MB) para Windows x64 (`.exe`) e macOS ARM64/x86_64 (`.app`) usando `packaging/litegif.spec`. |
+| Linguagem e Toolchain | Rust (`cargo`, `rustfmt`, `clippy`) | Edition 2021 (`rustc >= 1.81`, local `1.100.1`) | Binario nativo unico, memoria segura sem GC, cold start instantaneo e suporte de primeira classe aos 4 alvos. |
+| Interface grafica desktop | `eframe` + `egui` (`glow`, `default_fonts`, `x11`, `wayland`) | `0.31` | 100% Rust (sem compilador C no Windows GNU), compativel com GPUs antigas (OpenGL 2.1+ / Intel HD 3000) e ideal para timeline e canvas interativo. |
+| Dialogos nativos de arquivo | `rfd` | `0.15` | Usa COM `IFileDialog` via `windows-sys` no Windows, XDG Portal/GTK no Linux e `NSSavePanel` no macOS. |
+| Imagem, quantizacao e GIF89a | `image` (`png`, `gif`), `gif`, `color_quant` | `0.25` / `0.13` / `1.1` | 100% Rust puro, leitura/escrita rapida de quadros PNG, quantizacao NeuQuant / Floyd-Steinberg e compressao LZW GIF89a. |
+| Renderizacao tipografica | `ab_glyph` + `epaint_default_fonts` (`UBUNTU_LIGHT`) | `0.2` / `0.31` | Fonte TrueType open-source embutida no binario, garantindo anotacoes de texto identicas nos 3 SOs sem depender de fontes proprietarias do sistema. |
+| Serializacao e erros | `serde`, `serde_json`, `thiserror` | `1.0` / `2.0` | Persistencia tipada e resiliente de `config.json` e `manifest.json`; erros de dominio com codigos traduziveis. |
+| Plataforma Windows | `windows-sys` (`Gdi`, `Dwm`, `WindowsAndMessaging`, `DataExchange`, `Shell`, `HiDpi`, `Globalization`) | `0.59` | Captura GDI `BitBlt`, `EnumWindows` + DWM, locale nativo e clipboard `CF_HDROP` UTF-16LE sem compilador C externo. |
+| Plataforma Linux e macOS | `xcap` + FFI `CoreGraphics` (macOS) + `wl-copy`/`xclip` (Linux) / `osascript` (macOS) | `0.0.14` | Suporte a X11 e Wayland PipeWire no Linux, CoreGraphics/ScreenCaptureKit em macOS ARM64/Intel e clipboard nativo de arquivo `.gif`. |
+| Automacao de portao e pacotes | Python 3 stdlib (`scripts/*.py`), Inno Setup 6, `dpkg-deb`/`rpmbuild`/`appimagetool`, `hdiutil` | stdlib | Orquestracao multiplataforma leve (`CARGO_BUILD_JOBS=4`) e geracao de instaladores + portables com `SHA256SUMS.txt`. |
 
-> **Nota sobre FFmpeg**: embora o notebook local tenha FFmpeg instalado, o motor padrao de GIF do LiteGif usa `Pillow` embutido para manter o app final pequeno (~25-35 MB, sem embutir ~90 MB de binario externo) e garantir comportamento identico e 100% deterministico em Windows, macOS ARM64 e macOS x86_64. A interface `GifEncoder` permite plugar um backend opcional futuramente sem quebrar o dominio.
-
-## Componentes e responsabilidades
+## Diagrama de componentes
 
 ```
-+-------------------------------------------------------------------+
-|                         UI (Tkinter / ttk)                        |
-|  MainWindow | CaptureView | AreaOverlay | RecordingBar | Editor   |
-|  TimelineCanvas | AnnotationToolbar | ExportPanel | LanguageBar   |
-+------------------------------+------------------------------------+
-                               | chama servicos / observa eventos
-+------------------------------v------------------------------------+
-|                     Core (Dominio puro)                           |
-|  SessionManager   | CaptureController  | TimelineModel (cortes)   |
-|  AnnotationModel  | FrameRenderer      | GifEncoder + Profiles    |
-|  ExportService    | SettingsStore      | I18nService              |
-+------------------------------+------------------------------------+
-                               | interfaces (Protocols)
-+------------------------------v------------------------------------+
-|                 Platform (Adaptadores por SO)                     |
-|  ScreenCapturer (mss) | WindowProvider (Win32 / CoreGraphics)     |
-|  PermissionChecker    | ClipboardAdapter (CF_HDROP / POSIX file)  |
-+-------------------------------------------------------------------+
++-----------------------------------------------------------------------+
+|                    crates/litegif-app (bin: litegif)                  |
+|  CLI (--check / --portable) | MainShell | CaptureView | AreaOverlay   |
+|  EditorView | TimelineWidget | AnnotationCanvas | QualityExportPanel  |
++-------------------+-----------------------------------+---------------+
+                    |                                   |
+                    v                                   v
++-----------------------------------+   +-------------------------------+
+|        crates/litegif-core        |   |    crates/litegif-platform    |
+|  LiteGifError | AppSettings       |<--|  ScreenCapturer               |
+|  I18nCatalog (pt-BR / en embed)   |   |  WindowProvider               |
+|  SessionManager (disk PNGs)       |   |  PermissionChecker            |
+|  TimelineState (trim/cuts/undo)   |   |  ClipboardAdapter             |
+|  AnnotationStore (text/arrow/rect)|   |  RecordingController (~15fps) |
+|  FrameRenderer (ab_glyph + shapes)|   |  cfg(windows): GDI + CF_HDROP |
+|  QualityProfile + GifEncoder      |   |  cfg(linux): xcap + uri-list  |
+|  ExportService (atomic + cache)   |   |  cfg(macos): xcap + POSIX file|
++-----------------------------------+   +-------------------------------+
 ```
 
-1. **Captura (`core/capture.py` + `platform/screen.py` + `platform/windows_os.py` + `platform/macos_os.py`)**:
-   - Modos: `area` (retangulo livre com validacao minima de 16x16 px), `window` (lista janelas visiveis com titulo e retangulo real) e `screen` (lista monitores conectados).
-   - Checa permissao de gravacao de tela antes de iniciar (`PermissionChecker`); no macOS usa `CGPreflightScreenCaptureAccess` / `CGRequestScreenCaptureAccess` e exibe orientacao clara no idioma ativo quando negada.
-   - Contagem regressiva de 3 segundos cancelavel, seguida de loop de captura em thread dedicada (`CaptureWorker`) gravando quadros numerados em pasta temporaria da sessao com timestamps reais em milissegundos (`manifest.json`), evitando acumulo em RAM.
-   - Ao clicar em **Cancelar** (na contagem ou durante gravacao), encerra a thread e apaga imediatamente a pasta temporaria.
+## Responsabilidades detalhadas
 
-2. **Editor, Linha do Tempo e Cortes (`core/timeline.py` + `ui/editor_view.py`)**:
-   - `RecordingSession` representa os quadros gravados (indice, caminho do arquivo, timestamp_ms, duracao_ms, largura, altura).
-   - `TimelineState` gerencia edicao nao destrutiva:
-     - `trim_start_ms`, `trim_end_ms` (ajuste de inicio e fim).
-     - `cut_ranges`: lista de intervalos removidos do meio (`CutRange(start_ms, end_ms)`).
-     - Pilha de historico (`undo_stack`) para **Desfazer** e acao **Restaurar original**.
-     - Regra de seguranca: bloqueia qualquer corte que deixe 0 quadros ativos ou duracao <= 0 ms, retornando `LiteGifError("error.timeline.empty")`.
-   - A pre-visualizacao carrega sob demanda com cache LRU de ate 30 quadros dimensionados para a viewport, mantendo uso de RAM baixo em 8 GB.
+1. **Configuracoes e Modo Portatil (`litegif-core::settings`)**:
+   - Ordem de resolucao de `config.json`:
+     1. `LITEGIF_CONFIG_DIR` (testes automatizados e verificacao `--check` isolada).
+     2. Modo portatil (`--portable` ou arquivo `portable.marker` ao lado do binario / `$APPIMAGE` / `.app`): grava exclusivamente em `<exe_dir>/data/config.json` sem tocar nas pastas do usuario no SO (RNF-07).
+     3. Modo instalado padrao: `%APPDATA%\LiteGif\config.json` (Windows), `$XDG_CONFIG_HOME/litegif/config.json` ou `~/.config/litegif/config.json` (Linux) e `~/Library/Application Support/LiteGif/config.json` (macOS).
+   - Leitura resiliente (nao-regressao `B-001`): bytes UTF-8 invalidos, JSON truncado ou `schema_version` divergente retornam `AppSettings` padrao com o idioma detectado do SO sem panic. Escrita sempre atomica via `.json.tmp` + `rename`.
 
-3. **Anotacoes (`core/annotations.py` + `core/renderer.py`)**:
-   - Tipos suportados na v1: `text`, `arrow` e `rect`.
-   - Coordenadas em pixels da gravacao original (`x`, `y`, `x2`, `y2`), com `color` (hex), `stroke_width`, `text`, `font_size`, `full_gif: bool`, `start_ms`, `end_ms`.
-   - Regras de validacao: anotacao `text` com texto vazio ou apenas espacos e rejeitada/descartada (nunca cria elemento vazio quebrado).
-   - `FrameRenderer` renderiza as anotacoes ativas em cada quadro via `PIL.ImageDraw` na exportacao, mantendo fidelidade visual com o `tk.Canvas` da pre-visualizacao.
+2. **Internacionalizacao (`litegif-core::i18n`)**:
+   - Catalogos `locales/pt-BR.json` e `locales/en.json` embutidos em tempo de compilacao (`include_str!`) com validacao de paridade 100% de chaves (101+ chaves), textos nao vazios e placeholders `{...}` equivalentes (RNF-06).
+   - Deteccao automatica na primeira abertura (`pt*` -> `pt-BR`; demais -> `en`) e troca em tempo real na UI.
 
-4. **Geracao e Otimizacao de GIF Leve (`core/gif_encoder.py` + `core/profiles.py`)**:
-   - Tres perfis simples com parametros claros:
+3. **Sessoes Temporarias e Captura (`litegif-core::session` + `litegif-platform::recording`)**:
+   - Cada gravacao cria `<temp>/litegif-session-<id>/` contendo `frames/000001.png`... e `manifest.json` com timestamps e duracoes reais em milissegundos, mantendo consumo de RAM baixo em maquinas de 8 GB (RNF-04).
+   - Limpeza automatica de sessoes orfas na abertura (validando prefixo `litegif-session-` dentro de `temp_dir()` sem seguir symlinks) e remocao imediata ao cancelar gravacao, descartar no editor ou fechar o app.
+   - `RecordingController` executa contagem regressiva cancelavel de 3 s seguida de captura em thread dedicada (~15 FPS) comunicando estado via canais/atomicos para a UI.
 
-| Perfil | Escala padrao | Largura maxima | FPS alvo | Paleta max | Dithering | Deduplicacao |
+4. **Linha do Tempo, Cortes e Anotacoes (`litegif-core::timeline` + `annotations` + `renderer`)**:
+   - `TimelineState`: `trim_start_ms`, `trim_end_ms`, `cut_ranges` ordenados e mesclados quando adjacentes/sobrepostos, pilha `undo` e `restore_original`. Bloqueia cortes que zerem os quadros ativos (`error.timeline.empty`).
+   - `AnnotationStore`: tipos `Text`, `Arrow`, `Rect`, paleta de 6 cores (`#EF4444`, `#EAB308`, `#22C55E`, `#3B82F6`, `#FFFFFF`, `#000000`), intervalo `[start_ms, end_ms]` ou `full_gif`. Rejeita texto em branco, rejeita `NaN`/`Inf` (ref. `B-007`) e normaliza coordenadas invertidas no redimensionamento (ref. `B-010`).
+   - `FrameRenderer`: rasteriza retangulos com espessura proporcional, setas vetoriais com cabeca triangular preenchida e textos com contorno de alto contraste usando `UBUNTU_LIGHT` (`ab_glyph`).
+
+5. **Perfis de Qualidade, Codificador GIF89a e Exportacao (`litegif-core::profiles` + `gif_encoder` + `export_service`)**:
+
+| Perfil | Escala padrao | Largura max | FPS padrao | Paleta max | Dithering | Deduplicacao (MAE) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `light` (Leve) | 60% | 800 px | 8 fps | 64 cores | `NONE` (otima compressao LZW em UI) | Tolerancia leve (MAE <= 2.5) |
-| `balanced` (Equilibrado) | 80% | 1080 px | 12 fps | 128 cores | `NONE` | Tolerancia minima (MAE <= 0.8) |
-| `high` (Alta) | 100% | Original | 15 fps | 256 cores | `FLOYDSTEINBERG` | Apenas identicos (MAE == 0) |
+| `Light` (Leve) | 60% | 800 px | 8 fps | 64 cores | Sem dither (NeuQuant) | `MAE <= 2.5` |
+| `Balanced` (Equilibrado) | 80% | 1080 px | 12 fps | 128 cores | Sem dither (NeuQuant) | `MAE <= 0.8` |
+| `High` (Alta) | 100% | Original | 15 fps | 256 cores | Floyd-Steinberg | `MAE == 0.0` |
 
-   - Ajustes basicos opcionais: taxa de quadros (`5`, `8`, `10`, `12`, `15` fps) e escala (`50%`, `75%`, `100%`).
-   - Pipeline de exportacao:
-     1. Filtra quadros ativos conforme `TimelineState`.
-     2. Reamostra para o FPS escolhido preservando duracao real.
-     3. Aplica redimensionamento (`LANCZOS`) mantendo proporcao (dimensao minima 16 px).
-     4. Renderiza anotacoes ativas naquele timestamp.
-     5. Funde quadros consecutivos iguais/quase-iguais somando suas duracoes (grande reducao em gravacoes de tela).
-     6. Quantiza cada quadro com paleta adaptativa (`MEDIANCUT`/`FASTOCTREE`) respeitando `max_colors` e `dither`.
-     7. Salva GIF animado com `save_all=True, optimize=True, loop=0, disposal=2` em arquivo temporario atomico.
-   - **Cancelamento seguro**: o codificador verifica `threading.Event` (`cancel_event`) a cada quadro; ao cancelar, interrompe o loop imediatamente, remove arquivo parcial e retorna estado cancelado sem travar a UI.
-   - **Tamanho exibido**: exibe estimativa rapida ao alterar perfil/ajustes e atualiza para o tamanho exato em bytes/KB/MB ao gerar (com cache por assinatura do estado de edicao+perfil para reutilizar entre Salvar e Copiar).
-
-5. **Salvar e Copiar para Area de Transferencia (`core/export_service.py` + `platform/clipboard.py`)**:
-   - **Salvar GIF**: escrita atomica (gera em `.tmp` e substitui), tratando `PermissionError` e `OSError` (disco cheio, pasta somente leitura) sem fechar o app, exibindo erro claro traduzido e permitindo escolher outro local. Persiste `last_save_dir` em `config.json`.
-   - **Copiar GIF**:
-     - Windows: `ctypes` nativo (`user32` / `kernel32`) gravando estrutura `DROPFILES` em formato `CF_HDROP` (UTF-16LE), permitindo `Ctrl+V` como arquivo `.gif` em Explorer, Teams, Slack, Discord e documentos.
-     - macOS: `osascript` chamado com `shell=False` e caminho passado via `argv` (`set the clipboard to (POSIX file (item 1 of argv))`), permitindo `Cmd+V` no Finder, Slack, Messages e navegadores.
-     - O arquivo copiado permanece em `<session_dir>/clipboard.gif` ate o fechamento do app (quando toda a pasta temporaria e apagada).
-
-6. **Internacionalizacao (`core/i18n.py` + `i18n/locales/*.json`)**:
-   - Arquivos `pt-BR.json` e `en.json` em UTF-8 com chaves hierarquicas planas.
-   - Primeira abertura: detecta locale do SO (`pt*` -> `pt-BR`; demais -> `en`).
-   - Troca manual atualiza o `I18nService`, notifica todos os observadores da UI em tempo real e salva em `config.json`.
-
-## Dados e armazenamento local
-
-O aplicativo nao possui banco de dados nem comunicacao de rede. Todos os dados sao locais:
-
-1. **Configuracoes do usuario (`config.json`)**:
-   - Windows: `%APPDATA%\LiteGif\config.json`
-   - macOS: `~/Library/Application Support/LiteGif/config.json`
-   - Testes/sobrescrita: variavel de ambiente `LITEGIF_CONFIG_DIR`.
-   - Esquema:
-     ```json
-     {
-       "schema_version": 1,
-       "language": "pt-BR",
-       "last_save_dir": "",
-       "last_profile": "balanced"
-     }
-     ```
-2. **Sessao temporaria de gravacao (`<temp>/litegif-session-<id>/`)**:
-   - `manifest.json`: metadados da captura (`width`, `height`, `created_at`, lista de `{index, file, timestamp_ms, duration_ms}`).
-   - `frames/000001.png`, ...: quadros individuais em disco (evita consumo excessivo de RAM).
-   - `export_cache.gif` / `clipboard.gif`: artefato gerado para exibicao de tamanho exato e copia rapida.
-   - Politica de limpeza: removida automaticamente ao cancelar gravacao, descartar no editor, iniciar nova gravacao ou encerrar o aplicativo (`atexit` + fechamento de janela). Na inicializacao, remove pastas `litegif-session-*` orfas de execucoes anteriores encerradas abruptamente.
-
-## Seguranca e privacidade
-
-- **100% offline**: zero chamadas HTTP, zero telemetria, zero contas ou tokens.
-- **Validacao de entrada**: dimensoes de area (`>= 16x16`), intervalos de tempo dentro `[0, duracao]`, texto de anotacao nao vazio, caminhos validados.
-- **Sem shell injection**: chamadas externas no macOS (`osascript`) usam obrigatoriamente lista de argumentos (`shell=False`) e passagem de caminho por `argv`, nunca interpolacao de string.
-- **Permissoes minimas**: somente captura sob acao explicita da pessoa usuaria; leitura/escrita apenas na pasta temporaria propria, `config.json` e destino escolhido ao salvar.
+   - Overrides opcionais de FPS (`5, 8, 10, 12, 15`) e escala (`50%, 75%, 100%`).
+   - Cancelamento cooperativo imediato via `Arc<AtomicBool>` removendo `.tmp` parcial.
+   - `ExportService`: cache por hash deterministico do estado (`timeline + anotacoes + perfil/overrides`), escrita atomica preservando pontos intermediarios no nome do arquivo (`demo.v1` -> `demo.v1.gif`, ref. `B-014`), conversao de qualquer falha de `create_dir_all`/escrita em `LiteGifError("error.save.failed", ...)` (ref. `B-015`) e manutencao de `<session_dir>/clipboard.gif` vivo ate o fim da sessao.
 
 ## Estrutura de pastas
 
 ```
 litegif/
+├── .cargo/
+│   └── config.toml               # [build] jobs = 4 (protecao para 8 GB de RAM)
+├── .github/
+│   └── workflows/                # CI (Linux/Win/macOS) e Release (4 alvos: instaladores + portables)
+├── crates/
+│   ├── litegif-core/
+│   │   ├── Cargo.toml
+│   │   ├── locales/
+│   │   │   ├── pt-BR.json        # Catalogo PT-BR (101+ chaves)
+│   │   │   └── en.json           # Catalogo EN (101+ chaves)
+│   │   ├── src/                  # Dominio puro (errors, models, settings, i18n, session, timeline, ...)
+│   │   └── tests/                # Testes de integracao e aceitacao do dominio
+│   ├── litegif-platform/
+│   │   ├── Cargo.toml
+│   │   └── src/                  # Contratos, RecordingController e adaptadores Win/Linux/macOS
+│   └── litegif-app/
+│       ├── Cargo.toml
+│       └── src/                  # Binario litegif (egui/eframe + modo headless --check)
 ├── docs/
 │   ├── visao.md
 │   ├── requisitos.md
 │   ├── arquitetura.md
-│   └── decisoes/
-│       ├── 001-stack-python-tkinter-pillow-mss.md
-│       ├── 002-armazenamento-sessao-disco-e-limpeza.md
-│       ├── 003-pipeline-otimizacao-gif-leve.md
-│       ├── 004-adaptadores-plataforma-captura-e-clipboard.md
-│       ├── 005-internacionalizacao-dinamica-ptbr-en.md
-│       └── 006-estrategia-build-portao-e-empacotamento-macos.md
+│   ├── instalacao.md             # Criado/atualizado em H-015 (PT-BR e EN)
+│   └── decisoes/                 # ADRs 001..010
 ├── equipe/
-│   ├── projeto.json
-│   ├── backlog.json
+│   ├── projeto.json              # Comandos do portao via scripts/cargo_gate.py
+│   ├── backlog.json              # Historias H-001..H-015 e historico de bugs
 │   ├── notas.md
 │   ├── portao/
 │   ├── revisoes/
 │   └── qa/
-├── src/
-│   └── litegif/
-│       ├── __init__.py
-│       ├── __main__.py
-│       ├── app.py                # Ponto de entrada GUI e --check headless
-│       ├── core/
-│       │   ├── __init__.py
-│       │   ├── errors.py         # Excecoes de dominio com codigos traduziveis
-│       │   ├── models.py         # Dataclasses de dominio
-│       │   ├── settings.py       # Leitura/escrita de config.json
-│       │   ├── i18n.py           # Servico de traducao pt-BR / en
-│       │   ├── session.py        # Gerenciamento de pasta temporaria e limpeza
-│       │   ├── capture.py        # Controlador de gravacao (contagem, worker, cancel)
-│       │   ├── timeline.py       # Cortes (trim + meio), desfazer e restaurar
-│       │   ├── annotations.py    # Gestao e validacao de anotacoes
-│       │   ├── renderer.py       # Desenho de anotacoes em quadros (Pillow)
-│       │   ├── profiles.py       # Perfis Leve / Equilibrado / Alta e overrides
-│       │   ├── gif_encoder.py    # Otimizacao, deduplicacao, quantizacao, cancelamento
-│       │   └── export_service.py # Orquestra gerar, estimar, salvar atomico e copiar
-│       ├── platform/
-│       │   ├── __init__.py
-│       │   ├── contracts.py      # Protocols para captura, janelas, permissao, clipboard
-│       │   ├── screen.py         # Captura com mss
-│       │   ├── windows_os.py     # Win32 EnumWindows + CF_HDROP clipboard
-│       │   ├── macos_os.py       # CoreGraphics janelas/permissoes + osascript clipboard
-│       │   └── factory.py        # Selecao do adaptador conforme sys.platform
-│       ├── ui/
-│       │   ├── __init__.py
-│       │   ├── theme.py          # Estilo ttk leve e consistente (Win/macOS)
-│       │   ├── main_window.py    # Janela principal, seletor de idioma e navegacao
-│       │   ├── capture_view.py   # Selecao de modo (area/janela/tela) e gravacao
-│       │   ├── area_overlay.py   # Overlay para arrastar retangulo de area recortada
-│       │   ├── editor_view.py    # Pre-visualizacao, timeline, anotacoes e exportacao
-│       │   └── widgets.py        # Controles reutilizaveis (timeline canvas, tooltips)
-│       └── i18n/
-│           └── locales/
-│               ├── pt-BR.json
-│               └── en.json
-├── tests/
-│   ├── conftest.py
-│   ├── test_smoke.py
-│   └── test_i18n.py
 ├── packaging/
-│   └── litegif.spec              # Especificacao PyInstaller (Windows x64 e macOS)
+│   ├── assets/                   # litegif.png, litegif.ico, litegif.icns
+│   ├── linux/                    # litegif.desktop e metadados Linux (H-015)
+│   ├── macos/                    # Info.plist template (H-015)
+│   └── windows/
+│       └── litegif.iss           # Script Inno Setup 6 por usuario (PT-BR/EN)
 ├── scripts/
-│   ├── setup_env.py              # Cria .venv e instala dependencias (Win/macOS)
-│   ├── run_venv.py               # Executa comandos no Python da .venv (Win/macOS)
-│   ├── build_check.py            # Verificacao rapida de build do portao (dev/qa)
-│   └── build_bundle.py           # Empacotamento nativo de release via PyInstaller
-├── pyproject.toml
+│   ├── cargo_gate.py             # Runner multiplataforma do portao (CARGO_BUILD_JOBS=4)
+│   ├── generate_icons.py         # Gerador deterministico de icones PNG/ICO/ICNS
+│   ├── checksums.py              # Geracao e verificacao de SHA256SUMS.txt
+│   └── package_*.py              # Empacotamento Windows, Linux e macOS (H-015)
+├── Cargo.toml
+├── Cargo.lock
 ├── README.md
 └── CHANGELOG.md
 ```
 
-## Padroes de codigo e testes
+## Padroes de codigo, seguranca e qualidade
 
-- **Estilo e formatacao**: PEP 8 validado por `ruff` (`line-length = 100`, target `py312`, regras `E`, `F`, `I`, `B`, `UP`, `W`).
-- **Nomenclatura**: modulos e funcoes em `snake_case`, classes e `Protocol`/`dataclass` em `PascalCase`, constantes em `UPPER_SNAKE_CASE`. Codigo em ingles tecnico; textos exibidos ao usuario exclusivamente nos arquivos `pt-BR.json` e `en.json` (nunca strings hardcoded na UI).
-- **Tipagem**: type hints obrigatorios em funcoes publicas e modelos (`from __future__ import annotations`).
-- **Tratamento de erro**: excecoes especificas de dominio herdando de `LiteGifError(code, details)` em `core/errors.py`. A camada `ui/` converte `code` em mensagem localizada via `I18nService` — nenhuma excecao de IO/SO deve derrubar o app silenciosamente.
-- **Logs**: `logging` padrao do Python (`INFO` por padrao, configuravel por `LITEGIF_LOG_LEVEL`), sem gravar conteudo de tela ou dados sensiveis em log.
-- **Testes**:
-  - Regras de dominio testadas de forma rapida e deterministica em `tests/` (sem depender de monitor fisico, rede ou janela aberta).
-  - Adaptadores de SO (`platform/`) testados via mocks de chamadas de sistema (`ctypes`/`subprocess`) e testes de contrato.
-  - RNF-03 (GIF leve <= 50% do perfil Alta) e RNF-06 (paridade 100% `pt-BR`/`en`) validados automaticamente no `pytest`.
+- **Formatacao e Lint**: `cargo fmt --all -- --check` e `cargo clippy --workspace --all-targets -- -D warnings` obrigatorios no portao.
+- **Zero `unwrap`/`expect` em I/O e entrada de usuario**: todas as operacoes de disco, JSON, captura, janelas e clipboard retornam `litegif_core::errors::Result<T>` com codigos traduziveis.
+- **Seguranca de FFI e Subprocessos**:
+  - Blocos `unsafe` restritos a `crates/litegif-platform` (Win32 / CoreGraphics), sempre acompanhados de comentario `// SAFETY:` explicando invariantes de ponteiro, tamanho de buffer e liberacao RAII de handles (`ReleaseDC`, `DeleteDC`, `DeleteObject`, `CloseClipboard`).
+  - Subprocessos (`osascript`, `wl-copy`, `xclip`) chamados exclusivamente via `std::process::Command::new(prog).arg(...)` (nunca `sh -c` ou interpolacao de caminho em script).
+- **Restricao de Hardware (8 GB RAM)**: nunca rodar builds Cargo concorrentes; manter `CARGO_BUILD_JOBS=4` sempre ativo.
 
-## Como rodar, testar e buildar
+## Como rodar, testar e empacotar
 
-### Ambiente local (Windows e macOS)
+### Desenvolvimento e Portao de Qualidade
 
 ```powershell
-# 1. Instalar ambiente virtual (.venv) e dependencias de desenvolvimento
-python scripts/setup_env.py
+# Garantir cargo no PATH da sessao PowerShell (se necessario)
+$env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"
 
-# 2. Rodar o aplicativo
-python scripts/run_venv.py -m litegif
+# Etapas individuais via runner do portao (aplica CARGO_BUILD_JOBS=4 automaticamente)
+python scripts/cargo_gate.py instalar
+python scripts/cargo_gate.py lint
+python scripts/cargo_gate.py teste
+python scripts/cargo_gate.py build
+python scripts/cargo_gate.py aceitacao
 
-# 3. Rodar os comandos do portao (lint, teste e build de verificacao)
-python scripts/run_venv.py -m ruff check src tests scripts
-python scripts/run_venv.py -m pytest -q
-python scripts/run_venv.py scripts/build_check.py
+# Executar o aplicativo desktop localmente
+cargo run -p litegif-app --bin litegif
+
+# Executar verificacao headless (inclusive em modo portatil)
+cargo run -p litegif-app --bin litegif -- --check --portable
+
+# Rodar o portao oficial da EquipeDev
+python C:\Users\XPS\Documents\EquipeDev\ferramentas\devtool.py portao litegif --etapa dev
 ```
 
-### Empacotamento nativo para distribuicao (Release)
+### Empacotamento de Release (Instaladores + Portables — H-015)
 
-- **Windows x64** (executavel local):
-  ```powershell
-  python scripts/run_venv.py -m pip install -e ".[packaging]"
-  python scripts/run_venv.py scripts/build_bundle.py
-  # Saida: dist/LiteGif/LiteGif.exe
-  ```
-- **macOS Apple Silicon (`arm64`) e Intel (`x86_64`)**:
-  - Por restricao nativa de binarios Mach-O e frameworks Tcl/Tk do macOS, o pacote `.app` nao pode ser compilado a partir do Windows.
-  - O mesmo comando `python3 scripts/build_bundle.py` gera `dist/LiteGif.app` nativamente quando executado em macOS `arm64` e macOS `x86_64` (usando Python 3.12 oficial Universal2), seja em um Mac local ou em runners gratuitos de GitHub Actions (`macos-14` para ARM64 e `macos-13`/`macos-15-intel` para Intel x86_64) caso a pessoa autorize no futuro.
-
-### Instaladores nativos e automacao de release (v0.2.0 — RF-11, ADR-007)
-
-Para distribuir o LiteGif sem exigir Python instalado, a camada de empacotamento e separada do portao leve (`scripts/build_check.py`, que continua rodando em < 5 s no notebook de 8 GB):
-
-- **Icones reproduziveis (`scripts/generate_icons.py`)**: gera `packaging/assets/litegif.png` (1024x1024), `litegif.ico` (16..256 px) e `litegif.icns` via Pillow, garantindo fonte versionavel e deterministica.
-- **Windows x64 (`H-009`)**:
-  - `scripts/build_bundle.py` + `packaging/litegif.spec`: gera `dist/LiteGif/LiteGif.exe` com icone, versao de `litegif.__version__` e traducoes PT-BR/EN embutidas, executando smoke test `--check` isolado.
-  - `packaging/windows/litegif.iss` + `scripts/build_windows_installer.py`: compila via Inno Setup 6 (`ISCC.exe`) o instalador `dist/release/LiteGif-<versao>-windows-x64-setup.exe` (`PrivilegesRequired=lowest`, multiligue PT-BR/EN, atalho Menu Iniciar e desinstalador limpo), empacota `dist/release/LiteGif-<versao>-windows-x64-portable.zip` e gera `dist/release/SHA256SUMS.txt` (`scripts/checksums.py`).
-  - `scripts/verify_windows_installer.py`: instala silenciosamente o `.exe` em pasta temporaria (`/VERYSILENT /DIR=<tmp>`), roda `<tmp>\LiteGif.exe --check`, desinstala silenciosamente e valida ausencia de lixo residual.
-- **macOS ARM64 / Intel x86_64 e CI (`H-010`)**:
-  - `packaging/litegif.spec` (bloco `darwin`) + `scripts/build_macos_dmg.py`: gera `dist/LiteGif.app` (com `litegif.icns`, `CFBundleShortVersionString`, `CFBundleVersion`, `NSHighResolutionCapable` e `NSScreenCaptureUsageDescription`), valida `--check` e `Info.plist`, e empacota `dist/release/LiteGif-<versao>-macos-<arch>.dmg` arrastavel para `/Applications` via `hdiutil create -format UDZO` + `SHA256SUMS.txt`.
-  - `.github/workflows/release-installers.yml`: workflow disparado por `workflow_dispatch` ou tag `v*` gerando os 4 artefatos (`windows-x64-setup.exe`, `windows-x64-portable.zip`, `macos-arm64.dmg`, `macos-x86_64.dmg`) e `SHA256SUMS.txt` consolidado.
-  - `docs/instalacao.md`: guia em PT-BR e EN cobrindo abertura inicial sem assinatura paga (SmartScreen no Windows e Gatekeeper/Gravacao de Tela no macOS), verificacao de checksum SHA-256 e geracao local de `.dmg` em um Mac.
+- **Windows x64**: `python scripts/package_windows.py` -> gera `setup.exe` (Inno Setup 6) + `portable.zip` (`litegif.exe` + `portable.marker`) + verificacao silenciosa de instalacao/desinstalacao.
+- **Linux x64**: `python3 scripts/package_linux.py` -> gera `.deb`, `.rpm`, `.AppImage` e `portable.tar.gz`.
+- **macOS (`aarch64-apple-darwin` e `x86_64-apple-darwin`)**: `python3 scripts/package_macos.py --arch <arm64|x64>` -> gera `.dmg` arrastavel para `/Applications` e `portable.zip` com `LiteGif.app`.
+- **Checksums**: `python scripts/checksums.py` -> gera e valida `SHA256SUMS.txt`.

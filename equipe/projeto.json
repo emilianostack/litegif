@@ -1,14 +1,14 @@
 {
   "nome": "LiteGif",
   "criado_em": "2026-11-28 18:48",
-  "fase": "arquitetura",
-  "versao": "0.1.0",
+  "fase": "execucao",
+  "versao": "0.3.0",
   "comandos": {
-    "instalar": "python scripts/setup_env.py",
-    "lint": "python scripts/run_venv.py -m ruff check src tests scripts",
-    "teste": "python scripts/run_venv.py -m pytest -q",
-    "build": "python scripts/run_venv.py scripts/build_check.py",
-    "aceitacao": "python scripts/run_venv.py -m pytest -q tests/acceptance"
+    "instalar": "python scripts/cargo_gate.py instalar",
+    "lint": "python scripts/cargo_gate.py lint",
+    "teste": "python scripts/cargo_gate.py teste",
+    "build": "python scripts/cargo_gate.py build",
+    "aceitacao": "python scripts/cargo_gate.py aceitacao"
   },
   "pasta_comandos": ".",
   "timeout_min": 30

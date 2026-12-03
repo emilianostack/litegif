@@ -1,0 +1,20 @@
+[package]
+name = "litegif-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+default-run = "litegif"
+description = "Desktop application binary (egui/eframe) for LiteGif."
+
+[[bin]]
+name = "litegif"
+path = "src/main.rs"
+
+[dependencies]
+eframe.workspace = true
+egui.workspace = true
+litegif-core.workspace = true
+litegif-platform.workspace = true
+rfd.workspace = true

@@ -1,0 +1,21 @@
+[package]
+name = "litegif-platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Cross-platform native screen capture, window enumeration, permissions, and file clipboard adapters for LiteGif."
+
+[dependencies]
+image.workspace = true
+litegif-core.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+xcap.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+xcap.workspace = true
