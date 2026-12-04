@@ -1850,7 +1850,7 @@
         "H-012",
         "H-013"
       ],
-      "status": "em_dev",
+      "status": "em_revisao",
       "tarefas": [
         {
           "id": "T1",
@@ -1890,6 +1890,13 @@
           "quando": "2026-12-03 14:36",
           "de": "detalhada",
           "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-03 22:09",
+          "de": "em_dev",
+          "para": "em_revisao",
           "agente": "Desenvolvedor",
           "nota": ""
         }
