@@ -1850,32 +1850,32 @@
         "H-012",
         "H-013"
       ],
-      "status": "detalhada",
+      "status": "em_dev",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Implementar FrameCache LRU (ate 30 quadros) e PlaybackController (loop, play/pause, seek sobre TimelineState e pausa automatica imediata ao falhar leitura de quadro emitindo error.editor.frame_load_failed ref. B-004) em crates/litegif-core/src/playback.rs + expandir litegif --check [--portable] + testes unitarios",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar AppShell (barra bilingue PT-BR/EN em tempo real, banner de erro reativo sem residuo apos minimizar ref. B-002 e limpeza de sessao no on_exit) e CaptureView + AreaOverlay multi-monitor (Area, Janela e Tela inteira sem duplicar resolucao ref. B-003, Esc/clique direito e barra de gravacao) em crates/litegif-app/src/ui/",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Implementar EditorView e TimelineWidget customizado em crates/litegif-app/src/ui/timeline_widget.rs (pre-visualizacao fluida, alcas de trim, Shift+arraste preservando ancora mesmo se soltar Shift antes do mouse ref. B-005, Desfazer, Restaurar, Descartar com confirmacao e bloqueio com 0 quadros ref. B-006)",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Implementar canvas interativo e painel de anotacoes em crates/litegif-app/src/ui/editor_view.rs (criar/selecionar/mover/redimensionar texto, seta e retangulo, 6 cores, intervalo preservando checkbox e campos editaveis em erro de range ref. B-008, limpeza ao descarregar sessao ref. B-009 e bloqueio com 0 quadros ref. B-011)",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T5",
           "descricao": "Implementar QualityExportPanel em crates/litegif-app/src/ui/export_panel.rs (perfis Leve/Equilibrado/Alta, overrides FPS/escala, progresso em thread com cancelamento, invalidacao do tamanho gerado apos editar cortes/anotacoes ref. B-012, bloqueio com 0 quadros ref. B-013, dialogo rfd com last_save_dir e Copiar GIF) + testes de estado de UI",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -1885,6 +1885,13 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        },
+        {
+          "quando": "2026-12-03 14:36",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
         }
       ]
     },

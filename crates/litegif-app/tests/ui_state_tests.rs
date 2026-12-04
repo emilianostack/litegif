@@ -1,0 +1,669 @@
+use std::env;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use litegif_app::state::{
+    AppState, CanvasDragMode, CaptureModeChoice, SavePathPicker, ScreenMode, TimelineMoveAction,
+};
+use litegif_app::ui::LiteGifApp;
+use litegif_core::errors::Result;
+use litegif_core::i18n::I18nService;
+use litegif_core::models::{CaptureRect, Language, QualityProfileId};
+use litegif_core::session::{RecordingSession, SessionManager};
+use litegif_core::settings::{SettingsStore, PORTABLE_MARKER_NAME};
+use litegif_core::RgbaImage;
+use litegif_platform::{
+    ClipboardAdapter, MonitorInfo, PermissionChecker, RecordingConfig, RecordingController,
+    ScreenCapturer, WindowInfo, WindowProvider,
+};
+
+static TEST_SEQ: AtomicU64 = AtomicU64::new(1);
+
+struct UiSandbox {
+    root: PathBuf,
+}
+
+impl UiSandbox {
+    fn new(tag: &str) -> Self {
+        let pid = std::process::id();
+        let seq = TEST_SEQ.fetch_add(1, Ordering::Relaxed);
+        let root = env::temp_dir().join(format!("litegif-ui-test-{tag}-{pid}-{seq}"));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).expect("create ui sandbox");
+        Self { root }
+    }
+
+    fn path(&self) -> &Path {
+        &self.root
+    }
+}
+
+impl Drop for UiSandbox {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.root);
+    }
+}
+
+struct MockCapturer {
+    monitors: Vec<MonitorInfo>,
+}
+
+impl ScreenCapturer for MockCapturer {
+    fn list_monitors(&self) -> Result<Vec<MonitorInfo>> {
+        Ok(self.monitors.clone())
+    }
+
+    fn capture_rect(&mut self, rect: CaptureRect) -> Result<RgbaImage> {
+        let w = rect.width.max(16);
+        let h = rect.height.max(16);
+        let mut img = RgbaImage::new(w, h);
+        for (x, y, px) in img.enumerate_pixels_mut() {
+            *px = [(x % 255) as u8, (y % 255) as u8, 120, 255].into();
+        }
+        Ok(img)
+    }
+}
+
+struct MockWindows {
+    windows: Vec<WindowInfo>,
+}
+
+impl WindowProvider for MockWindows {
+    fn list_windows(&self) -> Result<Vec<WindowInfo>> {
+        Ok(self.windows.clone())
+    }
+
+    fn window_rect(&self, window_id: u64) -> Result<CaptureRect> {
+        self.windows
+            .iter()
+            .find(|w| w.id == window_id)
+            .map(|w| w.rect)
+            .ok_or_else(|| litegif_core::errors::LiteGifError::new("error.capture.failed", "gone"))
+    }
+}
+
+struct AllowPermissions;
+
+impl PermissionChecker for AllowPermissions {
+    fn has_screen_recording_permission(&self) -> bool {
+        true
+    }
+}
+
+#[derive(Default, Clone)]
+struct SpyClipboard {
+    copied_paths: Arc<Mutex<Vec<PathBuf>>>,
+}
+
+impl ClipboardAdapter for SpyClipboard {
+    fn copy_gif_file(&self, gif_path: &Path) -> Result<()> {
+        assert!(
+            gif_path.is_file(),
+            "staged clipboard.gif must exist on disk"
+        );
+        self.copied_paths
+            .lock()
+            .unwrap()
+            .push(gif_path.to_path_buf());
+        Ok(())
+    }
+}
+
+type PickerCalls = Arc<Mutex<Vec<(String, Option<PathBuf>, String)>>>;
+
+#[derive(Default, Clone)]
+struct SpySavePicker {
+    chosen_return: Option<PathBuf>,
+    captured_calls: PickerCalls,
+}
+
+impl SavePathPicker for SpySavePicker {
+    fn pick_save_gif_path(
+        &mut self,
+        dialog_title: &str,
+        initial_dir: Option<&Path>,
+        suggested_filename: &str,
+    ) -> Option<PathBuf> {
+        self.captured_calls.lock().unwrap().push((
+            dialog_title.to_owned(),
+            initial_dir.map(Path::to_path_buf),
+            suggested_filename.to_owned(),
+        ));
+        self.chosen_return.clone()
+    }
+}
+
+fn build_test_app(sb: &UiSandbox, lang: Language) -> (AppState, SpyClipboard, PickerCalls) {
+    let cfg_path = sb.path().join("config").join("config.json");
+    let store = SettingsStore::from_file(cfg_path, true);
+    let settings = store.load_or_default(lang);
+    let catalog = I18nService::embedded(settings.language).expect("embedded catalog");
+
+    let monitors = vec![
+        MonitorInfo {
+            id: 1,
+            name: "Primary Display".into(),
+            rect: CaptureRect {
+                x: 0,
+                y: 0,
+                width: 1920,
+                height: 1080,
+            },
+            is_primary: true,
+            scale_factor_milli: 1000,
+        },
+        MonitorInfo {
+            id: 2,
+            name: "Left Display".into(),
+            rect: CaptureRect {
+                x: -1920,
+                y: 0,
+                width: 1920,
+                height: 1080,
+            },
+            is_primary: false,
+            scale_factor_milli: 1000,
+        },
+    ];
+    let windows = vec![WindowInfo {
+        id: 101,
+        title: "Editor Code".into(),
+        rect: CaptureRect {
+            x: 100,
+            y: 100,
+            width: 800,
+            height: 600,
+        },
+    }];
+
+    let session_mgr = SessionManager::new(sb.path().join("sessions")).expect("session mgr");
+    let fast_cfg = RecordingConfig::default()
+        .with_countdown(0, Duration::from_millis(1))
+        .with_frame_interval(Duration::from_millis(10));
+    let rec_ctrl = RecordingController::new(
+        Box::new(MockCapturer { monitors }),
+        Box::new(MockWindows { windows }),
+        Box::new(AllowPermissions),
+        session_mgr,
+    )
+    .with_config(fast_cfg);
+
+    let spy_clip = SpyClipboard::default();
+    let picker_calls = Arc::new(Mutex::new(Vec::new()));
+    let spy_picker = SpySavePicker {
+        chosen_return: None,
+        captured_calls: Arc::clone(&picker_calls),
+    };
+
+    let mut state = AppState::with_dependencies(
+        catalog,
+        store,
+        settings,
+        rec_ctrl,
+        Box::new(spy_clip.clone()),
+        Box::new(spy_picker),
+    );
+    state.refresh_capture_sources();
+    (state, spy_clip, picker_calls)
+}
+
+fn create_populated_session(sb: &UiSandbox, frames: usize, step_ms: u64) -> RecordingSession {
+    let mgr = SessionManager::new(sb.path().join("sessions"))
+        .expect("mgr")
+        .with_default_frame_ms(step_ms);
+    let mut s = mgr.create_session().expect("create session");
+    for idx in 0..frames {
+        let mut img = RgbaImage::new(120, 80);
+        for px in img.pixels_mut() {
+            *px = [((idx * 35) % 255) as u8, 90, 180, 255].into();
+        }
+        s.add_frame(&img, (idx as u64) * step_ms)
+            .expect("add frame");
+    }
+    if frames > 0 {
+        s.finalize().expect("finalize");
+    }
+    s
+}
+
+#[test]
+fn cli_check_and_portable_check_succeed_headlessly_without_window() {
+    let sb = UiSandbox::new("cli-check");
+    let bin = env!("CARGO_BIN_EXE_litegif");
+
+    let out_std = Command::new(bin)
+        .arg("--check")
+        .env("LITEGIF_CONFIG_DIR", sb.path().join("std_cfg"))
+        .output()
+        .expect("execute litegif --check");
+    assert!(out_std.status.success());
+    let stdout_std = String::from_utf8_lossy(&out_std.stdout);
+    assert!(
+        stdout_std.contains("LiteGif 0.3.0 check OK (lang="),
+        "unexpected stdout: {stdout_std}"
+    );
+    assert!(stdout_std.contains("portable=false)"));
+
+    // Portable flag without env override
+    let usb_dir = sb.path().join("usb_portable");
+    fs::create_dir_all(&usb_dir).unwrap();
+    fs::write(usb_dir.join(PORTABLE_MARKER_NAME), b"").unwrap();
+    let out_port = Command::new(bin)
+        .args(["--portable", "--check"])
+        .env_remove("LITEGIF_CONFIG_DIR")
+        .output()
+        .expect("execute litegif --portable --check");
+    assert!(out_port.status.success());
+    let stdout_port = String::from_utf8_lossy(&out_port.stdout);
+    assert!(stdout_port.contains("LiteGif 0.3.0 check OK"));
+    assert!(stdout_port.contains("portable=true)"));
+}
+
+#[test]
+fn live_language_switch_b002_minimized_clear_error_and_b003_no_duplicate_resolution() {
+    let sb = UiSandbox::new("b002-b003-lang");
+    let (mut state, _, _) = build_test_app(&sb, Language::PtBr);
+
+    // Trigger no-target error in PT-BR
+    let err = state.start_recording().unwrap_err();
+    assert_eq!(err.code(), "error.capture.no_target");
+    let pt_banner = state.rendered_error().expect("active error in PT-BR");
+    let pt_status = state.rendered_status();
+    assert!(pt_banner.contains("Selecione uma área"));
+    assert_eq!(pt_status, "Pronto para gravar");
+
+    // Switch live to English: persists to SettingsStore and retranslates banner + status immediately
+    state.set_language(Language::En);
+    let en_banner = state.rendered_error().expect("active error in EN");
+    let en_status = state.rendered_status();
+    assert!(en_banner.contains("Select an area"));
+    assert_eq!(en_status, "Ready to record");
+    assert_eq!(
+        state
+            .settings_store
+            .load_or_default(Language::PtBr)
+            .language,
+        Language::En
+    );
+
+    // Ref. B-002: clear_error() while minimized MUST clear banner state unconditionally
+    state.window_minimized = true;
+    state.clear_error();
+    assert!(state.active_error.is_none());
+    state.window_minimized = false;
+    assert!(state.rendered_error().is_none());
+
+    // Render full egui frame after un-minimizing to verify zero residual Close button / error panel
+    let mut app = LiteGifApp::new(state);
+    let egui_ctx = egui::Context::default();
+    let _ = egui_ctx.run(egui::RawInput::default(), |ctx| {
+        app.render_ui(ctx);
+    });
+    assert!(app.state.rendered_error().is_none());
+
+    // Ref. B-003: Screen mode target summary MUST NOT duplicate resolution in parentheses!
+    app.state.set_capture_mode(CaptureModeChoice::Screen);
+    app.state.set_language(Language::PtBr);
+    let summary_pt = app.state.rendered_target_summary();
+    assert_eq!(
+        summary_pt,
+        "Alvo pronto: Monitor 1 — Principal (1920 x 1080 px)"
+    );
+    assert_eq!(summary_pt.matches("1920").count(), 1);
+    assert!(!summary_pt.contains("(1920x1080)"));
+
+    app.state.set_language(Language::En);
+    let summary_en = app.state.rendered_target_summary();
+    assert_eq!(
+        summary_en,
+        "Target ready: Monitor 1 — Primary (1920 x 1080 px)"
+    );
+    assert_eq!(summary_en.matches("1920").count(), 1);
+}
+
+#[test]
+fn area_overlay_multi_monitor_negative_coords_validation_and_cancel_preserve_previous() {
+    let sb = UiSandbox::new("overlay-multimon");
+    let (mut state, _, _) = build_test_app(&sb, Language::PtBr);
+
+    let initial_valid = CaptureRect {
+        x: 50,
+        y: 60,
+        width: 200,
+        height: 150,
+    };
+    state.confirm_area_selection(initial_valid).expect("valid");
+    assert_eq!(state.selected_area, Some(initial_valid));
+
+    // Virtual desktop spans [-1920..1920] x [0..1080] -> width 3840, x = -1920
+    let bounds = state.open_area_overlay().expect("open overlay");
+    assert_eq!(bounds.x, -1920);
+    assert_eq!(bounds.width, 3840);
+    assert!(state.area_overlay.is_open);
+
+    // Cancel via Esc/right-click preserves previous area
+    state.area_overlay.begin_drag(-500, 100);
+    state.area_overlay.update_drag(-200, 300);
+    state.cancel_area_overlay();
+    assert!(!state.area_overlay.is_open);
+    assert_eq!(state.selected_area, Some(initial_valid));
+
+    // Dragging < 16x16 rejects with error.area.too_small and preserves previous area
+    state.open_area_overlay().unwrap();
+    state.area_overlay.begin_drag(-100, 20);
+    state.area_overlay.update_drag(-90, 28); // 10x8 (< 16x16)
+    let tiny = state.area_overlay.finish_drag().unwrap();
+    let err = state.confirm_area_selection(tiny).unwrap_err();
+    assert_eq!(err.code(), "error.area.too_small");
+    assert_eq!(state.selected_area, Some(initial_valid));
+    assert!(state.rendered_error().unwrap().contains("16x16"));
+
+    // Valid negative-monitor selection succeeds
+    state.open_area_overlay().unwrap();
+    state.area_overlay.begin_drag(-800, 40);
+    state.area_overlay.update_drag(-480, 280);
+    let neg_rect = state.area_overlay.finish_drag().unwrap();
+    let confirmed = state.confirm_area_selection(neg_rect).expect("confirm");
+    assert_eq!(confirmed.x, -800);
+    assert_eq!(confirmed.width, 320);
+    assert_eq!(confirmed.height, 240);
+    assert!(state.rendered_error().is_none());
+}
+
+#[test]
+fn b005_timeline_shift_drag_keeps_extending_selection_even_after_releasing_shift() {
+    let sb = UiSandbox::new("b005-shift-drag");
+    let (mut state, _, _) = build_test_app(&sb, Language::PtBr);
+    let session = create_populated_session(&sb, 6, 100);
+    state.load_session(session);
+
+    // Press mouse on timeline at 120 ms WITH Shift held
+    let initial = state.timeline_interaction.begin_track_press(120, true);
+    assert_eq!(initial, TimelineMoveAction::SelectRange(120, 120));
+
+    // Drag to 260 ms WITH Shift still held
+    let step1 = state.timeline_interaction.update_pointer_move(260, true);
+    assert_eq!(step1, TimelineMoveAction::SelectRange(120, 260));
+
+    // Release Shift BEFORE releasing mouse button, then drag further to 440 ms!
+    let step2 = state.timeline_interaction.update_pointer_move(440, false);
+    assert_eq!(
+        step2,
+        TimelineMoveAction::SelectRange(120, 440),
+        "B-005: selection must keep extending from anchor even if Shift was released mid-drag"
+    );
+
+    // Drag left past anchor (to 40 ms) still without Shift -> normalizes [40, 120]
+    let step3 = state.timeline_interaction.update_pointer_move(40, false);
+    assert_eq!(step3, TimelineMoveAction::SelectRange(40, 120));
+
+    state.timeline_interaction.end_pointer_up();
+    assert_eq!(
+        state.timeline_interaction.update_pointer_move(300, false),
+        TimelineMoveAction::None
+    );
+}
+
+#[test]
+fn b006_b011_b013_zero_frame_session_disables_cuts_annotations_and_export() {
+    let sb = UiSandbox::new("zero-frames-guards");
+    let (mut state, _, _) = build_test_app(&sb, Language::PtBr);
+
+    // Unfinalized 0-frame session loaded into Editor
+    let empty_session = create_populated_session(&sb, 0, 67);
+    state.load_session(empty_session);
+    assert_eq!(state.screen, ScreenMode::Editor);
+    assert_eq!(state.session_frame_count(), 0);
+
+    // Ref. B-006, B-011, B-013 capability flags
+    assert!(!state.can_edit_cuts(), "B-006: cuts disabled on 0 frames");
+    assert!(
+        !state.can_add_annotations(),
+        "B-011: annotations disabled on 0 frames"
+    );
+    assert!(
+        !state.can_export_gif(),
+        "B-013: export actions disabled on 0 frames"
+    );
+
+    assert!(state.remove_selected_cut().is_err());
+    assert!(!state.undo_cut());
+    assert!(!state.restore_original_cuts());
+    assert!(state.add_text_annotation().is_err());
+    assert!(state.add_arrow_annotation().is_err());
+    assert!(state.add_rect_annotation().is_err());
+    assert!(state.start_generate_gif().is_err());
+    assert!(state.start_save_gif().is_err());
+    assert!(state.start_copy_gif().is_err());
+
+    // Render EditorView headlessly with 0 frames to ensure zero panics
+    let mut app = LiteGifApp::new(state);
+    let egui_ctx = egui::Context::default();
+    let _ = egui_ctx.run(egui::RawInput::default(), |ctx| {
+        app.render_ui(ctx);
+    });
+}
+
+#[test]
+fn b008_b009_b010_annotations_preserve_invalid_range_draft_and_scrub_on_unload() {
+    let sb = UiSandbox::new("b008-b009-b010");
+    let (mut state, _, _) = build_test_app(&sb, Language::PtBr);
+    let session = create_populated_session(&sb, 5, 100);
+    let session_dir = session.root_dir().to_path_buf();
+    state.load_session(session);
+
+    state.ann_draft.text_input = "Aviso!".to_owned();
+    let created = state.add_text_annotation().expect("create text");
+    assert_eq!(state.selected_annotation_id, Some(created.id));
+
+    // Ref. B-010: inverted resize coordinates normalize `x <= x2` and `y <= y2`
+    let resized = state
+        .resize_annotation(created.id, (100, 70, 15, 10))
+        .expect("resize inverted");
+    assert!(resized.x <= resized.x2 && resized.y <= resized.y2);
+
+    let arrow = state.add_arrow_annotation().expect("create arrow");
+    let resized_arrow = state
+        .resize_annotation(arrow.id, (95, 65, 20, 15))
+        .expect("resize arrow inverted");
+    assert!(resized_arrow.x <= resized_arrow.x2 && resized_arrow.y <= resized_arrow.y2);
+    let (p1, p2) = resized_arrow.arrow_points();
+    assert!(p1.0 > p2.0 && p1.1 > p2.1);
+
+    // Ref. B-008: uncheck `full_gif`, type invalid ranges (`start > end`, `NaN`, `-1`), click Apply
+    for (bad_start, bad_end) in [
+        ("4.5", "1.2"),
+        ("-1.0", "2.0"),
+        ("NaN", "2.0"),
+        ("0.5", "inf"),
+    ] {
+        state.ann_draft.full_gif = false;
+        state.ann_draft.start_secs = bad_start.to_owned();
+        state.ann_draft.end_secs = bad_end.to_owned();
+
+        let err = state
+            .apply_selected_annotation()
+            .expect_err("invalid range must fail");
+        assert_eq!(err.code(), "error.annotation.invalid_range");
+        assert!(
+            !state.ann_draft.full_gif,
+            "B-008: full_gif checkbox must remain unchecked after range error"
+        );
+        assert_eq!(
+            state.ann_draft.start_secs, bad_start,
+            "B-008: start input must keep user text for correction"
+        );
+        assert_eq!(
+            state.ann_draft.end_secs, bad_end,
+            "B-008: end input must keep user text for correction"
+        );
+    }
+
+    // Correct the range -> succeeds!
+    state.ann_draft.start_secs = "0,10".to_owned();
+    state.ann_draft.end_secs = "0.40".to_owned();
+    let applied = state.apply_selected_annotation().expect("valid range");
+    assert!(!applied.full_gif);
+    assert_eq!((applied.start_ms, applied.end_ms), (100, 400));
+    assert!(state.rendered_error().is_none());
+
+    // Simulate active canvas drag, then discard/unload session (Ref. B-009)
+    state.canvas_drag = CanvasDragMode::Moving {
+        id: arrow.id,
+        last_px: (30, 30),
+    };
+    state.discard_current_session().expect("discard session");
+
+    assert_eq!(state.screen, ScreenMode::Capture);
+    assert!(
+        !session_dir.exists(),
+        "temporary session dir must be deleted"
+    );
+    assert!(state.annotations.is_empty());
+    assert_eq!(state.selected_annotation_id, None);
+    assert_eq!(state.ann_draft.text_input, "");
+    assert_eq!(state.ann_draft.start_secs, "");
+    assert_eq!(state.ann_draft.end_secs, "");
+    assert!(state.ann_draft.full_gif);
+    assert_eq!(state.canvas_drag, CanvasDragMode::None);
+}
+
+#[test]
+fn b012_export_worker_save_copy_and_size_invalidation_on_effective_edits_only() {
+    let sb = UiSandbox::new("b012-export-flow");
+    let (mut state, spy_clip, _) = build_test_app(&sb, Language::PtBr);
+
+    // Record end-to-end via RecordingController -> stop -> EditorView
+    state.set_capture_mode(CaptureModeChoice::Window);
+    state.start_recording().expect("start recording");
+    std::thread::sleep(Duration::from_millis(45));
+    state.stop_recording().expect("stop recording");
+    assert_eq!(state.screen, ScreenMode::Editor);
+    assert!(state.session_frame_count() >= 1);
+
+    // Render full EditorView frame in egui::Context::run
+    {
+        let egui_ctx = egui::Context::default();
+        let mut cache = litegif_app::ui::editor_view::EditorUiCache::default();
+        let _ = egui_ctx.run(egui::RawInput::default(), |ctx| {
+            egui::CentralPanel::default().show(ctx, |ui| {
+                litegif_app::ui::editor_view::show_editor_view(ctx, ui, &mut state, &mut cache);
+            });
+        });
+    }
+
+    // Initially shows "Tamanho estimado: ~..."
+    assert!(state
+        .rendered_size_label()
+        .starts_with("Tamanho estimado: ~"));
+
+    // 1. Generate GIF asynchronously -> transitions to "Tamanho gerado: ..."
+    state.start_generate_gif().expect("start generate");
+    assert!(state.wait_export_job());
+    assert!(state.last_generated_size_bytes.is_some());
+    assert!(state.rendered_size_label().starts_with("Tamanho gerado: "));
+
+    // Validation failure (empty cut selection) MUST NOT invalidate generated size (B-012)
+    assert!(state.remove_selected_cut().is_err());
+    assert!(
+        state.last_generated_size_bytes.is_some(),
+        "B-012: validation errors that do not mutate state must keep generated size"
+    );
+
+    // Effective annotation creation MUST invalidate generated size -> back to estimated!
+    let rect_ann = state.add_rect_annotation().expect("add rect");
+    assert!(
+        state.last_generated_size_bytes.is_none(),
+        "B-012: adding annotation must invalidate generated size"
+    );
+    assert!(state
+        .rendered_size_label()
+        .starts_with("Tamanho estimado: ~"));
+
+    // Regenerate -> validation error on annotation range (`start > end`) keeps generated size,
+    // while moving the annotation invalidates it!
+    state.start_generate_gif().unwrap();
+    state.wait_export_job();
+    assert!(state.last_generated_size_bytes.is_some());
+
+    state.ann_draft.full_gif = false;
+    state.ann_draft.start_secs = "3.0".into();
+    state.ann_draft.end_secs = "1.0".into();
+    assert!(state.apply_selected_annotation().is_err());
+    assert!(state.last_generated_size_bytes.is_some());
+
+    state.move_annotation_by(rect_ann.id, 8, 6).unwrap();
+    assert!(state.last_generated_size_bytes.is_none());
+
+    // Regenerate -> changing quality profile invalidates generated size!
+    state.start_generate_gif().unwrap();
+    state.wait_export_job();
+    assert!(state.last_generated_size_bytes.is_some());
+    state.set_quality_profile(QualityProfileId::Light);
+    assert!(state.last_generated_size_bytes.is_none());
+
+    // 2. Save GIF via injected SavePathPicker verifying initial_dir & `litegif-<session_id>.gif`
+    let prev_dir = sb.path().join("previous_exports");
+    fs::create_dir_all(&prev_dir).unwrap();
+    state.settings.last_save_dir = prev_dir.to_string_lossy().into_owned();
+
+    let new_export_dir = sb.path().join("saved_gifs");
+    let target_gif = new_export_dir.join("demo.v1"); // tests B-014 `.gif` preservation too!
+    let save_calls = Arc::new(Mutex::new(Vec::new()));
+    state.set_save_picker(Box::new(SpySavePicker {
+        chosen_return: Some(target_gif),
+        captured_calls: Arc::clone(&save_calls),
+    }));
+
+    let session_id = state.session.as_ref().unwrap().session_id().to_owned();
+    assert!(state.start_save_gif().expect("start save"));
+    assert!(state.wait_export_job());
+
+    {
+        let calls = save_calls.lock().unwrap();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].1.as_deref(), Some(prev_dir.as_path()));
+        assert_eq!(calls[0].2, format!("litegif-{session_id}.gif"));
+    }
+    assert!(new_export_dir.join("demo.v1.gif").is_file());
+    assert_eq!(
+        Path::new(&state.settings.last_save_dir),
+        new_export_dir.as_path()
+    );
+    assert!(state.rendered_status().contains("demo.v1.gif"));
+
+    // 3. Copy GIF stages `clipboard.gif` and invokes ClipboardAdapter
+    state.start_copy_gif().expect("start copy");
+    assert!(state.wait_export_job());
+    let copied = spy_clip.copied_paths.lock().unwrap();
+    assert_eq!(copied.len(), 1);
+    assert!(copied[0].ends_with("clipboard.gif"));
+    assert!(state.rendered_status().contains("transferência"));
+}
+
+#[test]
+fn b004_ui_tick_playback_auto_pauses_and_displays_banner_when_frame_missing() {
+    let sb = UiSandbox::new("b004-ui-tick");
+    let (mut state, _, _) = build_test_app(&sb, Language::PtBr);
+    let session = create_populated_session(&sb, 3, 80);
+    let frame1_png = session.frame_path(1).unwrap();
+    state.load_session(session);
+    assert!(state.playback.is_playing());
+
+    // Delete frame 1 on disk while playing
+    fs::remove_file(&frame1_png).unwrap();
+    state.tick_playback(90);
+
+    assert!(
+        !state.playback.is_playing(),
+        "B-004: UI playback must auto-pause immediately on missing frame"
+    );
+    assert_eq!(
+        state.active_error.as_ref().map(|e| e.key),
+        Some("error.editor.frame_load_failed")
+    );
+}

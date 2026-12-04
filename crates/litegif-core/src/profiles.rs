@@ -20,6 +20,12 @@ pub struct QualityProfile {
 }
 
 impl QualityProfile {
+    pub const ALL: [Self; 3] = [
+        Self::for_id(QualityProfileId::Light),
+        Self::for_id(QualityProfileId::Balanced),
+        Self::for_id(QualityProfileId::High),
+    ];
+
     pub const fn for_id(id: QualityProfileId) -> Self {
         match id {
             QualityProfileId::Light => Self {
