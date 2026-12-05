@@ -1,20 +1,22 @@
-# ADR-001: Escolha da stack Python 3.12 + Tkinter/ttk + Pillow + mss
+# ADR-001: Choosing the Python 3.12 + Tkinter/ttk + Pillow + mss stack
 
-## Contexto
+## Context
 
-O LiteGif precisa rodar nativamente em Windows (x64) e macOS (Apple Silicon ARM64 e Intel x86_64), funcionar 100% offline, iniciar em ate 3 segundos, ser leve no consumo de recursos e gerar GIFs leves. A maquina da equipe e um Dell XPS L502X (Windows 10, 7,9 GB RAM) que ja possui Python 3.12.10, Tkinter, Pillow 13.0.0 e Git instalados, e nao possui Rust, .NET, compiladores C/C++ nem SDKs pesados. Alem disso, instalacoes grandes ou ferramentas pagas exigem aprovacao previa.
+LiteGif needs to run natively on Windows (x64) and macOS (Apple Silicon ARM64 and Intel x86_64), work 100% offline, start in at most 3 seconds, use few resources and produce lightweight GIFs. The team machine is a Dell XPS L502X (Windows 10, 7.9 GB RAM) that already has Python 3.12.10, Tkinter, Pillow 13.0.0 and Git installed, and has no Rust, .NET, C/C++ compilers or heavy SDKs. Large installs or paid tools also require prior approval.
 
-## Decisao
+## Decision
 
-Adotar **Python 3.12 + Tkinter (`ttk` e `tk.Canvas`) + `Pillow` + `mss`**, com `ruff` para lint e `pytest` para testes em ambiente virtual local (`.venv`).
+Adopt **Python 3.12 + Tkinter (`ttk` and `tk.Canvas`) + `Pillow` + `mss`**, with `ruff` for lint and `pytest` for tests in a local virtual environment (`.venv`).
 
-## Alternativas consideradas
+## Alternatives considered
 
-1. **Tauri (Rust + Web)**: gera executaveis muito leves, mas exige instalar Rust toolchain e MSVC C++ Build Tools (~5-6 GB) no Windows, alem de depender de WebView e crates nativos para captura/clipboard. Rejeitada pelo peso de instalacao e complexidade para o MVP.
-2. **Electron (Node.js + Chromium)**: facilita UI web, mas consome 250-500 MB de RAM em execucao, gera instaladores de 150-250 MB (contrariando a proposta de leveza) e exige modulos nativos ou binarios extras para captura de janela e clipboard de arquivo. Rejeitada.
-3. **Python + PySide6 (Qt 6)**: otima qualidade visual e clipboard nativo, porem `PySide6` exige ~150-200 MB de download (~450 MB instalados) e gera pacotes finais de 100-150 MB, sendo mais pesado no notebook de 8 GB. Rejeitada para o MVP (pode ser reconsiderada na v2 se a pessoa desejar).
+1. **Tauri (Rust + Web)**: produces very small executables, but requires installing the Rust toolchain and the MSVC C++ Build Tools (~5–6 GB) on Windows, plus WebView and native crates for capture/clipboard. Rejected because of the install weight and the complexity for the MVP.
+2. **Electron (Node.js + Chromium)**: makes a web UI easy, but uses 250–500 MB of RAM at runtime, produces 150–250 MB installers (contradicting the lightweight goal) and needs native modules or extra binaries for window capture and file clipboard. Rejected.
+3. **Python + PySide6 (Qt 6)**: great visual quality and a native clipboard, but `PySide6` is a ~150–200 MB download (~450 MB installed) and yields 100–150 MB packages, heavier on the 8 GB laptop. Rejected for the MVP (could be reconsidered in v2 if the user wants).
 
-## Consequencias
+## Consequences
 
-- **Positivas**: abertura em < 0,5 s; consumo tipico de 40-70 MB de RAM; dependencias totais de desenvolvimento e runtime ~16 MB; 100% gratuito e offline; logica de dominio totalmente testavel em Python puro; pacote final leve (~25-35 MB).
-- **Negativas / cuidados**: interface `ttk` exige cuidado de tema e espacamento (`ui/theme.py`) para ficar limpa e agradavel em Windows e macOS; adaptadores de janelas, permissoes e clipboard precisam ser escritos por SO (`platform/`), mantendo contratos claros e testaveis.
+- **Positive**: startup in < 0.5 s; typical RAM use of 40–70 MB; total development and runtime dependencies ~16 MB; 100% free and offline; domain logic fully testable in pure Python; small final package (~25–35 MB).
+- **Negative / caveats**: the `ttk` UI needs care with theme and spacing (`ui/theme.py`) to look clean on Windows and macOS; window, permission and clipboard adapters have to be written per OS (`platform/`), keeping clear, testable contracts.
+
+> Superseded by [ADR-008](008-reescrita-rust-workspace-egui-multiplataforma.md) (native Rust rewrite).

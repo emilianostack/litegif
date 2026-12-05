@@ -1,27 +1,29 @@
-# ADR-005: Internacionalizacao dinamica em JSON (pt-BR e en)
+# ADR-005: Dynamic JSON internationalization (pt-BR and en)
 
-## Contexto
+## Context
 
-O aplicativo deve oferecer 100% da interface em Portugues (Brasil) e Ingles (RF-08), detectar automaticamente o idioma do sistema na primeira abertura (fallback para Ingles), permitir troca imediata sem reiniciar e garantir paridade completa de chaves via teste automatizado (RNF-06).
+The app must offer 100% of the interface in Portuguese (Brazil) and English (RF-08), detect the system language on first launch (falling back to English), switch immediately without restarting and guarantee full key parity through an automated test (RNF-06).
 
-## Decisao
+## Decision
 
-Armazenar todas as strings da interface em arquivos JSON UTF-8 versionados no pacote:
+Keep every interface string in UTF-8 JSON files versioned inside the package:
 - `src/litegif/i18n/locales/pt-BR.json`
 - `src/litegif/i18n/locales/en.json`
 
-Criar `I18nService` em `src/litegif/core/i18n.py` com:
-- `detect_system_language()` -> retorna `"pt-BR"` se o locale do sistema comecar com `pt`, senao `"en"`.
-- `t(key, **params)` -> retorna string interpolada (com fallback seguro para `en` se algo falhar em runtime).
-- `set_language(lang)` -> atualiza idioma ativo, salva em `SettingsStore` e notifica todos os observadores da UI (`retranslate()`) para atualizar rotulos, menus, tooltips e mensagens imediatamente sem reiniciar.
-- Teste automatizado `tests/test_i18n.py` verificando que `pt-BR.json` e `en.json` tem exatamente o mesmo conjunto de chaves, sem valores vazios e com os mesmos placeholders `{...}`.
+Create an `I18nService` in `src/litegif/core/i18n.py` with:
+- `detect_system_language()` -> returns `"pt-BR"` if the system locale starts with `pt`, otherwise `"en"`.
+- `t(key, **params)` -> returns the interpolated string (with a safe fallback to `en` if anything fails at runtime).
+- `set_language(lang)` -> updates the active language, saves it in `SettingsStore` and notifies every UI observer (`retranslate()`) to update labels, menus, tooltips and messages immediately, without restarting.
+- An automated test `tests/test_i18n.py` checking that `pt-BR.json` and `en.json` have exactly the same set of keys, no empty values and the same `{...}` placeholders.
 
-## Alternativas consideradas
+## Alternatives considered
 
-1. **`gettext` (`.po`/`.mo`)**: exige passo extra de compilacao de arquivos `.mo` e tooling adicional no Windows. Desnecessario para 2 idiomas e ~100 strings. Rejeitada.
-2. **Dicionarios inline em codigo Python**: mistura traducao com logica e dificulta revisao de texto. Rejeitada.
+1. **`gettext` (`.po`/`.mo`)**: needs an extra step to compile `.mo` files and more tooling on Windows. Unnecessary for 2 languages and ~100 strings. Rejected.
+2. **Inline dictionaries in Python code**: mixes translation with logic and makes reviewing text harder. Rejected.
 
-## Consequencias
+## Consequences
 
-- **Positivas**: edicao simples em UTF-8, zero etapa de compilacao, troca instantanea em runtime e verificacao automatica de 100% de paridade no portao de qualidade.
-- **Negativas / cuidados**: toda nova tela ou mensagem de erro deve cadastrar sua chave nos dois arquivos antes de passar pelo `pytest`.
+- **Positive**: simple UTF-8 editing, no compile step, instant switching at runtime and automatic 100% parity checks in the quality gate.
+- **Negative / caveats**: every new screen or error message must add its key to both files before `pytest` passes.
+
+> The catalogs were kept and embedded in the Rust binary (`litegif-core::i18n`).

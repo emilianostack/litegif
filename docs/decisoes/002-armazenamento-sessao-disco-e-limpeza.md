@@ -1,23 +1,25 @@
-# ADR-002: Armazenamento de quadros temporarios em disco por sessao
+# ADR-002: Storing temporary frames on disk per session
 
-## Contexto
+## Context
 
-Uma gravacao de tela de 30 segundos em 15 fps gera 450 quadros. Em resolucao Full HD RGBA (~8 MB por quadro descomprimido), manter todos os quadros na memoria RAM consumiria mais de 3,5 GB — inviavel em um notebook de 8 GB de RAM e contrario ao requisito RNF-04 (aplicativo leve e zero arquivos temporarios orfaos).
+A 30-second screen recording at 15 fps produces 450 frames. At Full HD RGBA (~8 MB per uncompressed frame), keeping every frame in RAM would take more than 3.5 GB — impossible on an 8 GB laptop and against requirement RNF-04 (lightweight app and zero orphaned temporary files).
 
-## Decisao
+## Decision
 
-Armazenar cada sessao de gravacao em um diretorio temporario proprio (`<temp>/litegif-session-<uuid>/`) contendo:
-- `frames/000001.png`, `000002.png`, ... (compressao rapida PNG nivel 1 durante gravacao).
-- `manifest.json` com metadados da sessao e lista de quadros (`index`, `file`, `timestamp_ms`, `duration_ms`).
+Store each recording session in its own temporary folder (`<temp>/litegif-session-<uuid>/`) containing:
+- `frames/000001.png`, `000002.png`, ... (fast PNG compression, level 1, while recording).
+- `manifest.json` with session metadata and the frame list (`index`, `file`, `timestamp_ms`, `duration_ms`).
 
-Na tela de edicao, a pre-visualizacao carrega quadros sob demanda usando um pequeno cache LRU (ate 30 quadros dimensionados para o canvas). A limpeza da pasta da sessao e garantida em quatro momentos: cancelar gravacao, descartar no editor, fechar o aplicativo (`WM_DELETE_WINDOW` + `atexit`) e varredura inicial de pastas orfas antigas na abertura do app.
+In the editor, the preview loads frames on demand through a small LRU cache (up to 30 frames sized for the canvas). Cleaning up the session folder is guaranteed at four points: cancelling a recording, discarding in the editor, closing the app (`WM_DELETE_WINDOW` + `atexit`) and an initial sweep of old orphaned folders when the app starts.
 
-## Alternativas consideradas
+## Alternatives considered
 
-1. **Manter todos os quadros em RAM**: simples de programar, mas explode memoria em gravacoes maiores que 10-15 segundos em telas Full HD/Retina. Rejeitada.
-2. **Gravar video temporario MP4 via FFmpeg**: exige embutir binario FFmpeg (~90 MB) em todos os pacotes e complica acesso aleatorio exato por quadro na linha do tempo. Rejeitada para o MVP.
+1. **Keep every frame in RAM**: simple to write, but memory explodes on recordings longer than 10–15 seconds on Full HD/Retina screens. Rejected.
+2. **Record a temporary MP4 via FFmpeg**: requires bundling an FFmpeg binary (~90 MB) in every package and complicates exact per-frame random access on the timeline. Rejected for the MVP.
 
-## Consequencias
+## Consequences
 
-- **Positivas**: uso de RAM estavel (< 120 MB mesmo em gravacoes longas); acesso instantaneo a qualquer quadro no scrubbing da linha do tempo; edicao 100% nao destrutiva (desfazer/restaurar sem regravar).
-- **Negativas / cuidados**: requer espaco temporario em disco durante a edicao e tratamento de erro de disco cheio (`OSError`), alem de testes automatizados garantindo zero arquivos orfaos apos cancelar/descartar/fechar.
+- **Positive**: stable RAM use (< 120 MB even on long recordings); instant access to any frame while scrubbing the timeline; 100% non-destructive editing (undo/restore without re-recording).
+- **Negative / caveats**: needs temporary disk space while editing and handling of disk-full errors (`OSError`), plus automated tests guaranteeing zero orphaned files after cancelling/discarding/closing.
+
+> The principles carried over to the Rust edition (`litegif-core::session`).

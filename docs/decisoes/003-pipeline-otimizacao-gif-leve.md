@@ -1,27 +1,29 @@
-# ADR-003: Pipeline de geracao e otimizacao de GIF leve em Pillow
+# ADR-003: Lightweight GIF generation and optimization pipeline in Pillow
 
-## Contexto
+## Context
 
-O diferencial central do LiteGif e gerar arquivos GIF leves mantendo boa legibilidade de telas e interfaces (RF-06, RNF-03: perfil Leve com tamanho <= 50% do perfil Alta), operando 100% offline em Windows e macOS (ARM64/Intel) sem depender de servicos externos nem inflar o instalador.
+LiteGif's key differentiator is producing light GIF files while keeping screens and interfaces readable (RF-06, RNF-03: the Light profile at <= 50% the size of the High profile), working 100% offline on Windows and macOS (ARM64/Intel) without external services and without bloating the installer.
 
-## Decisao
+## Decision
 
-Implementar o motor `GifEncoder` sobre **Pillow (`PIL`)** com pipeline em etapas deterministicas e cancelamento cooperativo (`threading.Event`):
-1. **Selecao de quadros ativos** a partir do `TimelineState` (respeitando trim e trechos removidos).
-2. **Reamostragem temporal (FPS)** conforme o perfil ou ajuste manual (5 a 15 fps).
-3. **Redimensionamento proporcional (`LANCZOS`)** conforme escala/largura maxima do perfil.
-4. **Renderizacao de anotacoes** (`FrameRenderer`) apenas nos quadros dentro do intervalo da anotacao.
-5. **Deduplicacao de quadros consecutivos**: quadros identicos ou com diferenca media por pixel abaixo da tolerancia do perfil sao fundidos somando suas duracoes em milissegundos (muito eficiente em capturas de tela com pausas).
-6. **Quantizacao adaptativa de paleta** (`64` cores sem dithering no perfil **Leve**; `128` cores sem dithering no **Equilibrado**; `256` cores com `FLOYDSTEINBERG` no **Alta**).
-7. **Gravacao GIF LZW otimizada** (`save_all=True, optimize=True, loop=0, disposal=2`).
+Implement the `GifEncoder` engine on **Pillow (`PIL`)** as a pipeline of deterministic steps with cooperative cancellation (`threading.Event`):
+1. **Select the active frames** from `TimelineState` (honoring the trim and removed segments).
+2. **Temporal resampling (FPS)** per the profile or a manual override (5 to 15 fps).
+3. **Proportional resizing (`LANCZOS`)** per the profile's scale/maximum width.
+4. **Render annotations** (`FrameRenderer`) only on frames inside each annotation's range.
+5. **Deduplicate consecutive frames**: identical frames, or frames whose mean per-pixel difference is below the profile tolerance, are merged by adding up their durations in milliseconds (very effective on screen recordings with pauses).
+6. **Adaptive palette quantization** (`64` colors without dithering for **Light**; `128` colors without dithering for **Balanced**; `256` colors with `FLOYDSTEINBERG` for **High**).
+7. **Optimized LZW GIF writing** (`save_all=True, optimize=True, loop=0, disposal=2`).
 
-## Alternativas consideradas
+## Alternatives considered
 
-1. **FFmpeg embutido (`palettegen` + `paletteuse`)**: produz otima compressao, mas embutir FFmpeg aumenta o pacote em ~70-100 MB por plataforma e exige distribuir binarios separados para Windows x64, macOS arm64 e macOS x86_64 (alem de cuidados de licenca LGPL/GPL). Rejeitada como dependencia obrigatoria do MVP.
-2. **gifsicle embutido**: excelente pos-otimizador (~300 KB), porem exige compilar/distribuir binarios nativos separados por plataforma e arquitetura. Fica como melhoria opcional futura atras da mesma interface `GifEncoder`.
-3. **Pillow padrao sem deduplicacao nem controle de paleta**: gera GIFs grandes demais e nao garante RNF-03. Rejeitada.
+1. **Bundled FFmpeg (`palettegen` + `paletteuse`)**: excellent compression, but bundling FFmpeg adds ~70–100 MB per platform and requires separate binaries for Windows x64, macOS arm64 and macOS x86_64 (plus LGPL/GPL licensing care). Rejected as a mandatory MVP dependency.
+2. **Bundled gifsicle**: an excellent post-optimizer (~300 KB), but requires building/shipping separate native binaries per platform and architecture. Left as a possible future improvement behind the same `GifEncoder` interface.
+3. **Plain Pillow without deduplication or palette control**: produces GIFs that are too large and does not meet RNF-03. Rejected.
 
-## Consequencias
+## Consequences
 
-- **Positivas**: 100% embutido via Pillow (ja instalado e com wheels oficiais para Win x64, macOS arm64 e x86_64); deterministico em testes automatizados; reducao comprovada >= 50% entre perfil Alta e Leve em gravacoes de tela; cancelamento seguro entre quadros.
-- **Negativas / cuidados**: o algoritmo de diferenca de quadros e quantizacao deve ser mantido simples (Pillow/downsampled diff) para nao deixar a exportacao lenta em CPUs mais antigas como o XPS L502X.
+- **Positive**: 100% bundled via Pillow (already installed, with official wheels for Win x64, macOS arm64 and x86_64); deterministic in automated tests; a proven >= 50% reduction from High to Light on screen recordings; safe cancellation between frames.
+- **Negative / caveats**: the frame-difference and quantization algorithm must stay simple (Pillow/downsampled diff) so exports are not slow on older CPUs such as the XPS L502X.
+
+> Profiles and pipeline were ported to Rust (`litegif-core::profiles`, `gif_encoder`).

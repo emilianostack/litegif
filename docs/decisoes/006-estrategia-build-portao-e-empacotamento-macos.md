@@ -1,30 +1,30 @@
-# ADR-006: Portao de qualidade leve local e estrategia de empacotamento multiplataforma
+# ADR-006: Light local quality gate and cross-platform packaging strategy
 
-## Contexto
+## Context
 
-O projeto precisa:
-1. Rodar o portao de qualidade (`instalar`, `lint`, `teste`, `build`, `aceitacao`) com agilidade em um notebook Dell XPS L502X com 8 GB de RAM (Windows 10).
-2. Entregar pacotes nativos para **Windows x64**, **macOS Apple Silicon (ARM64)** e **macOS Intel (x86_64)** (RNF-01).
-3. Respeitar a restricao atual de nao criar repositorio remoto nem publicar sem autorizacao explicita.
+The project needs to:
+1. Run the quality gate (`instalar`, `lint`, `teste`, `build`, `aceitacao`) quickly on a Dell XPS L502X laptop with 8 GB of RAM (Windows 10).
+2. Ship native packages for **Windows x64**, **macOS Apple Silicon (ARM64)** and **macOS Intel (x86_64)** (RNF-01).
+3. Respect the constraint, at the time, of not creating a remote repository or publishing without explicit authorization.
 
-## Decisao
+## Decision
 
-Dividir o processo de build em dois niveis complementares:
-1. **Build de verificacao do portao (`scripts/build_check.py`)**: executado a cada rodada de `DT portao --etapa dev|qa|release`. Compila todo o bytecode (`compileall`), valida empacotamento dos recursos (`locales/*.json`), verifica importacao limpa do pacote e executa smoke test do entrypoint (`python -m litegif --check`). Roda em < 3 segundos e consome pouquissima RAM.
-2. **Empacotamento nativo de release (`packaging/litegif.spec` + `scripts/build_bundle.py` via PyInstaller)**:
-   - **Windows x64**: executado localmente na maquina Windows apos instalar o extra leve `pip install -e ".[packaging]"` (~3 MB), gerando `dist/LiteGif/LiteGif.exe`.
-   - **macOS ARM64 e Intel x86_64**: `PyInstaller` nao realiza cross-compile de Windows para macOS (binarios Mach-O e frameworks Tcl/Tk/CoreGraphics sao nativos do macOS). O mesmo `scripts/build_bundle.py` e `packaging/litegif.spec` geram `dist/LiteGif.app` nativamente quando executados em:
-     - um Mac Apple Silicon (`arm64`) e um Mac Intel (`x86_64`) com Python 3.12 oficial (Universal2), **ou**
-     - runners gratuitos de CI (ex.: GitHub Actions `macos-14` para ARM64 e `macos-13`/`macos-15-intel` para Intel x86_64), caso a pessoa autorize no futuro criar repositorio remoto/CI.
+Split the build process into two complementary levels:
+1. **Gate verification build (`scripts/build_check.py`)**: runs on every `devtool portao --etapa dev|qa|release`. Compiles all bytecode (`compileall`), checks that resources are packaged (`locales/*.json`), verifies the package imports cleanly and smoke-tests the entry point (`python -m litegif --check`). Runs in < 3 seconds and uses very little RAM.
+2. **Native release packaging (`packaging/litegif.spec` + `scripts/build_bundle.py` via PyInstaller)**:
+   - **Windows x64**: run locally on the Windows machine after installing the light extra `pip install -e ".[packaging]"` (~3 MB), producing `dist/LiteGif/LiteGif.exe`.
+   - **macOS ARM64 and Intel x86_64**: `PyInstaller` does not cross-compile from Windows to macOS (Mach-O binaries and the Tcl/Tk/CoreGraphics frameworks are macOS-native). The same `scripts/build_bundle.py` and `packaging/litegif.spec` produce `dist/LiteGif.app` natively when run on:
+     - an Apple Silicon Mac (`arm64`) and an Intel Mac (`x86_64`) with the official Python 3.12 (Universal2), **or**
+     - free CI runners (e.g. GitHub Actions `macos-14` for ARM64 and `macos-13`/`macos-15-intel` for Intel x86_64), if the user later authorizes a remote repository/CI.
 
-## Alternativas consideradas
+## Alternatives considered
 
-1. **Rodar PyInstaller em todo `DT portao --etapa dev`**: demorado (~30-60 s) e pesado em disco/RAM a cada pequena historia no notebook de 8 GB. Rejeitada.
-2. **Tentar cross-compile nao oficial Windows -> macOS**: fragil, nao produz `.app` valido nem frameworks Tcl/Tk assinaveis ad-hoc para Apple Silicon. Rejeitada.
+1. **Run PyInstaller on every `devtool portao --etapa dev`**: slow (~30–60 s) and heavy on disk/RAM for every small story on the 8 GB laptop. Rejected.
+2. **Try an unofficial Windows -> macOS cross-compile**: fragile, does not produce a valid `.app` nor Tcl/Tk frameworks that can be ad-hoc signed for Apple Silicon. Rejected.
 
-## Consequencias
+## Consequences
 
-- **Positivas**: ciclo de desenvolvimento e portao extremamente rapidos (< 5 s no XPS de 8 GB); especificacao unica de empacotamento pronta para Windows e macOS.
-- **Negativas / cuidados**: o Engenheiro de Release e a pessoa usuaria ficam cientes desde o inicio que a geracao fisica dos binarios `.app`/`.dmg` de macOS (ARM64 e Intel) exigira um ambiente macOS (local ou CI gratuito apos autorizacao).
+- **Positive**: an extremely fast development cycle and gate (< 5 s on the 8 GB XPS); a single packaging spec ready for Windows and macOS.
+- **Negative / caveats**: the Release Engineer and the user know from the start that physically building the macOS `.app`/`.dmg` binaries (ARM64 and Intel) requires a macOS environment (local, or free CI after authorization).
 
-> **Evolucao (v0.2.0)**: ver [ADR-007](007-instaladores-windows-macos-e-workflow-release.md) para detalhes dos instaladores nativos (Inno Setup `.exe`, portatil `.zip`, macOS `.dmg`), icones reproduziveis e workflow `.github/workflows/release-installers.yml`.
+> **Evolution (v0.2.0)**: see [ADR-007](007-instaladores-windows-macos-e-workflow-release.md) for the native installers (Inno Setup `.exe`, portable `.zip`, macOS `.dmg`), reproducible icons and the `.github/workflows/release-installers.yml` workflow. Evolved again in [ADR-010](010-instaladores-e-portables-quatro-plataformas.md) for the Rust edition.
