@@ -65,7 +65,6 @@ section{padding:56px 0;border-top:1px solid var(--line)}
 section h2{font-size:1.7rem;margin:0 0 8px;letter-spacing:-.01em}
 section .lead{color:var(--muted);margin:0 0 28px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.grid>.card:last-child:nth-child(3n+1){grid-column:1/-1}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
 .card h3{margin:0 0 6px;font-size:1.05rem}
 .card p{margin:0;color:var(--muted);font-size:.95rem}
@@ -86,10 +85,26 @@ code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-size:.
 pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:.85rem}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:.9rem}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:.85rem;font-weight:600;
+  color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:5px 12px;margin-bottom:16px}
+.badge:hover{text-decoration:underline}
+.keys{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);overflow:hidden}
+.keys th,.keys td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.keys tr:last-child td{border-bottom:0}
+.keys th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.keys td small{display:block;color:var(--muted);font-size:.85rem}
+kbd{display:inline-block;font:600 .85rem/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--text);
+  background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:5px 7px;margin:2px 1px;white-space:nowrap}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.combo{white-space:nowrap}
+.mac-inline{display:none;margin-top:4px}
 [data-lang="en"] .pt,[data-lang="pt"] .en{display:none}
 @media (max-width:860px){
   .hero{grid-template-columns:1fr;padding-top:32px}
-  .grid,.dl{grid-template-columns:1fr}
+  .grid,.dl,.notes{grid-template-columns:1fr}
+  .keys th:nth-child(3),.keys td:nth-child(3){display:none}
+  .keys .mac-inline{display:block}
   nav a{display:none}
 }
 </style>
@@ -100,6 +115,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <a class="brand" href="#"><img src="litegif.png" alt="" width="34" height="34">LiteGif</a>
     <nav>
       <a href="#recursos"><span class="pt">Recursos</span><span class="en">Features</span></a>
+      <a href="#atalhos"><span class="pt">Atalhos</span><span class="en">Shortcuts</span></a>
       <a href="#download">Download</a>
       <a href="#ia"><span class="pt">IA (MCP)</span><span class="en">AI (MCP)</span></a>
       <a href="https://github.com/emilianostack/litegif">GitHub</a>
@@ -109,13 +125,14 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
   <div class="hero">
     <div>
+      <a class="badge" href="#atalhos"><span class="pt">Novo na v0.4.0: grave com atalhos de teclado →</span><span class="en">New in v0.4.0: record with keyboard shortcuts →</span></a>
       <h1><span class="pt">GIFs leves da sua tela, em segundos.</span><span class="en">Lightweight GIFs of your screen, in seconds.</span></h1>
       <p><span class="pt">Grave uma área, uma janela ou a tela inteira, corte o que sobrou, adicione uma seta ou um texto e gere um GIF pequeno, pronto para colar no chat. Nativo, 100% offline e sem conta.</span><span class="en">Record an area, a window or the whole screen, trim the rest, add an arrow or a note and export a small GIF ready to paste into chat. Native, fully offline, no account.</span></p>
       <div class="cta">
         <a class="btn primary" id="cta-main" href="https://github.com/emilianostack/litegif/releases/latest"><span class="pt">Baixar grátis</span><span class="en">Download free</span></a>
         <a class="btn ghost" href="https://github.com/emilianostack/litegif"><span class="pt">Código-fonte</span><span class="en">Source code</span></a>
       </div>
-      <p class="small" id="ver" style="margin-top:14px">Windows · Linux · macOS (Apple Silicon &amp; Intel)</p>
+      <p class="small" id="ver" style="margin-top:14px">v0.4.0 · Windows · Linux · macOS (Apple Silicon &amp; Intel)</p>
     </div>
     <div class="mock" aria-hidden="true">
       <div class="bar"><i></i><i></i><i></i></div>
@@ -139,8 +156,34 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
       <div class="card"><div class="ico">⚡</div><h3><span class="pt">GIFs realmente leves</span><span class="en">Truly light GIFs</span></h3><p><span class="pt">Perfis Leve, Equilibrado e Alta, com estimativa de tamanho antes de gerar.</span><span class="en">Light, Balanced and High profiles, with a size estimate before export.</span></p></div>
       <div class="card"><div class="ico">⧉</div><h3><span class="pt">Salvar ou colar</span><span class="en">Save or paste</span></h3><p><span class="pt">Salve na pasta escolhida ou copie o arquivo .gif direto para a área de transferência.</span><span class="en">Save to a folder or copy the .gif file straight to the clipboard.</span></p></div>
       <div class="card"><div class="ico">⌂</div><h3><span class="pt">Privado e portátil</span><span class="en">Private and portable</span></h3><p><span class="pt">100% offline, sem conta. Versão portátil roda de um pendrive.</span><span class="en">Fully offline, no account. The portable edition runs from a USB stick.</span></p></div>
-      <div class="card"><div class="ico">⌨</div><h3><span class="pt">Atalhos globais</span><span class="en">Global shortcuts</span></h3><p><span class="pt">Com o LiteGif minimizado, Alt+Shift+1/2/3 (macOS ⌃⇧1/2/3) grava área, janela ou tela inteira. Aperte de novo para parar.</span><span class="en">With LiteGif minimized, Alt+Shift+1/2/3 (macOS ⌃⇧1/2/3) records an area, window or full screen. Press again to stop.</span></p></div>
     </div>
+  </div>
+</section>
+
+<section id="atalhos">
+  <div class="wrap">
+    <h2><span class="pt">Grave sem abrir a janela</span><span class="en">Record without opening the window</span></h2>
+    <p class="lead"><span class="pt">Deixe o LiteGif em segundo plano. Aperte o atalho uma vez para começar a gravar e de novo para parar — o editor abre com o GIF pronto para ajustar.</span><span class="en">Keep LiteGif in the background. Press a shortcut once to start recording and again to stop — the editor opens with your GIF ready to tweak.</span></p>
+    <table class="keys">
+      <thead><tr><th><span class="pt">Gravar</span><span class="en">Record</span></th><th>Windows · Linux (X11)</th><th>macOS</th></tr></thead>
+      <tbody>
+        <tr><td><strong><span class="pt">Área</span><span class="en">Area</span></strong><small><span class="pt">Selecione com o mouse; a gravação começa ao soltar.</span><span class="en">Drag to select; recording starts when you let go.</span></small></td>
+          <td><span class="combo"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd></span><span class="mac-inline small">macOS: <span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>1</kbd></span></span></td>
+          <td><span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>1</kbd></span></td></tr>
+        <tr><td><strong><span class="pt">Janela</span><span class="en">Window</span></strong><small><span class="pt">A janela que está em primeiro plano.</span><span class="en">The window in the foreground.</span></small></td>
+          <td><span class="combo"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd></span><span class="mac-inline small">macOS: <span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>2</kbd></span></span></td>
+          <td><span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>2</kbd></span></td></tr>
+        <tr><td><strong><span class="pt">Tela inteira</span><span class="en">Full screen</span></strong><small><span class="pt">O monitor onde está o cursor.</span><span class="en">The monitor under the cursor.</span></small></td>
+          <td><span class="combo"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>3</kbd></span><span class="mac-inline small">macOS: <span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>3</kbd></span></span></td>
+          <td><span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>3</kbd></span></td></tr>
+      </tbody>
+    </table>
+    <div class="notes">
+      <div class="card"><h3><span class="pt">Sem conflitos</span><span class="en">No clashes</span></h3><p><span class="pt">Escolhidos para não colidir com Win+Shift+S, AltGr do teclado ABNT2 nem com ⌘⇧3/4/5 do macOS.</span><span class="en">Chosen to avoid Win+Shift+S, AltGr on international keyboards and macOS ⌘⇧3/4/5.</span></p></div>
+      <div class="card"><h3><span class="pt">Segundo plano</span><span class="en">Background mode</span></h3><p><span class="pt">Fechar a janela mantém o LiteGif no ícone da bandeja / barra de menus. Use <code>--background</code> para iniciar minimizado.</span><span class="en">Closing the window keeps LiteGif in the tray / menu bar. Use <code>--background</code> to start minimized.</span></p></div>
+      <div class="card"><h3>Linux</h3><p><span class="pt">Funciona em sessões X11. O Wayland não permite atalhos globais para apps.</span><span class="en">Works on X11 sessions. Wayland does not allow global shortcuts for apps.</span></p></div>
+    </div>
+    <p class="small" style="margin-top:16px"><a href="https://github.com/emilianostack/litegif/blob/main/docs/atalhos.md"><span class="pt">Guia completo dos atalhos</span><span class="en">Full shortcuts guide</span></a></p>
   </div>
 </section>
 
