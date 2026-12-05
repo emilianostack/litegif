@@ -7,6 +7,7 @@ Um arquivo por decisao: `NNN-titulo.md` com Contexto, Decisao, Alternativas e Co
 - [ADR-008: Reescrita nativa em Rust com Cargo Workspace e egui/eframe multiplataforma](008-reescrita-rust-workspace-egui-multiplataforma.md)
 - [ADR-009: Adaptadores nativos de captura de tela, janelas, permissoes e clipboard de arquivo (Windows, Linux e macOS)](009-captura-e-clipboard-nativos-windows-linux-macos.md)
 - [ADR-010: Estrategia de instaladores nativos, versoes portateis e CI/CD nas quatro plataformas](010-instaladores-e-portables-quatro-plataformas.md)
+- [ADR-011: Servidor MCP embutido (`litegif mcp`) para assistentes de IA](011-servidor-mcp.md)
 
 ## Historico do Ciclo Python (`v0.1.0`..`v0.2.0` — preservado em `legacy/python-v0.2`)
 

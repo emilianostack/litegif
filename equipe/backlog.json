@@ -2210,22 +2210,22 @@
         {
           "id": "T1",
           "descricao": "Modulo crates/litegif-app/src/mcp.rs: transporte stdio JSON-RPC 2.0 (initialize com negociacao de versao, notifications/initialized, ping, tools/list, tools/call, erros -32700/-32600/-32601/-32602) e subcomando `litegif mcp` em run_from_env",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Ferramentas list_capture_targets, screenshot (PNG base64 reduzido a no maximo 1280 px), record (RecordingController sem contagem regressiva), export_gif (TimelineState + AnnotationStore + ExportService.save_gif), copy_gif_to_clipboard e discard_session, com validacao de argumentos",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Testes de integracao em crates/litegif-app/tests/mcp_tests.rs com adaptadores simulados (handshake, tools/list, gravar+exportar com cortes e anotacoes, erros) e teste ponta a ponta do binario via stdio",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Guia bilingue docs/mcp.md com configuracao do Claude Desktop/Claude Code por SO, README e ADR docs/decisoes/011-servidor-mcp.md",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
