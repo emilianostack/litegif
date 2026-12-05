@@ -77,6 +77,7 @@ def build_dmg(app: Path, out: Path) -> Path:
         stage.mkdir()
         rc.run(["ditto", app, stage / "LiteGif.app"])
         os.symlink("/Applications", stage / "Applications")
+        out.parent.mkdir(parents=True, exist_ok=True)  # hdiutil nao cria a pasta de saida
         if out.exists():
             out.unlink()
         rc.run(["hdiutil", "create", "-volname", "LiteGif", "-srcfolder", stage, "-ov",
