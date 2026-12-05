@@ -12,6 +12,7 @@ Aplicativo desktop nativo em **Rust**, ultraleve, gratuito e **100% offline** pa
 - **GIFs realmente leves**: perfis **Leve**, **Equilibrado** e **Alta** com quantizacao adaptativa, deduplicacao temporal e estimativa de tamanho.
 - **Salvar e Copiar arquivo GIF**: salva em disco ou copia o arquivo `.gif` direto para a area de transferencia do sistema (`Ctrl+V` / `Cmd+V`).
 - **Bilingue em tempo real**: Portugues (Brasil) e English embutidos no binario unico.
+- **Integracao com IA (MCP)**: `litegif mcp` expoe ferramentas para o Claude Desktop, Claude Code e outros clientes MCP listarem janelas, verem a tela, gravarem e exportarem GIFs ([docs/mcp.md](docs/mcp.md)).
 - **Modo instalado ou portatil**: instaladores nativos (`.exe`, `.deb`, `.rpm`, `.dmg`) e pacotes portateis (`.zip`, `.AppImage`, `.tar.gz` com `portable.marker` gravando configuracoes em `./data/config.json`).
 
 ## Download e instalacao
@@ -59,4 +60,5 @@ Os artefatos ficam em `dist/release/`. No GitHub Actions, `.github/workflows/ci.
 - [Requisitos](docs/requisitos.md)
 - [Arquitetura](docs/arquitetura.md)
 - [Instalacao (PT-BR/EN)](docs/instalacao.md)
+- [Servidor MCP para assistentes de IA (PT-BR/EN)](docs/mcp.md)
 - [Decisoes de arquitetura (ADRs)](docs/decisoes/README.md)

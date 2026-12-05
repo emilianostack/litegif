@@ -100,6 +100,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <nav>
       <a href="#recursos"><span class="pt">Recursos</span><span class="en">Features</span></a>
       <a href="#download">Download</a>
+      <a href="#ia"><span class="pt">IA (MCP)</span><span class="en">AI (MCP)</span></a>
       <a href="https://github.com/emilianostack/litegif">GitHub</a>
       <button class="lang" id="lang" type="button" aria-label="Language">EN</button>
     </nav>
@@ -155,6 +156,20 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   </div>
 </section>
 
+
+<section id="ia">
+  <div class="wrap">
+    <h2><span class="pt">Use com assistentes de IA</span><span class="en">Use it with AI assistants</span></h2>
+    <p class="lead"><span class="pt">O LiteGif inclui um servidor MCP: peça ao Claude ou a outro assistente para ver a tela, gravar e gerar o GIF — tudo local.</span><span class="en">LiteGif ships an MCP server: ask Claude or another assistant to look at the screen, record it and make the GIF — all local.</span></p>
+    <ol class="steps">
+      <li><span class="pt">Instale o LiteGif (ou use a versão portátil).</span><span class="en">Install LiteGif (or use the portable edition).</span></li>
+      <li><span class="pt">Adicione o servidor ao seu cliente MCP, com o caminho do executável:</span><span class="en">Add the server to your MCP client, using the executable path:</span>
+<pre>{ "mcpServers": { "litegif": { "command": "/usr/bin/litegif", "args": ["mcp"] } } }</pre>
+        <span class="small"><span class="pt">Caminhos para Windows e macOS e o uso no Claude Code:</span><span class="en">Windows/macOS paths and Claude Code usage:</span> <a href="https://github.com/emilianostack/litegif/blob/main/docs/mcp.md">docs/mcp.md</a></span></li>
+      <li><span class="pt">Peça: “grave a janela do navegador por 5 segundos, coloque uma seta no botão Salvar e copie o GIF”.</span><span class="en">Ask: “record the browser window for 5 seconds, add an arrow on the Save button and copy the GIF”.</span></li>
+    </ol>
+  </div>
+</section>
 
 <footer>
   <div class="wrap">

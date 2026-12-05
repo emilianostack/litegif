@@ -1,3 +1,4 @@
+pub mod mcp;
 pub mod state;
 pub mod ui;
 
@@ -20,6 +21,8 @@ pub struct CliOptions {
     pub check: bool,
     pub portable: bool,
     pub version: bool,
+    /// `litegif mcp`: servidor MCP via stdio (H-016).
+    pub mcp: bool,
 }
 
 impl CliOptions {
@@ -34,6 +37,7 @@ impl CliOptions {
                 "--check" => opts.check = true,
                 "--portable" => opts.portable = true,
                 "--version" | "-V" => opts.version = true,
+                "mcp" | "--mcp" => opts.mcp = true,
                 _ => {}
             }
         }
@@ -65,6 +69,10 @@ pub fn run_from_env() -> ExitCode {
         ensure_console_for_cli();
         println!("LiteGif {}", litegif_core::VERSION);
         return ExitCode::SUCCESS;
+    }
+
+    if cli.mcp {
+        return mcp::run_stdio();
     }
 
     if cli.check {

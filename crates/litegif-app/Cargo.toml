@@ -18,3 +18,5 @@ egui.workspace = true
 litegif-core.workspace = true
 litegif-platform.workspace = true
 rfd.workspace = true
+image.workspace = true
+serde_json.workspace = true

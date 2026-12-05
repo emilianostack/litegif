@@ -2,6 +2,10 @@
 
 ## [Nao lancado]
 
+### Adicionado
+- Servidor MCP embutido (`litegif mcp`) para assistentes de IA como Claude Desktop e Claude Code: listar monitores e janelas, capturar a tela, gravar e exportar GIFs com cortes e anotacoes ou copia-los para a area de transferencia, tudo local e offline (H-016).
+- Site estatico bilingue do LiteGif publicado pelo GitHub Pages.
+
 ## [0.3.0] - 2026-12-05
 
 ### Adicionado
