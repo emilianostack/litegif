@@ -18,26 +18,35 @@ stdio.
 | Linux (AppImage) | the path of the `.AppImage` (it accepts `mcp` as an argument) |
 | macOS | `/Applications/LiteGif.app/Contents/MacOS/litegif` |
 
+### Ready-made config (no path to edit)
+In LiteGif, on the capture screen, open **Use with AI (MCP)** and click **Copy Claude Desktop
+config** or **Copy Claude Code command**: the path of *this* LiteGif (installed or portable) is
+already filled in. From a terminal, `litegif --mcp-config` prints both, e.g. on Windows (PowerShell):
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" --mcp-config
+```
+
 ### Claude Desktop
-Open **Settings > Developer > Edit config** (the `claude_desktop_config.json` file) and add:
+Open **Settings > Developer > Edit config** (the `claude_desktop_config.json` file), paste the
+copied config — or, on macOS/Linux, add:
 
 ```json
 {
   "mcpServers": {
     "litegif": {
-      "command": "C:\\Users\\YOU\\AppData\\Local\\Programs\\LiteGif\\litegif.exe",
+      "command": "/Applications/LiteGif.app/Contents/MacOS/litegif",
       "args": ["mcp"]
     }
   }
 }
 ```
 
-On Linux use `"command": "/usr/bin/litegif"` and on macOS
-`"command": "/Applications/LiteGif.app/Contents/MacOS/litegif"`. Restart Claude Desktop.
+On Linux use `"command": "/usr/bin/litegif"`. Restart Claude Desktop.
 
 ### Claude Code
 ```sh
-claude mcp add litegif -- "C:\Users\YOU\AppData\Local\Programs\LiteGif\litegif.exe" mcp   # Windows
+claude mcp add litegif -- "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" mcp   # Windows (PowerShell)
 claude mcp add litegif -- /usr/bin/litegif mcp                                  # Linux
 claude mcp add litegif -- /Applications/LiteGif.app/Contents/MacOS/litegif mcp  # macOS
 claude mcp list                                                                 # check it
@@ -91,27 +100,36 @@ Tudo roda localmente e offline: o servidor so conversa com o cliente que o inici
 | Linux (AppImage) | caminho do `.AppImage` (ele aceita `mcp` como argumento) |
 | macOS | `/Applications/LiteGif.app/Contents/MacOS/litegif` |
 
+### Configuracao pronta (sem caminho para editar)
+No LiteGif, na tela de captura, abra **Usar com IA (MCP)** e clique em **Copiar configuracao do
+Claude Desktop** ou **Copiar comando do Claude Code**: o caminho *deste* LiteGif (instalado ou
+portatil) ja vem preenchido. No terminal, `litegif --mcp-config` mostra os dois; no Windows
+(PowerShell):
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" --mcp-config
+```
+
 ### Claude Desktop
 Abra **Configuracoes > Desenvolvedor > Editar configuracao** (arquivo
-`claude_desktop_config.json`) e adicione:
+`claude_desktop_config.json`), cole a configuracao copiada — ou, no macOS/Linux, adicione:
 
 ```json
 {
   "mcpServers": {
     "litegif": {
-      "command": "C:\\Users\\VOCE\\AppData\\Local\\Programs\\LiteGif\\litegif.exe",
+      "command": "/Applications/LiteGif.app/Contents/MacOS/litegif",
       "args": ["mcp"]
     }
   }
 }
 ```
 
-No Linux use `"command": "/usr/bin/litegif"` e no macOS
-`"command": "/Applications/LiteGif.app/Contents/MacOS/litegif"`. Reinicie o Claude Desktop.
+No Linux use `"command": "/usr/bin/litegif"`. Reinicie o Claude Desktop.
 
 ### Claude Code
 ```sh
-claude mcp add litegif -- "C:\Users\VOCE\AppData\Local\Programs\LiteGif\litegif.exe" mcp
+claude mcp add litegif -- "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" mcp   # Windows (PowerShell)
 claude mcp add litegif -- /usr/bin/litegif mcp                                  # Linux
 claude mcp add litegif -- /Applications/LiteGif.app/Contents/MacOS/litegif mcp  # macOS
 ```

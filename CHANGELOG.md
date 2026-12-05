@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- "Use with AI (MCP)" panel on the capture screen and `litegif --mcp-config`: copy the Claude Desktop config or the Claude Code command with the real path of this LiteGif — no more user-name placeholder in the guides (H-022).
 - The recording frame now also shows up on macOS (borderless windows excluded from screen captures) and on Linux X11; Wayland does not allow apps to place such windows (H-021).
 
 ### Fixed

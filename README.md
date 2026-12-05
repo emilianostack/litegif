@@ -35,6 +35,7 @@ Get the installer or the portable build for your platform (Windows x64, Linux x6
 | `litegif --check [--portable]` | Headless self-check (prints `LiteGif <version> check OK`). |
 | `litegif --version` | Prints the version. |
 | `litegif mcp` | Starts the MCP server over stdio for AI assistants. |
+| `litegif --mcp-config` | Prints the ready-made Claude Desktop config and Claude Code command for this executable. |
 
 ## Rust workspace layout
 

@@ -6,7 +6,7 @@ use litegif_platform::RecordingState;
 use litegif_core::settings::TargetOsKind;
 
 use crate::hotkeys::{shortcut_label, HotkeyAction};
-use crate::state::{format_mm_ss, AppState, CaptureModeChoice};
+use crate::state::{format_mm_ss, AppState, CaptureModeChoice, StatusMessage};
 use crate::ui::background::hotkey_status_text;
 
 const COLOR_RECORD_DOT: Color32 = Color32::from_rgb(0xDC, 0x26, 0x26);
@@ -84,6 +84,47 @@ pub fn show_capture_view(ctx: &egui::Context, ui: &mut egui::Ui, state: &mut App
 
     ui.add_space(12.0);
     show_hotkeys_panel(ui, state);
+    ui.add_space(8.0);
+    show_mcp_panel(ui, state);
+}
+
+/// H-022: copia a configuracao do MCP com o caminho real deste executavel (sem placeholder).
+fn show_mcp_panel(ui: &mut egui::Ui, state: &mut AppState) {
+    egui::CollapsingHeader::new(state.catalog.t("mcp.panel.title"))
+        .id_salt("capture_mcp_panel")
+        .default_open(false)
+        .show(ui, |ui| {
+            ui.label(state.catalog.t("mcp.panel.hint"));
+            ui.add_space(4.0);
+            let exe = std::env::current_exe().ok();
+            ui.horizontal_wrapped(|ui| {
+                let desktop = ui.add_enabled(
+                    exe.is_some(),
+                    egui::Button::new(state.catalog.t("mcp.copy_desktop")),
+                );
+                if desktop.clicked() {
+                    if let Some(exe) = &exe {
+                        ui.ctx().copy_text(crate::mcp::claude_desktop_config(exe));
+                        state.status = StatusMessage::simple("mcp.copied");
+                    }
+                }
+                let code = ui.add_enabled(
+                    exe.is_some(),
+                    egui::Button::new(state.catalog.t("mcp.copy_code")),
+                );
+                if code.clicked() {
+                    if let Some(exe) = &exe {
+                        ui.ctx().copy_text(crate::mcp::claude_code_command(exe));
+                        state.status = StatusMessage::simple("mcp.copied");
+                    }
+                }
+            });
+            ui.add(egui::Label::new(
+                egui::RichText::new(state.catalog.t("mcp.panel.cli"))
+                    .small()
+                    .weak(),
+            ));
+        });
 }
 
 /// H-018: atalhos globais (teclas por sistema), estado do registro e opcoes de segundo plano.
