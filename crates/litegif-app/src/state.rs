@@ -108,7 +108,7 @@ impl StatusMessage {
 /// Phase of the area selection overlay. The overlay runs inside the MAIN window (no second
 /// OpenGL viewport and no window transparency, which fail on older GPUs/drivers and in VMs):
 /// the window first moves off-screen (`Hiding`), a still of the virtual desktop is captured,
-/// then the window becomes a borderless fullscreen surface showing that frozen backdrop.
+/// then the window's client area covers the desktop showing that frozen backdrop (`Selecting`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum OverlayPhase {
     #[default]
@@ -116,7 +116,16 @@ pub enum OverlayPhase {
     Selecting,
 }
 
-/// Interactive state of the borderless fullscreen area selection overlay.
+/// Main window placement saved before the area overlay takes over the window (logical points).
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct SavedWindow {
+    /// Outer top-left corner; `None` where the platform does not report it (e.g. Wayland).
+    pub position: Option<[f32; 2]>,
+    pub inner_size: [f32; 2],
+    pub maximized: bool,
+}
+
+/// Interactive state of the fullscreen area selection overlay.
 #[derive(Debug, Clone, Default)]
 pub struct AreaOverlayState {
     pub is_open: bool,
@@ -129,8 +138,8 @@ pub struct AreaOverlayState {
     pub hide_frames: u8,
     /// Frozen still of the virtual desktop (physical pixels) shown behind the selection.
     pub backdrop: Option<Arc<RgbaImage>>,
-    /// Main window outer rect (logical points) to restore after the overlay closes.
-    pub saved_window: Option<[f32; 4]>,
+    /// Main window placement to restore after the overlay closes.
+    pub saved_window: Option<SavedWindow>,
     /// Offset (logical points) from the window's outer corner to its client area corner.
     pub frame_inset: [f32; 2],
 }

@@ -9,7 +9,11 @@
 //!    taller, always on top, showing the frozen, dimmed still where the person drags the
 //!    selection (`Selecting`). Removing decorations or covering a monitor exactly makes such
 //!    drivers stop presenting frames or draw them at the old client offset,
-//! 4. restore level, position and size afterwards.
+//! 4. restore level, position, size and maximized state afterwards.
+//!
+//! Known limits: on Wayland the window cannot be moved off-screen (it may appear in the frozen
+//! backdrop) and the compositor decides placement; with mixed-DPI monitors the coverage is
+//! approximate (selection still maps through the measured surface scale).
 
 use std::time::Duration;
 
@@ -19,7 +23,7 @@ use egui::{
 };
 use litegif_core::models::CaptureRect;
 
-use crate::state::{AppState, OverlayPhase};
+use crate::state::{AppState, OverlayPhase, SavedWindow};
 use crate::ui::draw_rect_outline;
 
 const COLOR_VALID_GREEN: Color32 = Color32::from_rgb(0x22, 0xC5, 0x5E);
@@ -49,13 +53,25 @@ pub fn show_area_overlay(ctx: &egui::Context, state: &mut AppState) -> bool {
     match state.area_overlay.phase {
         OverlayPhase::Hiding => {
             if state.area_overlay.hide_frames == 0 {
-                let outer = ctx.input(|i| i.viewport().outer_rect);
-                let inner = ctx.input(|i| i.viewport().inner_rect);
-                if let (Some(outer), Some(inner)) = (outer, inner) {
-                    state.area_overlay.saved_window =
-                        Some([outer.min.x, outer.min.y, inner.width(), inner.height()]);
-                    let inset = inner.min - outer.min;
-                    state.area_overlay.frame_inset = [inset.x.max(0.0), inset.y.max(0.0)];
+                let (outer, inner, maximized) = ctx.input(|i| {
+                    let vp = i.viewport();
+                    (vp.outer_rect, vp.inner_rect, vp.maximized.unwrap_or(false))
+                });
+                if let Some(inner) = inner {
+                    state.area_overlay.saved_window = Some(SavedWindow {
+                        position: outer.map(|o| [o.min.x, o.min.y]),
+                        inner_size: [inner.width(), inner.height()],
+                        maximized,
+                    });
+                    state.area_overlay.frame_inset = outer
+                        .map(|o| {
+                            let inset = inner.min - o.min;
+                            [inset.x.max(0.0), inset.y.max(0.0)]
+                        })
+                        .unwrap_or([0.0, 0.0]);
+                }
+                if maximized {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(false));
                 }
                 ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(Pos2::new(
                     OFFSCREEN, OFFSCREEN,
@@ -240,15 +256,21 @@ fn show_selection_surface(ctx: &egui::Context, state: &mut AppState, bounds: Cap
 /// Restores the main window (decorations, level, position, size) after the overlay closes and
 /// frees the backdrop texture.
 fn restore_main_window_if_needed(ctx: &egui::Context, state: &mut AppState) {
-    let Some([x, y, w, h]) = state.area_overlay.saved_window.take() else {
+    ctx.data_mut(|d| d.remove::<TextureHandle>(backdrop_texture_id()));
+    let Some(saved) = state.area_overlay.saved_window.take() else {
         return;
     };
-    ctx.data_mut(|d| d.remove::<TextureHandle>(backdrop_texture_id()));
     ctx.send_viewport_cmd(egui::ViewportCommand::WindowLevel(
         egui::WindowLevel::Normal,
     ));
+    let [w, h] = saved.inner_size;
     ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(Vec2::new(w, h)));
-    ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(Pos2::new(x, y)));
+    if let Some([x, y]) = saved.position {
+        ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(Pos2::new(x, y)));
+    }
+    if saved.maximized {
+        ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
+    }
     ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
     ctx.request_repaint();
 }
