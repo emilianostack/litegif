@@ -1569,7 +1569,7 @@
       "prioridade": "alta",
       "estimativa": "M",
       "depende_de": [],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -1632,6 +1632,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-12-05 09:00",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Publicado na release v0.3.0"
         }
       ]
     },
@@ -1661,7 +1668,7 @@
       "depende_de": [
         "H-011"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -1724,6 +1731,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-12-05 09:00",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Publicado na release v0.3.0"
         }
       ]
     },
@@ -1752,7 +1766,7 @@
       "depende_de": [
         "H-011"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -1815,6 +1829,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-12-05 09:00",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Publicado na release v0.3.0"
         }
       ]
     },
@@ -1850,7 +1871,7 @@
         "H-012",
         "H-013"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -1934,6 +1955,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": "QA rodada 2 aprovada (Claude, autorizado pela pessoa)"
+        },
+        {
+          "quando": "2026-12-05 09:00",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Publicado na release v0.3.0"
         }
       ]
     },
@@ -1962,7 +1990,7 @@
       "depende_de": [
         "H-014"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -2025,6 +2053,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": "QA aprovado: CI e release verdes (Windows, Linux, macOS arm64/x64)"
+        },
+        {
+          "quando": "2026-12-05 09:00",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Publicado na release v0.3.0"
         }
       ]
     },
@@ -2037,7 +2072,7 @@
       "passos": "Executar litegif.exe (sem --check) em maquina com Intel HD 3000 (driver 9.17.10.4459, OpenGL 3.1)",
       "esperado": "Janela principal abre",
       "obtido": "Encerra com 'glutin error: extension to create ES context with wgl is not present' (eframe pede OpenGL 3.3 Core e o fallback GLES/WGL nao existe)",
-      "status": "pronta",
+      "status": "entregue",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -2075,6 +2110,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": "QA rodada 2 aprovada (Claude, autorizado pela pessoa)"
+        },
+        {
+          "quando": "2026-12-05 09:00",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Publicado na release v0.3.0"
         }
       ]
     },
@@ -2087,7 +2129,7 @@
       "passos": "Windows com escala 125%; Area recortada > Selecionar area; arrastar",
       "esperado": "Desktop escurecido com retangulo de selecao; area em pixels fisicos corretos",
       "obtido": "Overlay preto/branco sem desenho (recebe input mas nao renderiza); coordenadas em pontos logicos (erro de 25% em 125%)",
-      "status": "pronta",
+      "status": "entregue",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -2125,6 +2167,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": "QA rodada 2 aprovada (Claude, autorizado pela pessoa)"
+        },
+        {
+          "quando": "2026-12-05 09:00",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "Publicado na release v0.3.0"
         }
       ]
     },

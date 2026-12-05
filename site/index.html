@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiteGif — GIFs leves da sua tela</title>
+<meta name="description" content="LiteGif: grave a tela, corte, anote e gere GIFs leves. Nativo em Rust, 100% offline, para Windows, Linux e macOS.">
+<meta property="og:title" content="LiteGif">
+<meta property="og:description" content="Grave a tela, edite rapido e gere GIFs leves — 100% offline.">
+<meta property="og:image" content="litegif.png">
+<link rel="icon" type="image/png" href="litegif.png">
+<style>
+:root{
+  --bg:#f7f8fb;--surface:#ffffff;--text:#141824;--muted:#5b6475;--line:#e3e6ee;
+  --accent:#2563eb;--accent-text:#ffffff;--accent-soft:#e8efff;--ok:#15803d;
+  --radius:14px;--max:1040px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1218;--surface:#171b24;--text:#e8ebf2;--muted:#9aa3b5;--line:#272d3a;
+  --accent:#5b8cff;--accent-text:#0b0e14;--accent-soft:#1c2740;--ok:#4ade80;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;color:var(--text);text-decoration:none}
+.brand img{width:34px;height:34px}
+nav{display:flex;align-items:center;gap:18px}
+nav a{color:var(--muted);text-decoration:none;font-size:.95rem}
+nav a:hover{color:var(--text)}
+.lang{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;
+  padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:56px 0 64px}
+.hero h1{font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
+.hero p{color:var(--muted);font-size:1.12rem;margin:0 0 28px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:12px 20px;
+  font-weight:600;text-decoration:none;border:1px solid transparent}
+.btn.primary{background:var(--accent);color:var(--accent-text)}
+.btn.ghost{border-color:var(--line);color:var(--text);background:var(--surface)}
+.small{font-size:.85rem;color:var(--muted)}
+.mock{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 20px 50px -20px rgba(20,24,36,.25);overflow:hidden}
+.mock .bar{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.mock .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.mock .body{padding:18px;display:grid;gap:12px}
+.track{height:34px;border-radius:8px;background:var(--accent-soft);position:relative;overflow:hidden}
+.track .cut{position:absolute;top:0;bottom:0;left:38%;width:16%;
+  background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(239,68,68,.35) 6px 12px)}
+.track .head{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);animation:play 4s linear infinite}
+@keyframes play{from{left:2%}to{left:97%}}
+@media (prefers-reduced-motion:reduce){.track .head{animation:none;left:30%}}
+.screen{aspect-ratio:16/9;border-radius:8px;border:1px dashed var(--line);position:relative;
+  background:linear-gradient(135deg,var(--accent-soft),transparent)}
+.screen .box{position:absolute;left:18%;top:22%;width:46%;height:44%;border:3px solid #ef4444;border-radius:6px}
+.screen .label{position:absolute;left:18%;top:72%;background:#f59e0b;color:#111827;font-weight:700;
+  font-size:.8rem;padding:3px 8px;border-radius:5px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
+.pill.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+section h2{font-size:1.7rem;margin:0 0 8px;letter-spacing:-.01em}
+section .lead{color:var(--muted);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.card .ico{width:36px;height:36px;border-radius:9px;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;margin-bottom:12px}
+.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dl .card ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.dl .card li a{display:flex;justify-content:space-between;gap:10px;text-decoration:none;
+  border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--text)}
+.dl .card li a:hover{border-color:var(--accent)}
+.dl .card li span{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.steps{counter-reset:s;display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px 14px 52px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:13px;width:24px;height:24px;border-radius:50%;
+  background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-size:.8rem;font-weight:700}
+code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-size:.9em}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:.85rem}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+[data-lang="en"] .pt,[data-lang="pt"] .en{display:none}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding-top:32px}
+  .grid,.dl{grid-template-columns:1fr}
+  nav a{display:none}
+}
+</style>
+</head>
+<body data-lang="pt">
+<div class="wrap">
+  <header>
+    <a class="brand" href="#"><img src="litegif.png" alt="" width="34" height="34">LiteGif</a>
+    <nav>
+      <a href="#recursos"><span class="pt">Recursos</span><span class="en">Features</span></a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/emilianostack/litegif">GitHub</a>
+      <button class="lang" id="lang" type="button" aria-label="Language">EN</button>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1><span class="pt">GIFs leves da sua tela, em segundos.</span><span class="en">Lightweight GIFs of your screen, in seconds.</span></h1>
+      <p><span class="pt">Grave uma área, uma janela ou a tela inteira, corte o que sobrou, adicione uma seta ou um texto e gere um GIF pequeno, pronto para colar no chat. Nativo, 100% offline e sem conta.</span><span class="en">Record an area, a window or the whole screen, trim the rest, add an arrow or a note and export a small GIF ready to paste into chat. Native, fully offline, no account.</span></p>
+      <div class="cta">
+        <a class="btn primary" id="cta-main" href="https://github.com/emilianostack/litegif/releases/latest"><span class="pt">Baixar grátis</span><span class="en">Download free</span></a>
+        <a class="btn ghost" href="https://github.com/emilianostack/litegif"><span class="pt">Código-fonte</span><span class="en">Source code</span></a>
+      </div>
+      <p class="small" id="ver" style="margin-top:14px">Windows · Linux · macOS (Apple Silicon &amp; Intel)</p>
+    </div>
+    <div class="mock" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="body">
+        <div class="screen"><div class="box"></div><div class="label">Clique aqui</div></div>
+        <div class="track"><div class="cut"></div><div class="head"></div></div>
+        <div class="pills"><span class="pill">Leve</span><span class="pill on">Equilibrado</span><span class="pill">Alta</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="recursos">
+  <div class="wrap">
+    <h2><span class="pt">Tudo o que você precisa, nada além</span><span class="en">Everything you need, nothing more</span></h2>
+    <p class="lead"><span class="pt">Feito para explicar um fluxo ou registrar um bug rapidamente.</span><span class="en">Built to explain a flow or report a bug quickly.</span></p>
+    <div class="grid">
+      <div class="card"><div class="ico">◎</div><h3><span class="pt">Gravação flexível</span><span class="en">Flexible capture</span></h3><p><span class="pt">Área recortada, janela específica ou monitor inteiro, com contagem regressiva.</span><span class="en">Custom area, a specific window or a whole monitor, with countdown.</span></p></div>
+      <div class="card"><div class="ico">✂</div><h3><span class="pt">Cortes sem medo</span><span class="en">Fearless trimming</span></h3><p><span class="pt">Ajuste início e fim, remova trechos do meio e desfaça quando quiser.</span><span class="en">Adjust start and end, remove middle segments and undo anytime.</span></p></div>
+      <div class="card"><div class="ico">➚</div><h3><span class="pt">Anotações simples</span><span class="en">Simple annotations</span></h3><p><span class="pt">Texto, seta e retângulo de destaque, com intervalo de tempo.</span><span class="en">Text, arrow and highlight box, each with its own time range.</span></p></div>
+      <div class="card"><div class="ico">⚡</div><h3><span class="pt">GIFs realmente leves</span><span class="en">Truly light GIFs</span></h3><p><span class="pt">Perfis Leve, Equilibrado e Alta, com estimativa de tamanho antes de gerar.</span><span class="en">Light, Balanced and High profiles, with a size estimate before export.</span></p></div>
+      <div class="card"><div class="ico">⧉</div><h3><span class="pt">Salvar ou colar</span><span class="en">Save or paste</span></h3><p><span class="pt">Salve na pasta escolhida ou copie o arquivo .gif direto para a área de transferência.</span><span class="en">Save to a folder or copy the .gif file straight to the clipboard.</span></p></div>
+      <div class="card"><div class="ico">⌂</div><h3><span class="pt">Privado e portátil</span><span class="en">Private and portable</span></h3><p><span class="pt">100% offline, sem conta. Versão portátil roda de um pendrive.</span><span class="en">Fully offline, no account. The portable edition runs from a USB stick.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>Download</h2>
+    <p class="lead"><span class="pt">Instalador ou versão portátil. Confira a integridade com o <code>SHA256SUMS.txt</code> da release.</span><span class="en">Installer or portable edition. Verify integrity with the release's <code>SHA256SUMS.txt</code>.</span></p>
+    <div class="dl">
+      <div class="card"><h3>Windows</h3><p class="small">Windows 10/11 x64</p><ul id="dl-windows"></ul></div>
+      <div class="card"><h3>Linux</h3><p class="small">x64 · X11 / Wayland</p><ul id="dl-linux"></ul></div>
+      <div class="card"><h3>macOS</h3><p class="small">Apple Silicon · Intel · 11+</p><ul id="dl-macos"></ul></div>
+    </div>
+    <p class="small" style="margin-top:16px"><span class="pt">Sem certificado pago: o Windows (SmartScreen) e o macOS (Gatekeeper) avisam na primeira execução.</span><span class="en">No paid certificate: Windows (SmartScreen) and macOS (Gatekeeper) warn on first launch.</span>
+      <a href="https://github.com/emilianostack/litegif/blob/main/docs/instalacao.md"><span class="pt">Guia de instalação</span><span class="en">Install guide</span></a></p>
+  </div>
+</section>
+
+
+<footer>
+  <div class="wrap">
+    <span>LiteGif · <span class="pt">Licença MIT</span><span class="en">MIT License</span></span>
+    <span><a href="https://github.com/emilianostack/litegif/releases">Releases</a> · <a href="https://github.com/emilianostack/litegif/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/emilianostack/litegif/issues"><span class="pt">Reportar problema</span><span class="en">Report an issue</span></a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var REPO = "emilianostack/litegif";
+  var RELEASES = "https://github.com/" + REPO + "/releases/latest";
+  var body = document.body, btn = document.getElementById("lang");
+
+  function setLang(l) {
+    body.setAttribute("data-lang", l);
+    document.documentElement.lang = l === "pt" ? "pt-BR" : "en";
+    btn.textContent = l === "pt" ? "EN" : "PT";
+    try { localStorage.setItem("litegif-lang", l); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem("litegif-lang"); } catch (e) {}
+  setLang(saved || ((navigator.language || "").toLowerCase().indexOf("pt") === 0 ? "pt" : "en"));
+  btn.addEventListener("click", function () { setLang(body.getAttribute("data-lang") === "pt" ? "en" : "pt"); });
+
+  var GROUPS = {
+    "dl-windows": [["-windows-x64-setup.exe", "Instalador .exe", "Installer .exe"],
+                   ["-windows-x64-portable.zip", "Portátil .zip", "Portable .zip"]],
+    "dl-linux":   [["-linux-x64.deb", "Debian/Ubuntu .deb", "Debian/Ubuntu .deb"],
+                   ["-linux-x64.rpm", "Fedora/openSUSE .rpm", "Fedora/openSUSE .rpm"],
+                   ["-linux-x64.AppImage", "AppImage", "AppImage"],
+                   ["-linux-x64-portable.tar.gz", "Portátil .tar.gz", "Portable .tar.gz"]],
+    "dl-macos":   [["-macos-arm64.dmg", "Apple Silicon .dmg", "Apple Silicon .dmg"],
+                   ["-macos-x64.dmg", "Intel .dmg", "Intel .dmg"],
+                   ["-macos-arm64-portable.zip", "Apple Silicon portátil", "Apple Silicon portable"],
+                   ["-macos-x64-portable.zip", "Intel portátil", "Intel portable"]]
+  };
+  function mb(n) { return (n / 1048576).toFixed(1) + " MB"; }
+  function item(href, pt, en, size) {
+    var li = document.createElement("li"), a = document.createElement("a");
+    a.href = href;
+    a.innerHTML = '<b><span class="pt"></span><span class="en"></span></b><span></span>';
+    a.querySelector(".pt").textContent = pt;
+    a.querySelector(".en").textContent = en;
+    a.lastChild.textContent = size || "";
+    li.appendChild(a);
+    return li;
+  }
+  function fill(assets) {
+    Object.keys(GROUPS).forEach(function (id) {
+      var ul = document.getElementById(id);
+      ul.textContent = "";
+      GROUPS[id].forEach(function (g) {
+        var hit = assets && assets.filter(function (x) { return x.name.slice(-g[0].length) === g[0]; })[0];
+        ul.appendChild(item(hit ? hit.browser_download_url : RELEASES, g[1], g[2], hit ? mb(hit.size) : ""));
+      });
+    });
+  }
+  fill(null);
+  fetch("https://api.github.com/repos/" + REPO + "/releases/latest")
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      if (!rel || !rel.assets) return;
+      fill(rel.assets);
+      document.getElementById("ver").textContent = rel.tag_name + " · Windows · Linux · macOS (Apple Silicon & Intel)";
+      var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+      var suffix = /win/i.test(p) ? "-windows-x64-setup.exe" : /mac/i.test(p) ? null : /linux/i.test(p) ? "-linux-x64.AppImage" : null;
+      var hit = suffix && rel.assets.filter(function (x) { return x.name.slice(-suffix.length) === suffix; })[0];
+      document.getElementById("cta-main").href = hit ? hit.browser_download_url : "#download";
+    })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>
