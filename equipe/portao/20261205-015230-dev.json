@@ -1,0 +1,14 @@
+{
+  "quando": "2026-12-05 01:52",
+  "etapa": "dev",
+  "id": "H-015",
+  "resultado": "FALHOU",
+  "passos": [
+    {
+      "passo": "lint",
+      "comando": "python scripts/cargo_gate.py lint",
+      "codigo": 1,
+      "saida_final": "[cargo_gate] $ C:\\Users\\XPS\\.cargo\\bin\\cargo.EXE fmt --all -- --check\nDiff in \\\\?\\C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-core\\tests\\packaging_specs.rs:65:\n     assert_contains_all(\n         \"scripts/package_windows.py\",\n         &script,\n\u001b[31m-        &[\"-windows-x64\", \"-setup\", \"-portable.zip\", \"write_portable_files\"],\n\u001b[0m\u001b[32m+        &[\n\u001b[0m\u001b[32m+            \"-windows-x64\",\n\u001b[0m\u001b[32m+            \"-setup\",\n\u001b[0m\u001b[32m+            \"-portable.zip\",\n\u001b[0m\u001b[32m+            \"write_portable_files\",\n\u001b[0m\u001b[32m+        ],\n\u001b[0m     );\n     let verify = read(\"scripts/verify_windows_installer.py\");\n     assert_contains_all(\nDiff in \\\\?\\C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-core\\tests\\packaging_specs.rs:72:\n         \"scripts/verify_windows_installer.py\",\n         &verify,\n\u001b[31m-        &[\"/VERYSILENT\", \"/DIR=\", \"unins000.exe\", \"wait_for_clean_removal\"],\n\u001b[0m\u001b[32m+        &[\n\u001b[0m\u001b[32m+            \"/VERYSILENT\",\n\u001b[0m\u001b[32m+            \"/DIR=\",\n\u001b[0m\u001b[32m+            \"unins000.exe\",\n\u001b[0m\u001b[32m+            \"wait_for_clean_removal\",\n\u001b[0m\u001b[32m+        ],\n\u001b[0m     );\n }\n \nDiff in \\\\?\\C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-core\\tests\\packaging_specs.rs:94:\n     );\n     let apprun = read_raw(\"packaging/linux/AppRun\");\n     assert!(apprun.starts_with(\"#!/bin/sh\"), \"AppRun shebang\");\n\u001b[31m-    assert!(apprun.contains(\"usr/bin/litegif\"), \"AppRun must exec usr/bin/litegif\");\n\u001b[0m\u001b[32m+    assert!(\n\u001b[0m\u001b[32m+        apprun.contains(\"usr/bin/litegif\"),\n\u001b[0m\u001b[32m+        \"AppRun must exec usr/bin/litegif\"\n\u001b[0m\u001b[32m+    );\n\u001b[0m     assert!(!apprun.contains('\\r'), \"AppRun must use LF line endings\");\n \n     let script = read(\"scripts/package_linux.py\");\nDiff in \\\\?\\C:\\Users\\XPS\\Documents\\EquipeDev\\projetos\\litegif\\crates\\litegif-core\\tests\\packaging_specs.rs:101:\n     assert_contains_all(\n         \"scripts/package_linux.py\",\n         &script,\n\u001b[31m-        &[\".deb\", \".rpm\", \".AppImage\", \"-portable.tar.gz\", \"usr/bin/litegif\"],\n\u001b[0m\u001b[32m+        &[\n\u001b[0m\u001b[32m+            \".deb\",\n\u001b[0m\u001b[32m+            \".rpm\",\n\u001b[0m\u001b[32m+            \".AppImage\",\n\u001b[0m\u001b[32m+            \"-portable.tar.gz\",\n\u001b[0m\u001b[32m+            \"usr/bin/litegif\",\n\u001b[0m\u001b[32m+        ],\n\u001b[0m     );\n }\n \n"
+    }
+  ]
+}

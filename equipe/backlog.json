@@ -1962,32 +1962,32 @@
       "depende_de": [
         "H-014"
       ],
-      "status": "detalhada",
+      "status": "em_revisao",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Adaptar packaging/windows/litegif.iss para o binario Rust litegif.exe (0.3.0) e implementar scripts/package_windows.py e scripts/verify_windows_installer.py (gerando setup.exe sem admin e portable.zip com portable.marker, validando instalacao silenciosa /VERYSILENT /DIR=<tmp>, --check instalado/portatil e desinstalacao limpa)",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Criar packaging/linux/litegif.desktop e scripts/package_linux.py para gerar em Linux x64 os instaladores nativos (.deb e .rpm com icone e atalho .desktop) e os pacotes portateis (.AppImage e portable.tar.gz com portable.marker)",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Criar packaging/macos/Info.plist (CFBundleShortVersionString, NSHighResolutionCapable e NSScreenCaptureUsageDescription) e scripts/package_macos.py para gerar instaladores .dmg arrastaveis para /Applications (assinatura ad-hoc codesign -s -) e pacotes portateis macos-arm64-portable.zip e macos-x64-portable.zip",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Criar workflows .github/workflows/ci.yml (push/PR validando fmt, clippy -D warnings, cargo test e --check em Ubuntu, Windows e macOS) e .github/workflows/release.yml (tags v* e workflow_dispatch compilando os 4 alvos, gerando instaladores + portables + SHA256SUMS.txt via scripts/checksums.py e publicando release)",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T5",
           "descricao": "Criar guia bilingue docs/instalacao.md (PT-BR e EN cobrindo instaladores vs portables, SmartScreen, Gatekeeper + permissao de tela, utilitarios Linux X11/Wayland e verificacao SHA-256), atualizar README.md e criar testes automatizados de validacao de pacotes/workflows em crates/litegif-core/tests/packaging_specs.rs",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -1997,6 +1997,20 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        },
+        {
+          "quando": "2026-12-05 01:52",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 01:53",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": "Windows verificado localmente; Linux/macOS e workflows so validaveis no GitHub Actions"
         }
       ]
     },

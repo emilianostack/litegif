@@ -65,13 +65,23 @@ fn windows_installer_is_per_user_bilingual_and_ships_the_rust_binary() {
     assert_contains_all(
         "scripts/package_windows.py",
         &script,
-        &["-windows-x64", "-setup", "-portable.zip", "write_portable_files"],
+        &[
+            "-windows-x64",
+            "-setup",
+            "-portable.zip",
+            "write_portable_files",
+        ],
     );
     let verify = read("scripts/verify_windows_installer.py");
     assert_contains_all(
         "scripts/verify_windows_installer.py",
         &verify,
-        &["/VERYSILENT", "/DIR=", "unins000.exe", "wait_for_clean_removal"],
+        &[
+            "/VERYSILENT",
+            "/DIR=",
+            "unins000.exe",
+            "wait_for_clean_removal",
+        ],
     );
 }
 
@@ -94,14 +104,23 @@ fn linux_desktop_entry_and_appimage_entry_point_are_valid() {
     );
     let apprun = read_raw("packaging/linux/AppRun");
     assert!(apprun.starts_with("#!/bin/sh"), "AppRun shebang");
-    assert!(apprun.contains("usr/bin/litegif"), "AppRun must exec usr/bin/litegif");
+    assert!(
+        apprun.contains("usr/bin/litegif"),
+        "AppRun must exec usr/bin/litegif"
+    );
     assert!(!apprun.contains('\r'), "AppRun must use LF line endings");
 
     let script = read("scripts/package_linux.py");
     assert_contains_all(
         "scripts/package_linux.py",
         &script,
-        &[".deb", ".rpm", ".AppImage", "-portable.tar.gz", "usr/bin/litegif"],
+        &[
+            ".deb",
+            ".rpm",
+            ".AppImage",
+            "-portable.tar.gz",
+            "usr/bin/litegif",
+        ],
     );
 }
 
