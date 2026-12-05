@@ -2205,7 +2205,7 @@
       "depende_de": [
         "H-014"
       ],
-      "status": "em_revisao",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
@@ -2256,6 +2256,20 @@
           "para": "em_revisao",
           "agente": "Desenvolvedor",
           "nota": "Testes 13/13; validado com a tela real (lista, screenshot, gravacao e export)"
+        },
+        {
+          "quando": "2026-12-05 09:14",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": "Revisao aprovada (autorizada pela pessoa)"
+        },
+        {
+          "quando": "2026-12-05 09:21",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "QA aprovado: protocolo nos 3 SOs e fluxo real no Windows"
         }
       ]
     }
