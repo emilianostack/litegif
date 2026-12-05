@@ -138,6 +138,15 @@
         </ol>
         <p class="muted" style="margin:0" data-only="windows"><span class="pt">Ou gere a configuração no PowerShell:</span><span class="en">Or generate the config in PowerShell:</span></p>
         <div class="copyable" data-only="windows"><pre><code>&amp; "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" --mcp-config</code></pre></div>
+        <p class="muted" style="margin:0" data-only="windows"><span class="pt">Sem copiar nada (instalador, e só se o seu nome de usuário do Windows <strong>não tiver espaço</strong> — o Claude Desktop não troca variáveis sozinho, então o <code>cmd</code> faz isso):</span><span class="en">Without copying anything (installer only, and only if your Windows user name <strong>has no spaces</strong> — Claude Desktop does not expand variables itself, so <code>cmd</code> does it):</span></p>
+        <div class="copyable" data-only="windows"><pre><code>{
+  "mcpServers": {
+    "litegif": {
+      "command": "cmd",
+      "args": ["/c", "%LOCALAPPDATA%\\Programs\\LiteGif\\litegif.exe", "mcp"]
+    }
+  }
+}</code></pre></div>
         <div class="copyable" data-only="macos"><pre><code>{
   "mcpServers": {
     "litegif": {

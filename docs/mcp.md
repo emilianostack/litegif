@@ -27,6 +27,25 @@ already filled in. From a terminal, `litegif --mcp-config` prints both, e.g. on 
 & "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" --mcp-config
 ```
 
+**Why not `%USERPROFILE%` / `%LOCALAPPDATA%` in the JSON?** Claude Desktop does not expand
+environment variables in `claude_desktop_config.json`; the server would receive the literal text.
+Letting `cmd` expand it works **only if your Windows user name has no spaces** (tested: with
+"Ana Maria" the path breaks, and quoting it does not survive Claude Desktop's launcher):
+
+```json
+{
+  "mcpServers": {
+    "litegif": {
+      "command": "cmd",
+      "args": ["/c", "%LOCALAPPDATA%\\Programs\\LiteGif\\litegif.exe", "mcp"]
+    }
+  }
+}
+```
+
+In a terminal the shell expands the variable before running the command, so the Claude Code
+command below works for every user name.
+
 ### Claude Desktop
 Open **Settings > Developer > Edit config** (the `claude_desktop_config.json` file), paste the
 copied config — or, on macOS/Linux, add:
@@ -109,6 +128,25 @@ portatil) ja vem preenchido. No terminal, `litegif --mcp-config` mostra os dois;
 ```powershell
 & "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" --mcp-config
 ```
+
+**Por que nao `%USERPROFILE%` / `%LOCALAPPDATA%` no JSON?** O Claude Desktop nao troca variaveis
+de ambiente no `claude_desktop_config.json`; o servidor receberia o texto literal. Deixar o `cmd`
+trocar funciona **so se o seu nome de usuario do Windows nao tiver espaco** (testado: com
+"Ana Maria" o caminho quebra, e aspas nao passam pelo inicializador do Claude Desktop):
+
+```json
+{
+  "mcpServers": {
+    "litegif": {
+      "command": "cmd",
+      "args": ["/c", "%LOCALAPPDATA%\\Programs\\LiteGif\\litegif.exe", "mcp"]
+    }
+  }
+}
+```
+
+No terminal quem troca a variavel e o proprio shell, antes de rodar o comando, entao o comando do
+Claude Code abaixo funciona para qualquer nome de usuario.
 
 ### Claude Desktop
 Abra **Configuracoes > Desenvolvedor > Editar configuracao** (arquivo

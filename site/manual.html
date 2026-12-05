@@ -368,6 +368,16 @@ printf '[Desktop Entry]\nType=Application\nName=LiteGif\nExec=litegif --backgrou
         <div class="pt"><p>O jeito mais fácil: no LiteGif, na tela de captura, abra <strong>Usar com IA (MCP)</strong> e clique em <strong>Copiar configuração do Claude Desktop</strong>. O caminho do seu LiteGif (instalado ou portátil) já vem preenchido; é só colar no arquivo. Ou gere a configuração no PowerShell:</p></div>
         <div class="en"><p>The easiest way: in LiteGif, on the capture screen, open <strong>Use with AI (MCP)</strong> and click <strong>Copy Claude Desktop config</strong>. Your LiteGif path (installed or portable) is already filled in; just paste it into the file. Or generate the config in PowerShell:</p></div>
         <div class="copyable"><pre><code>&amp; "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" --mcp-config</code></pre></div>
+        <div class="pt"><p>Alternativa sem copiar nada (só com o instalador e se o seu nome de usuário do Windows <strong>não tiver espaço</strong>): o Claude Desktop não troca variáveis como <code>%LOCALAPPDATA%</code> no arquivo, então quem faz isso é o <code>cmd</code>. Com espaço no nome (ex.: “Ana Maria”) o caminho quebra — use o botão acima.</p></div>
+        <div class="en"><p>Alternative without copying anything (installer only, and only if your Windows user name <strong>has no spaces</strong>): Claude Desktop does not expand variables such as <code>%LOCALAPPDATA%</code> in the file, so <code>cmd</code> does it. With a space in the name (e.g. “Ana Maria”) the path breaks — use the button above.</p></div>
+        <div class="copyable"><pre><code>{
+  "mcpServers": {
+    "litegif": {
+      "command": "cmd",
+      "args": ["/c", "%LOCALAPPDATA%\\Programs\\LiteGif\\litegif.exe", "mcp"]
+    }
+  }
+}</code></pre></div>
       </div>
       <div class="copyable" data-only="macos"><pre><code>{
   "mcpServers": {
