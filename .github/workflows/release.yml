@@ -38,7 +38,7 @@ jobs:
             choco install innosetup --no-progress -y
           }
       - name: Empacotar e verificar (instalacao silenciosa + --check + desinstalacao)
-        run: python scripts/package_windows.py
+        run: python scripts/ci_run.py -- python scripts/package_windows.py
       - uses: actions/upload-artifact@v4
         with:
           name: release-windows-x64
@@ -66,7 +66,7 @@ jobs:
           chmod +x "$RUNNER_TEMP/appimagetool"
           echo "APPIMAGETOOL=$RUNNER_TEMP/appimagetool" >> "$GITHUB_ENV"
       - name: Empacotar (.deb, .rpm, .AppImage, portable.tar.gz)
-        run: python3 scripts/package_linux.py --require-all
+        run: python3 scripts/ci_run.py -- python3 scripts/package_linux.py --require-all
       - name: Verificar pacotes instalando de verdade
         run: |
           ver=$(python3 -c "import sys; sys.path.insert(0,'scripts'); import release_common as r; print(r.read_app_version())")
@@ -103,7 +103,7 @@ jobs:
         if: matrix.arch == 'x64'
         run: softwareupdate --install-rosetta --agree-to-license || true
       - name: Empacotar (.dmg + portable.zip) e verificar
-        run: python3 scripts/package_macos.py --arch ${{ matrix.arch }}
+        run: python3 scripts/ci_run.py -- python3 scripts/package_macos.py --arch ${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
         with:
           name: release-macos-${{ matrix.arch }}

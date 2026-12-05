@@ -48,22 +48,22 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy
-        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+        run: python3 scripts/ci_run.py -- cargo clippy --workspace --all-targets --locked -- -D warnings
 
       - name: Testes
-        run: cargo test --workspace --locked
+        run: python3 scripts/ci_run.py -- cargo test --workspace --locked
 
       - name: Build + verificacao headless
         shell: bash
         run: |
-          cargo build --workspace --bins --locked
+          python3 scripts/ci_run.py -- cargo build --workspace --bins --locked
           ./target/debug/litegif --check
           ./target/debug/litegif --check --portable
 
       - name: Estrutura de pacotes (scripts Python)
         shell: bash
-        run: python3 scripts/package_linux.py --skip-build --binary target/debug/litegif${{ runner.os == 'Windows' && '.exe' || '' }} --no-verify
+        run: python3 scripts/ci_run.py -- python3 scripts/package_linux.py --skip-build --binary target/debug/litegif${{ runner.os == 'Windows' && '.exe' || '' }} --no-verify
 
       - name: Estrutura do LiteGif.app (bundle-only)
         shell: bash
-        run: python3 scripts/package_macos.py --arch arm64 --skip-build --binary target/debug/litegif${{ runner.os == 'Windows' && '.exe' || '' }} --bundle-only
+        run: python3 scripts/ci_run.py -- python3 scripts/package_macos.py --arch arm64 --skip-build --binary target/debug/litegif${{ runner.os == 'Windows' && '.exe' || '' }} --bundle-only
