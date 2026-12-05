@@ -2,6 +2,8 @@
 
 ## [Nao lancado]
 
+## [0.4.1] - 2026-12-05
+
 ### Adicionado
 - Moldura vermelha com etiqueta "● REC" e tempo em volta da area durante a gravacao (e na contagem regressiva), por fora da area e excluida de capturas de tela, para nao aparecer no GIF; Windows (H-020).
 
