@@ -16,12 +16,16 @@
   var langBtn = document.getElementById("lang");
   function setLang(l) {
     body.setAttribute("data-lang", l);
-    document.documentElement.lang = l === "pt" ? "pt-BR" : "en";
+    var root = document.documentElement;
+    root.lang = l === "pt" ? "pt-BR" : "en";
+    var title = root.getAttribute(l === "pt" ? "data-title-pt" : "data-title-en");
+    if (title) document.title = title;
     if (langBtn) langBtn.textContent = l === "pt" ? "EN" : "PT";
     store("litegif-lang", l);
   }
-  var nav = (navigator.language || "").toLowerCase();
-  setLang(store("litegif-lang") || (nav.indexOf("pt") === 0 ? "pt" : "en"));
+  // Ingles por padrao; a escolha feita no botao de idioma fica salva neste navegador.
+  var saved = store("litegif-lang");
+  setLang(saved === "pt" ? "pt" : "en");
   if (langBtn) langBtn.addEventListener("click", function () {
     setLang(body.getAttribute("data-lang") === "pt" ? "en" : "pt");
   });
