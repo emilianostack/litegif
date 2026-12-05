@@ -2127,6 +2127,81 @@
           "nota": "QA rodada 2 aprovada (Claude, autorizado pela pessoa)"
         }
       ]
+    },
+    {
+      "id": "H-016",
+      "tipo": "historia",
+      "titulo": "Servidor MCP (litegif mcp) para assistentes de IA listarem alvos, capturarem a tela, gravarem e exportarem GIFs",
+      "como": "pessoa que usa assistentes de IA (Claude Desktop, Claude Code e outros clientes MCP)",
+      "quero": "que a IA consiga ver a tela, gravar uma area/janela/monitor e gerar o GIF otimizado pelo LiteGif",
+      "para": "criar demonstracoes e registros de bugs em GIF pedindo em linguagem natural, sem operar a interface",
+      "criterios": [
+        "Dado `litegif mcp`, quando um cliente MCP conecta via stdio (JSON-RPC 2.0, uma mensagem por linha), entao o servidor responde a initialize/ping/tools/list/tools/call, nunca escreve nada alem de JSON-RPC no stdout e encerra limpo ao fechar o stdin, descartando as sessoes temporarias",
+        "Dado as ferramentas list_capture_targets e screenshot, quando chamadas, entao retornam monitores e janelas (ids, titulos, retangulos em pixels fisicos) e uma imagem PNG reduzida da tela/area/janela para a IA enxergar",
+        "Dado a ferramenta record (screen/window/area, duracao 0,5-60 s, sem contagem regressiva), quando chamada, entao grava e devolve session_id, quadros, dimensoes e duracao; erros de permissao/alvo viram isError com codigo do dominio",
+        "Dado export_gif com session_id, caminho absoluto, qualidade (light/balanced/high), fps/escala opcionais, cortes e anotacoes (texto/seta/retangulo com cores da paleta e intervalo de tempo), quando chamada, entao salva o GIF de forma atomica e devolve caminho e tamanho; copy_gif_to_clipboard e discard_session completam o fluxo",
+        "Dado docs/mcp.md (PT-BR/EN), quando a pessoa configura Claude Desktop/Claude Code, entao encontra exemplos de configuracao para Windows, Linux e macOS e a descricao de cada ferramenta"
+      ],
+      "requisitos": [
+        "RF-01",
+        "RF-02",
+        "RF-04",
+        "RF-05",
+        "RF-06",
+        "RF-07",
+        "RNF-07"
+      ],
+      "prioridade": "media",
+      "estimativa": "M",
+      "depende_de": [
+        "H-014"
+      ],
+      "status": "em_dev",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Modulo crates/litegif-app/src/mcp.rs: transporte stdio JSON-RPC 2.0 (initialize com negociacao de versao, notifications/initialized, ping, tools/list, tools/call, erros -32700/-32600/-32601/-32602) e subcomando `litegif mcp` em run_from_env",
+          "feita": false
+        },
+        {
+          "id": "T2",
+          "descricao": "Ferramentas list_capture_targets, screenshot (PNG base64 reduzido a no maximo 1280 px), record (RecordingController sem contagem regressiva), export_gif (TimelineState + AnnotationStore + ExportService.save_gif), copy_gif_to_clipboard e discard_session, com validacao de argumentos",
+          "feita": false
+        },
+        {
+          "id": "T3",
+          "descricao": "Testes de integracao em crates/litegif-app/tests/mcp_tests.rs com adaptadores simulados (handshake, tools/list, gravar+exportar com cortes e anotacoes, erros) e teste ponta a ponta do binario via stdio",
+          "feita": false
+        },
+        {
+          "id": "T4",
+          "descricao": "Guia bilingue docs/mcp.md com configuracao do Claude Desktop/Claude Code por SO, README e ADR docs/decisoes/011-servidor-mcp.md",
+          "feita": false
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-05 12:00",
+          "de": "",
+          "para": "definida",
+          "agente": "Analista de Produto",
+          "nota": "Pedido da pessoa: adicionar um MCP para IA utilizar o LiteGif"
+        },
+        {
+          "quando": "2026-12-05 12:00",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Servidor MCP stdio embutido no binario (sem dependencias novas); ADR-011"
+        },
+        {
+          "quando": "2026-12-05 08:53",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        }
+      ]
     }
   ]
 }
