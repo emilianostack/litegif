@@ -2711,8 +2711,29 @@
       "depende_de": [
         "H-020"
       ],
-      "status": "definida",
-      "tarefas": [],
+      "status": "em_dev",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "frame_parts: 4 faixas + etiqueta em coordenadas de tela (teste de geometria)",
+          "feita": true
+        },
+        {
+          "id": "T2",
+          "descricao": "macOS: NSWindows sem borda (objc2-app-kit 0.3), ignoram mouse, nivel de status, todos os espacos, sharingType None; so na thread principal",
+          "feita": true
+        },
+        {
+          "id": "T3",
+          "descricao": "Linux X11: janelas override-redirect via x11rb (sem GTK), etiqueta com fonte 'fixed'; Wayland: sem moldura",
+          "feita": true
+        },
+        {
+          "id": "T4",
+          "descricao": "Manual, README e CHANGELOG",
+          "feita": true
+        }
+      ],
       "historico": [
         {
           "quando": "2026-12-05 17:00",
@@ -2720,6 +2741,20 @@
           "para": "definida",
           "agente": "Analista de Produto",
           "nota": "Desdobramento da H-020 (precisa de teste em Mac/Linux reais)"
+        },
+        {
+          "quando": "2026-12-05 16:27",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 16:27",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
         }
       ]
     }

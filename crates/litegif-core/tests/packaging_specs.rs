@@ -217,7 +217,7 @@ fn install_guide_is_bilingual_and_covers_warnings_and_checksums() {
         rel,
         &guide,
         &[
-            "## Portugues (Brasil)",
+            "## Português (Brasil)",
             "## English",
             "SmartScreen",
             "Gatekeeper",

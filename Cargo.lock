@@ -1875,7 +1875,11 @@ version = "0.4.1"
 dependencies = [
  "image",
  "litegif-core",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
  "windows-sys 0.59.0",
+ "x11rb",
  "xcap",
 ]
 

@@ -4,8 +4,12 @@
 //! topo, transparente a cliques, que nao rouba o foco e pede ao sistema para ficar fora de
 //! capturas de tela. Uma etiqueta ("● REC 00:05") fica colada na moldura.
 //!
-//! Implementada no Windows (Win32 + GDI). Nos demais sistemas [`RecordingFrame`] nao faz nada
-//! (`is_supported() == false`).
+//! - Windows (H-020): uma janela Win32 + GDI com regiao em anel, excluida de capturas
+//!   (`WDA_EXCLUDEFROMCAPTURE`).
+//! - macOS (H-021): quatro faixas + etiqueta em `NSWindow`s sem borda, que ignoram o mouse, ficam
+//!   em todos os espacos e saem das capturas (`sharingType = None`). Precisa da thread principal.
+//! - Linux X11 (H-021): quatro faixas + etiqueta em janelas override-redirect (x11rb, sem GTK).
+//!   No Wayland nao ha como posicionar janelas de app: a moldura nao aparece.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -62,11 +66,45 @@ pub fn frame_geometry(area: CaptureRect, min_y: i32) -> FrameGeometry {
     }
 }
 
+/// Pecas da moldura em coordenadas de tela (x, y, largura, altura): quatro faixas em volta da
+/// area (topo, base, esquerda, direita) e a etiqueta. Usado no macOS e no Linux, onde cada peca e
+/// uma janela retangular simples.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FrameParts {
+    pub strips: [(i32, i32, i32, i32); 4],
+    pub label: (i32, i32, i32, i32),
+}
+
+pub fn frame_parts(area: CaptureRect, min_y: i32) -> FrameParts {
+    let g = frame_geometry(area, min_y);
+    let (wx, wy, _, _) = g.window;
+    let (hx, hy, hw, hh) = g.hole;
+    let t = FRAME_THICKNESS;
+    let (ox, oy, ow, oh) = (wx + hx - t, wy + hy - t, hw + 2 * t, hh + 2 * t);
+    let (lx, ly, lw, lh) = g.label;
+    FrameParts {
+        strips: [
+            (ox, oy, ow, t),
+            (ox, oy + oh - t, ow, t),
+            (ox, oy + t, t, oh - 2 * t),
+            (ox + ow - t, oy + t, t, oh - 2 * t),
+        ],
+        label: (wx + lx, wy + ly, lw, lh),
+    }
+}
+
+#[cfg(windows)]
+type NativeFrame = imp::FrameWindow;
+#[cfg(target_os = "macos")]
+type NativeFrame = mac::FrameWindows;
+#[cfg(target_os = "linux")]
+type NativeFrame = x11::FrameWindows;
+
 /// Moldura de gravacao. `show` abre (ou move) a moldura; `set_label` troca o texto; `hide` fecha.
 #[derive(Default)]
 pub struct RecordingFrame {
-    #[cfg(windows)]
-    window: Option<imp::FrameWindow>,
+    #[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+    window: Option<NativeFrame>,
     shown: Option<CaptureRect>,
     label: String,
 }
@@ -77,7 +115,7 @@ impl RecordingFrame {
     }
 
     pub const fn is_supported() -> bool {
-        cfg!(windows)
+        cfg!(any(windows, target_os = "macos", target_os = "linux"))
     }
 
     pub fn is_visible(&self) -> bool {
@@ -94,7 +132,11 @@ impl RecordingFrame {
         {
             self.window = imp::FrameWindow::open(frame_geometry(area, min_y), &self.label);
         }
-        #[cfg(not(windows))]
+        #[cfg(any(target_os = "macos", target_os = "linux"))]
+        {
+            self.window = NativeFrame::open(frame_parts(area, min_y), &self.label);
+        }
+        #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
         let _ = min_y;
         self.shown = Some(area);
     }
@@ -104,14 +146,14 @@ impl RecordingFrame {
             return;
         }
         self.label = text.to_owned();
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "macos", target_os = "linux"))]
         if let Some(window) = &self.window {
             window.set_label(text);
         }
     }
 
     pub fn hide(&mut self) {
-        #[cfg(windows)]
+        #[cfg(any(windows, target_os = "macos", target_os = "linux"))]
         {
             self.window = None;
         }
@@ -324,6 +366,232 @@ mod imp {
     }
 }
 
+#[cfg(target_os = "macos")]
+mod mac {
+    use objc2::rc::Retained;
+    use objc2::{MainThreadMarker, MainThreadOnly};
+    use objc2_app_kit::{
+        NSBackingStoreType, NSColor, NSFont, NSScreen, NSStatusWindowLevel, NSTextField, NSWindow,
+        NSWindowCollectionBehavior, NSWindowSharingType, NSWindowStyleMask,
+    };
+    use objc2_foundation::{NSPoint, NSRect, NSSize, NSString};
+
+    use super::FrameParts;
+
+    /// Janelas AppKit da moldura (so existem na thread principal).
+    pub struct FrameWindows {
+        windows: Vec<Retained<NSWindow>>,
+        label: Retained<NSTextField>,
+    }
+
+    fn red() -> Retained<NSColor> {
+        NSColor::colorWithSRGBRed_green_blue_alpha(0.862, 0.149, 0.149, 1.0)
+    }
+
+    /// Converte (x, y topo-esquerda, w, h) em pontos para o retangulo do Cocoa (origem embaixo).
+    fn cocoa_rect(primary_height: f64, (x, y, w, h): (i32, i32, i32, i32)) -> NSRect {
+        let (x, y, w, h) = (f64::from(x), f64::from(y), f64::from(w), f64::from(h));
+        NSRect::new(NSPoint::new(x, primary_height - y - h), NSSize::new(w, h))
+    }
+
+    fn overlay_window(mtm: MainThreadMarker, rect: NSRect) -> Retained<NSWindow> {
+        // SAFETY: inicializador padrao do NSWindow com estilo sem borda, chamado na thread principal.
+        let window = unsafe {
+            NSWindow::initWithContentRect_styleMask_backing_defer(
+                NSWindow::alloc(mtm),
+                rect,
+                NSWindowStyleMask::Borderless,
+                NSBackingStoreType::Buffered,
+                false,
+            )
+        };
+        // SAFETY: mantemos a posse com `Retained`; a janela nao deve se liberar sozinha ao fechar.
+        unsafe { window.setReleasedWhenClosed(false) };
+        window.setBackgroundColor(Some(&red()));
+        window.setOpaque(true);
+        window.setHasShadow(false);
+        window.setIgnoresMouseEvents(true);
+        window.setLevel(NSStatusWindowLevel);
+        if super::EXCLUDE_FROM_CAPTURE.load(super::Ordering::Relaxed) {
+            window.setSharingType(NSWindowSharingType::None);
+        }
+        window.setCollectionBehavior(
+            NSWindowCollectionBehavior::CanJoinAllSpaces
+                | NSWindowCollectionBehavior::Stationary
+                | NSWindowCollectionBehavior::IgnoresCycle,
+        );
+        window.orderFrontRegardless();
+        window
+    }
+
+    impl FrameWindows {
+        pub fn open(parts: FrameParts, label: &str) -> Option<Self> {
+            let mtm = MainThreadMarker::new()?;
+            let primary_height = NSScreen::screens(mtm).firstObject()?.frame().size.height;
+            let windows: Vec<Retained<NSWindow>> = parts
+                .strips
+                .iter()
+                .chain(std::iter::once(&parts.label))
+                .map(|&r| overlay_window(mtm, cocoa_rect(primary_height, r)))
+                .collect();
+            let text = NSTextField::labelWithString(&NSString::from_str(label), mtm);
+            text.setTextColor(Some(&NSColor::whiteColor()));
+            text.setDrawsBackground(false);
+            text.setFont(Some(&NSFont::boldSystemFontOfSize(12.0)));
+            windows.last()?.setContentView(Some(&text));
+            Some(Self {
+                windows,
+                label: text,
+            })
+        }
+
+        pub fn set_label(&self, text: &str) {
+            self.label.setStringValue(&NSString::from_str(text));
+        }
+    }
+
+    impl Drop for FrameWindows {
+        fn drop(&mut self) {
+            for window in &self.windows {
+                window.orderOut(None);
+                window.close();
+            }
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+mod x11 {
+    use x11rb::connection::Connection;
+    use x11rb::protocol::xproto::{
+        Arc, ConfigureWindowAux, ConnectionExt, CreateGCAux, CreateWindowAux, StackMode,
+        WindowClass,
+    };
+    use x11rb::rust_connection::RustConnection;
+
+    use super::FrameParts;
+
+    /// Janelas X11 override-redirect da moldura (4 faixas + etiqueta).
+    pub struct FrameWindows {
+        conn: RustConnection,
+        windows: Vec<u32>,
+        gc: u32,
+        font: u32,
+        label_size: (u16, u16),
+    }
+
+    fn wayland_session() -> bool {
+        std::env::var("XDG_SESSION_TYPE").is_ok_and(|t| t.eq_ignore_ascii_case("wayland"))
+            || std::env::var("WAYLAND_DISPLAY").is_ok_and(|v| !v.trim().is_empty())
+    }
+
+    impl FrameWindows {
+        pub fn open(parts: FrameParts, label: &str) -> Option<Self> {
+            // No Wayland as coordenadas do XWayland nao batem com a captura do portal.
+            if wayland_session() {
+                return None;
+            }
+            let (conn, screen_num) = x11rb::connect(None).ok()?;
+            let screen = conn.setup().roots.get(screen_num)?.clone();
+            let red = conn
+                .alloc_color(screen.default_colormap, 0xDCDC, 0x2626, 0x2626)
+                .ok()?
+                .reply()
+                .ok()?
+                .pixel;
+            let mut windows = Vec::new();
+            for &(x, y, w, h) in parts.strips.iter().chain(std::iter::once(&parts.label)) {
+                let wid = conn.generate_id().ok()?;
+                conn.create_window(
+                    x11rb::COPY_DEPTH_FROM_PARENT,
+                    wid,
+                    screen.root,
+                    i16::try_from(x).ok()?,
+                    i16::try_from(y).ok()?,
+                    u16::try_from(w.max(1)).ok()?,
+                    u16::try_from(h.max(1)).ok()?,
+                    0,
+                    WindowClass::INPUT_OUTPUT,
+                    x11rb::COPY_FROM_PARENT,
+                    &CreateWindowAux::new()
+                        .background_pixel(red)
+                        .override_redirect(1),
+                )
+                .ok()?;
+                conn.map_window(wid).ok()?;
+                conn.configure_window(wid, &ConfigureWindowAux::new().stack_mode(StackMode::ABOVE))
+                    .ok()?;
+                windows.push(wid);
+            }
+            let label_win = *windows.last()?;
+            let font = conn.generate_id().ok()?;
+            conn.open_font(font, b"fixed").ok()?;
+            let gc = conn.generate_id().ok()?;
+            conn.create_gc(
+                gc,
+                label_win,
+                &CreateGCAux::new()
+                    .foreground(screen.white_pixel)
+                    .background(red)
+                    .font(font),
+            )
+            .ok()?;
+            let (_, _, lw, lh) = parts.label;
+            let frame = Self {
+                conn,
+                windows,
+                gc,
+                font,
+                label_size: (u16::try_from(lw).ok()?, u16::try_from(lh).ok()?),
+            };
+            frame.set_label(label);
+            Some(frame)
+        }
+
+        /// Fontes X "fixed" so tem Latin-1: o "●" vira um circulo desenhado.
+        pub fn set_label(&self, text: &str) {
+            let Some(&win) = self.windows.last() else {
+                return;
+            };
+            let (w, h) = self.label_size;
+            let rest = text.trim_start_matches('●').trim();
+            let bytes: Vec<u8> = rest
+                .chars()
+                .map(|c| if c.is_ascii() { c as u8 } else { b'?' })
+                .collect();
+            let _ = self.conn.clear_area(false, win, 0, 0, w, h);
+            let mid = i16::try_from(h / 2).unwrap_or(12);
+            if text.starts_with('●') {
+                let _ = self.conn.poly_fill_arc(
+                    win,
+                    self.gc,
+                    &[Arc {
+                        x: 8,
+                        y: mid - 4,
+                        width: 8,
+                        height: 8,
+                        angle1: 0,
+                        angle2: 360 * 64,
+                    }],
+                );
+            }
+            let _ = self.conn.image_text8(win, self.gc, 22, mid + 4, &bytes);
+            let _ = self.conn.flush();
+        }
+    }
+
+    impl Drop for FrameWindows {
+        fn drop(&mut self) {
+            for &wid in &self.windows {
+                let _ = self.conn.destroy_window(wid);
+            }
+            let _ = self.conn.free_gc(self.gc);
+            let _ = self.conn.close_font(self.font);
+            let _ = self.conn.flush();
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -366,5 +634,24 @@ mod tests {
     fn small_areas_still_fit_the_label() {
         let g = frame_geometry(area(500, 500, 40, 30), 0);
         assert!(g.window.2 >= LABEL_W);
+    }
+
+    #[test]
+    fn strips_surround_the_area_without_touching_it() {
+        let a = area(200, 300, 640, 360);
+        let parts = frame_parts(a, 0);
+        let [top, bottom, left, right] = parts.strips;
+        let t = FRAME_THICKNESS;
+        // Topo e base ficam acima/abaixo da area; laterais a esquerda/direita.
+        assert!(top.1 + top.3 <= a.y && bottom.1 >= a.y + 360);
+        assert!(left.0 + left.2 <= a.x && right.0 >= a.x + 640);
+        assert_eq!((top.3, bottom.3, left.2, right.2), (t, t, t, t));
+        // Juntas fecham o anel (laterais entre topo e base).
+        assert_eq!(left.1, top.1 + t);
+        assert_eq!(left.1 + left.3, bottom.1);
+        assert_eq!(top.0 + top.2, right.0 + right.2);
+        // Etiqueta acima do canto superior esquerdo, encostada no anel.
+        assert_eq!(parts.label.1 + parts.label.3, top.1);
+        assert_eq!(parts.label.0, top.0);
     }
 }
