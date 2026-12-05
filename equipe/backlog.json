@@ -2272,6 +2272,82 @@
           "nota": "QA aprovado: protocolo nos 3 SOs e fluxo real no Windows"
         }
       ]
+    },
+    {
+      "id": "H-017",
+      "tipo": "historia",
+      "titulo": "Gravacao mais fluida: gravacao dos quadros em thread separada e PNG temporario rapido",
+      "como": "pessoa que grava a tela",
+      "quero": "que a gravacao capture mais quadros por segundo",
+      "para": "gerar GIFs com movimento suave mesmo em computadores modestos",
+      "criterios": [
+        "Dado a gravacao de um monitor 1080p em build release no notebook de referencia (XPS L502X, HD 3000), quando grava por 4 s pedindo 15 fps, entao captura pelo menos 8 quadros por segundo (antes ~4-5,5)",
+        "Dado uma falha de disco ao gravar um quadro, quando ocorre na thread de gravacao, entao a gravacao termina com error.recording.disk_failed e a pasta temporaria e removida",
+        "Dado cancelar, parar ou contagem regressiva, quando acionados, entao o comportamento e a limpeza de sessoes continuam iguais (testes existentes)"
+      ],
+      "requisitos": [
+        "RF-02",
+        "RNF-01",
+        "RNF-03"
+      ],
+      "prioridade": "alta",
+      "estimativa": "P",
+      "depende_de": [
+        "H-013"
+      ],
+      "status": "em_revisao",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Medir custo por quadro (examples/capture_bench.rs): captura GDI ~108 ms, PNG padrao ~212 ms, PNG rapido ~33 ms",
+          "feita": true
+        },
+        {
+          "id": "T2",
+          "descricao": "RecordingController: thread de gravacao de PNG com fila limitada (2 quadros), timestamp no momento da captura, propagacao de erro de disco",
+          "feita": true
+        },
+        {
+          "id": "T3",
+          "descricao": "write_png_atomic com CompressionType::Fast nos quadros temporarios",
+          "feita": true
+        },
+        {
+          "id": "T4",
+          "descricao": "Teste de regressao: falha de disco na thread de gravacao encerra com error.recording.disk_failed e limpa a sessao",
+          "feita": true
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-05 14:00",
+          "de": "",
+          "para": "definida",
+          "agente": "Analista de Produto",
+          "nota": "Gargalo de desempenho observado no QA da H-014/H-016"
+        },
+        {
+          "quando": "2026-12-05 14:00",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "Medicao mostrou PNG padrao como gargalo principal"
+        },
+        {
+          "quando": "2026-12-05 09:33",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 09:34",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": "1080p release: 41 quadros/4 s (antes 22)"
+        }
+      ]
     }
   ]
 }

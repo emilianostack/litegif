@@ -1,8 +1,10 @@
-use std::sync::{Arc, Condvar, Mutex};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{mpsc, Arc, Condvar, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use image::imageops::{self, FilterType};
+use image::RgbaImage;
 use litegif_core::errors::{LiteGifError, Result};
 use litegif_core::models::CaptureRect;
 use litegif_core::session::{RecordingSession, SessionManager, DEFAULT_FRAME_DURATION_MS};
@@ -13,6 +15,15 @@ use crate::{MonitorInfo, PermissionChecker, ScreenCapturer, WindowInfo, WindowPr
 pub const DEFAULT_COUNTDOWN_TICKS: u8 = 3;
 pub const DEFAULT_COUNTDOWN_TICK_MS: u64 = 1000;
 pub const DEFAULT_CAPTURE_INTERVAL_MS: u64 = DEFAULT_FRAME_DURATION_MS;
+/// Frames waiting for the PNG writer thread; bounds memory to a few full frames.
+pub const FRAME_WRITE_QUEUE_DEPTH: usize = 2;
+
+/// How the capture loop ended.
+enum LoopEnd {
+    Stopped,
+    Cancelled,
+    Failed(LiteGifError),
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CaptureTarget {
@@ -565,10 +576,14 @@ fn run_recorder_worker(
         }
     }
 
-    // Phase 2: Dedicated ~15 FPS capture loop
+    // Phase 2: capture loop + dedicated PNG writer thread (H-017). The capture thread stamps each
+    // frame and hands it to the writer through a small bounded queue, so encoding never delays
+    // the next capture; the queue bound keeps memory predictable (a few full frames at most).
     let record_start = Instant::now();
     let mut current_rect = initial_rect;
     let mut locked_dimensions: Option<(u32, u32)> = None;
+    let captured = AtomicUsize::new(0);
+    let writer_error: Mutex<Option<LiteGifError>> = Mutex::new(None);
 
     shared.update_state(
         RecordingState::Recording {
@@ -578,84 +593,137 @@ fn run_recorder_worker(
         Some(current_rect),
     );
 
-    loop {
-        let (stopped, cancelled) = shared.flags();
-        if cancelled {
+    let loop_end = thread::scope(|scope| {
+        let (tx, rx) = mpsc::sync_channel::<(RgbaImage, u64)>(FRAME_WRITE_QUEUE_DEPTH);
+        let session_ref = &mut session;
+        let writer_error_ref = &writer_error;
+        let writer = scope.spawn(move || {
+            for (frame, timestamp_ms) in rx {
+                if let Err(err) = session_ref.add_frame(&frame, timestamp_ms) {
+                    *writer_error_ref
+                        .lock()
+                        .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(err);
+                    break;
+                }
+            }
+        });
+
+        let pending_writer_error = || {
+            writer_error
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .clone()
+        };
+
+        let end = loop {
+            let (stopped, cancelled) = shared.flags();
+            if cancelled {
+                break LoopEnd::Cancelled;
+            }
+            if stopped {
+                break LoopEnd::Stopped;
+            }
+            if let Some(err) = pending_writer_error() {
+                break LoopEnd::Failed(err);
+            }
+
+            let tick_start = Instant::now();
+
+            if let CaptureTarget::Window { id, .. } = &target {
+                let maybe_rect = {
+                    let guard = window_provider
+                        .lock()
+                        .unwrap_or_else(|poisoned| poisoned.into_inner());
+                    guard.window_rect(*id)
+                };
+                if let Ok(live_rect) = maybe_rect {
+                    if live_rect.is_valid() {
+                        current_rect = live_rect;
+                    }
+                }
+            }
+
+            let capture_res = {
+                let mut guard = capturer
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner());
+                guard.capture_rect(current_rect)
+            };
+            let timestamp_ms = record_start.elapsed().as_millis() as u64;
+
+            match capture_res {
+                Ok(mut frame) => {
+                    if let Some((expected_w, expected_h)) = locked_dimensions {
+                        if frame.width() != expected_w || frame.height() != expected_h {
+                            frame = imageops::resize(
+                                &frame,
+                                expected_w,
+                                expected_h,
+                                FilterType::Triangle,
+                            );
+                        }
+                    } else {
+                        locked_dimensions = Some((frame.width(), frame.height()));
+                    }
+
+                    if tx.send((frame, timestamp_ms)).is_err() {
+                        // The writer stopped: it recorded the disk error before exiting.
+                        break LoopEnd::Failed(pending_writer_error().unwrap_or_else(|| {
+                            LiteGifError::new(
+                                "error.recording.disk_failed",
+                                "frame writer stopped unexpectedly",
+                            )
+                        }));
+                    }
+                    let frames_captured = captured.fetch_add(1, Ordering::Relaxed) + 1;
+                    shared.update_state(
+                        RecordingState::Recording {
+                            elapsed_ms: record_start.elapsed().as_millis() as u64,
+                            frames_captured,
+                        },
+                        Some(current_rect),
+                    );
+                }
+                Err(cap_err) => {
+                    if captured.load(Ordering::Relaxed) == 0 {
+                        break LoopEnd::Failed(cap_err);
+                    }
+                }
+            }
+
+            let elapsed_in_tick = tick_start.elapsed();
+            if let Some(remaining_wait) = config.frame_interval.checked_sub(elapsed_in_tick) {
+                let (_, cancelled_after_wait) = shared.wait_interruptible(remaining_wait);
+                if cancelled_after_wait {
+                    break LoopEnd::Cancelled;
+                }
+            }
+        };
+
+        drop(tx);
+        if writer.join().is_err() {
+            return LoopEnd::Failed(LiteGifError::new(
+                "error.recording.disk_failed",
+                "frame writer thread panicked",
+            ));
+        }
+        match (end, pending_writer_error()) {
+            (LoopEnd::Stopped, Some(err)) => LoopEnd::Failed(err),
+            (end, _) => end,
+        }
+    });
+
+    match loop_end {
+        LoopEnd::Stopped => {}
+        LoopEnd::Cancelled => {
             let _ = session_manager.discard_session(&session);
             shared.mark_finished(None);
             return WorkerOutcome::Cancelled;
         }
-        if stopped {
-            break;
-        }
-
-        let tick_start = Instant::now();
-
-        if let CaptureTarget::Window { id, .. } = &target {
-            let maybe_rect = {
-                let guard = window_provider
-                    .lock()
-                    .unwrap_or_else(|poisoned| poisoned.into_inner());
-                guard.window_rect(*id)
-            };
-            if let Ok(live_rect) = maybe_rect {
-                if live_rect.is_valid() {
-                    current_rect = live_rect;
-                }
-            }
-        }
-
-        let capture_res = {
-            let mut guard = capturer
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
-            guard.capture_rect(current_rect)
-        };
-
-        match capture_res {
-            Ok(mut frame) => {
-                if let Some((expected_w, expected_h)) = locked_dimensions {
-                    if frame.width() != expected_w || frame.height() != expected_h {
-                        frame =
-                            imageops::resize(&frame, expected_w, expected_h, FilterType::Triangle);
-                    }
-                } else {
-                    locked_dimensions = Some((frame.width(), frame.height()));
-                }
-
-                let timestamp_ms = record_start.elapsed().as_millis() as u64;
-                if let Err(disk_err) = session.add_frame(&frame, timestamp_ms) {
-                    let _ = session_manager.discard_session(&session);
-                    shared.mark_finished(Some(disk_err.clone()));
-                    return WorkerOutcome::Finished(Err(disk_err));
-                }
-
-                let elapsed_ms = record_start.elapsed().as_millis() as u64;
-                shared.update_state(
-                    RecordingState::Recording {
-                        elapsed_ms,
-                        frames_captured: session.frame_count(),
-                    },
-                    Some(current_rect),
-                );
-            }
-            Err(cap_err) => {
-                if session.frame_count() == 0 {
-                    let _ = session_manager.discard_session(&session);
-                    shared.mark_finished(Some(cap_err.clone()));
-                    return WorkerOutcome::Finished(Err(cap_err));
-                }
-            }
-        }
-
-        let elapsed_in_tick = tick_start.elapsed();
-        if let Some(remaining_wait) = config.frame_interval.checked_sub(elapsed_in_tick) {
-            let (_, cancelled_after_wait) = shared.wait_interruptible(remaining_wait);
-            if cancelled_after_wait {
-                let _ = session_manager.discard_session(&session);
-                shared.mark_finished(None);
-                return WorkerOutcome::Cancelled;
-            }
+        LoopEnd::Failed(err) => {
+            let _ = session_manager.discard_session(&session);
+            shared.mark_finished(Some(err.clone()));
+            return WorkerOutcome::Finished(Err(err));
         }
     }
 

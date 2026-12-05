@@ -626,3 +626,67 @@ fn cross_platform_clipboard_and_dpi_payload_builders_produce_exact_contracts() {
     assert_eq!(cropped.dimensions(), (32, 24));
     assert_eq!(*cropped.get_pixel(16, 12), Rgba([10, 200, 50, 255]));
 }
+
+/// H-017: PNG writing runs on a dedicated thread; a disk failure there must still stop the
+/// recording, surface `error.recording.disk_failed` and leave no session folder behind.
+#[test]
+fn disk_failure_in_frame_writer_thread_stops_recording_with_disk_error() {
+    let temp = TempTestDir::new("writer-disk-failure");
+    let manager = SessionManager::new(&temp.path).unwrap();
+    let notify = FakeNotify::new();
+    let (cap, _) = FakeScreenCapturer::working(Arc::clone(&notify));
+    let (win, _) = FakeWindowProvider::new(CaptureRect {
+        x: 0,
+        y: 0,
+        width: 32,
+        height: 32,
+    });
+    let config = RecordingConfig::default()
+        .with_countdown(0, Duration::from_millis(1))
+        .with_frame_interval(Duration::from_millis(5));
+    let mut ctrl = RecordingController::new(
+        Box::new(cap),
+        Box::new(win),
+        Box::new(FakePermission { allowed: true }),
+        manager,
+    )
+    .with_config(config);
+
+    ctrl.start_target(CaptureTarget::Area(CaptureRect {
+        x: 0,
+        y: 0,
+        width: 32,
+        height: 32,
+    }))
+    .unwrap();
+    assert!(notify.wait_for_at_least(3, Duration::from_secs(2)) >= 3);
+
+    // Remove the frames folder under the writer's feet (retry: Windows may hold a file briefly).
+    let session_dir = list_session_dirs(&temp.path).pop().expect("session dir");
+    let frames_dir = session_dir.join("frames");
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while frames_dir.exists() && Instant::now() < deadline {
+        let _ = fs::remove_dir_all(&frames_dir);
+    }
+    assert!(
+        !frames_dir.exists(),
+        "could not remove frames dir for the test"
+    );
+
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while ctrl.state() != RecordingState::Idle && Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert_eq!(
+        ctrl.state(),
+        RecordingState::Idle,
+        "writer failure must end the recording"
+    );
+    let err = ctrl.snapshot().last_error.expect("disk error surfaced");
+    assert_eq!(err.code, "error.recording.disk_failed");
+    assert!(ctrl.stop().is_err());
+    assert!(
+        list_session_dirs(&temp.path).is_empty(),
+        "failed session cleaned up"
+    );
+}
