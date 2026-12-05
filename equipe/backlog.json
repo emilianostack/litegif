@@ -2711,7 +2711,7 @@
       "depende_de": [
         "H-020"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -2776,6 +2776,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": "sem teste visual em Mac/Linux"
+        },
+        {
+          "quando": "2026-12-05 18:01",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Analista de QA",
+          "nota": "release v0.4.2"
         }
       ]
     },
@@ -2799,7 +2806,7 @@
       "depende_de": [
         "H-016"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -2864,6 +2871,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-12-05 18:01",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Analista de QA",
+          "nota": "release v0.4.2"
         }
       ]
     }
