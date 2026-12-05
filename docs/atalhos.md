@@ -1,6 +1,45 @@
-# Atalhos globais e segundo plano / Global shortcuts and background mode
+# Global shortcuts and background mode
 
-## Portugues (Brasil)
+**English** · [Português (Brasil)](#português-brasil)
+
+## English
+
+With LiteGif running (even minimized), use the keys below from any app. **Press once to start
+recording and press again (any of the three) to stop**: LiteGif comes back with the editor open.
+Shortcut recordings start without a countdown, and LiteGif gets out of the way before the first
+frame.
+
+| Record | Windows / Linux (X11) | macOS |
+| --- | --- | --- |
+| Area: opens the selection and records as soon as you release the mouse | `Alt+Shift+1` | `⌃⇧1` (Control+Shift+1) |
+| Foreground window | `Alt+Shift+2` | `⌃⇧2` |
+| Full screen (monitor under the cursor on Windows; primary monitor elsewhere) | `Alt+Shift+3` | `⌃⇧3` |
+
+- Chosen to avoid system shortcuts: `Ctrl+Alt` is AltGr on many international layouts (e.g.
+  Brazilian ABNT2), the Windows key has its own shortcuts, and `⌘⇧3/4/5` are macOS screenshots.
+- During area selection, pressing the shortcut again (or `Esc`) cancels without recording.
+- If you are in the editor, a new shortcut discards the open recording and starts another.
+- If another app already uses one of the combinations, the others stay active and the capture
+  screen shows which one failed.
+- When recording an area, a red "● REC" frame marks it on screen and never shows up in the GIF
+  (Windows).
+
+### Background mode
+- **Global shortcuts and background** panel on the capture screen: turn the shortcuts on/off and
+  choose whether closing the window keeps LiteGif running.
+- **Windows/macOS** (on by default): closing minimizes; the tray / menu bar icon has Open LiteGif,
+  the 3 recording modes and **Quit**.
+- **Linux** (off by default, there is no tray icon): with the option on, the window stays
+  minimized in the taskbar; turn it off and close the window to quit.
+- `litegif --background` starts already minimized — handy for login/startup items.
+
+### Limitations
+- **Wayland** does not allow global shortcuts for apps: use an X11 session (e.g. "GNOME on Xorg")
+  or the buttons in the window.
+- **macOS**: recording needs the **Screen Recording** permission (System Settings > Privacy &
+  Security).
+
+## Português (Brasil)
 
 Com o LiteGif aberto (mesmo minimizado), use as teclas abaixo em qualquer programa. **Aperte uma
 vez para comecar a gravar e aperte de novo (qualquer um dos tres) para parar**: o LiteGif volta
@@ -19,6 +58,8 @@ frente antes do primeiro quadro.
 - Se voce estiver no editor, um novo atalho descarta a gravacao aberta e comeca outra.
 - Se outro programa ja usa uma das combinacoes, as demais continuam ativas e a tela de captura
   mostra qual nao funcionou.
+- Na gravacao de area, uma moldura vermelha "● REC" marca a area na tela, sem aparecer no GIF
+  (Windows).
 
 ### Segundo plano
 - Painel **Atalhos globais e segundo plano** na tela de captura: ligar/desligar os atalhos e
@@ -34,20 +75,3 @@ frente antes do primeiro quadro.
   Xorg") ou os botoes da janela.
 - **macOS**: a gravacao precisa da permissao **Gravacao de Tela** (Ajustes do Sistema >
   Privacidade e Seguranca).
-
-## English
-
-With LiteGif running (even minimized), press the keys below in any app. **Press once to start
-recording and press again (any of the three) to stop**; LiteGif comes back with the editor.
-Shortcut recordings start without a countdown and LiteGif gets out of the way first.
-
-| Record | Windows / Linux (X11) | macOS |
-| --- | --- | --- |
-| Area (select, then it records) | `Alt+Shift+1` | `⌃⇧1` |
-| Foreground window | `Alt+Shift+2` | `⌃⇧2` |
-| Full screen (monitor under the cursor on Windows, primary elsewhere) | `Alt+Shift+3` | `⌃⇧3` |
-
-Background: with "keep running in the background" on (default on Windows/macOS), closing the
-window minimizes it; use the tray / menu bar icon to open or **Quit**. On Linux there is no tray
-icon, so the option is off by default. `litegif --background` starts minimized. Wayland does not
-allow global shortcuts for apps.

@@ -1,6 +1,82 @@
-# LiteGif MCP — usar o LiteGif com assistentes de IA / using LiteGif from AI assistants
+# LiteGif MCP — using LiteGif from AI assistants
 
-## Portugues (Brasil)
+**English** · [Português (Brasil)](#português-brasil)
+
+## English
+
+The LiteGif executable ships an **MCP** (Model Context Protocol) server. With it, Claude Desktop,
+Claude Code and other MCP clients can see the screen, record and export GIFs through LiteGif.
+Everything runs locally and offline: the server only talks to the client that started it, over
+stdio.
+
+### Where the executable is
+| Install | Path |
+| --- | --- |
+| Windows (installer) | `%LOCALAPPDATA%\Programs\LiteGif\litegif.exe` |
+| Windows (portable) | the folder where you extracted the `.zip` |
+| Linux (.deb/.rpm) | `/usr/bin/litegif` |
+| Linux (AppImage) | the path of the `.AppImage` (it accepts `mcp` as an argument) |
+| macOS | `/Applications/LiteGif.app/Contents/MacOS/litegif` |
+
+### Claude Desktop
+Open **Settings > Developer > Edit config** (the `claude_desktop_config.json` file) and add:
+
+```json
+{
+  "mcpServers": {
+    "litegif": {
+      "command": "C:\\Users\\YOU\\AppData\\Local\\Programs\\LiteGif\\litegif.exe",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+On Linux use `"command": "/usr/bin/litegif"` and on macOS
+`"command": "/Applications/LiteGif.app/Contents/MacOS/litegif"`. Restart Claude Desktop.
+
+### Claude Code
+```sh
+claude mcp add litegif -- "C:\Users\YOU\AppData\Local\Programs\LiteGif\litegif.exe" mcp   # Windows
+claude mcp add litegif -- /usr/bin/litegif mcp                                  # Linux
+claude mcp add litegif -- /Applications/LiteGif.app/Contents/MacOS/litegif mcp  # macOS
+claude mcp list                                                                 # check it
+```
+
+### Example prompts
+- "Take a screenshot and tell me which windows are open."
+- "Record the browser window for 6 seconds and save a light GIF to my Desktop."
+- "Record the 800x600 area at (200, 150) for 4 s, trim the first second, add a red arrow
+  pointing at the Save button and copy the GIF so I can paste it in the chat."
+
+### Permissions
+- **macOS**: the process that starts the server (e.g. Claude Desktop or Terminal) needs the
+  **Screen Recording** permission in System Settings > Privacy & Security.
+- **Linux/Wayland**: capture goes through the desktop portal and may ask for confirmation.
+- Recordings live in the temporary folder and are deleted by `discard_session` or when the client
+  stops the server. The GIF is only written to the absolute path the AI provides.
+
+### Tools
+
+| Tool | What it does |
+| --- | --- |
+| `list_capture_targets` | Monitors and windows with ids and rectangles in physical pixels |
+| `screenshot` | Downscaled PNG (1280 px wide by default) of a monitor, window or area, plus the scale to map image coordinates back to the screen |
+| `record` | Records `screen`/`window`/`area` for 0.5–60 s (1–30 fps, no countdown) and returns a `session_id` |
+| `export_gif` | Builds the GIF (`light`/`balanced`/`high`, `fps` 5/8/10/12/15, `scale_percent` 50/75/100, `trim_start_ms`/`trim_end_ms`, `cuts`, `annotations`) and saves it atomically to `output_path` (absolute) |
+| `copy_gif_to_clipboard` | Same parameters without `output_path`; puts the `.gif` file on the clipboard |
+| `list_sessions` | Recordings kept by the server |
+| `discard_session` | Deletes a recording's temporary frames |
+
+Annotations: `{"type": "text"|"arrow"|"rect", "text": "...", "color":
+"red"|"yellow"|"green"|"blue"|"white"|"black", "x1", "y1", "x2", "y2", "start_ms", "end_ms"}` —
+coordinates in pixels of the recorded frame; for arrows, `(x2, y2)` is the tip; times in ms of the
+original recording (no `start_ms`/`end_ms` = whole GIF).
+
+Protocol: JSON-RPC 2.0 over stdio, one message per line; versions `2025-06-18`, `2025-03-26` and
+`2024-11-05`. stdout carries only JSON-RPC; diagnostics go to stderr.
+
+## Português (Brasil)
 
 O executavel do LiteGif inclui um servidor **MCP** (Model Context Protocol). Com ele, o Claude
 Desktop, o Claude Code e outros clientes MCP podem ver a tela, gravar e gerar GIFs pelo LiteGif.
@@ -53,42 +129,18 @@ claude mcp add litegif -- /Applications/LiteGif.app/Contents/MacOS/litegif mcp  
 - As gravacoes ficam na pasta temporaria e sao apagadas com `discard_session` ou quando o
   cliente encerra o servidor. O GIF so e gravado no caminho absoluto que a IA informar.
 
-## English
+### Ferramentas
 
-The LiteGif executable ships an **MCP** (Model Context Protocol) server. Claude Desktop,
-Claude Code and other MCP clients can use it to see the screen, record and export GIFs through
-LiteGif. Everything runs locally and offline over stdio.
-
-Use the executable paths from the table above, then:
-
-- **Claude Desktop**: Settings > Developer > Edit config, add the `mcpServers.litegif` entry shown
-  above (`"args": ["mcp"]`) and restart the app.
-- **Claude Code**: `claude mcp add litegif -- <path-to-litegif> mcp`.
-
-Example prompts: "record the browser window for 6 seconds and save a light GIF to my Desktop";
-"take a screenshot, then record the area around the Save button for 4 s with a red arrow
-pointing at it and copy the GIF to the clipboard".
-
-Permissions: on macOS grant **Screen Recording** to the app that launches the server; on
-Wayland the desktop portal may ask for confirmation. Recordings live in the temp folder and are
-deleted by `discard_session` or when the server stops.
-
-## Ferramentas / Tools
-
-| Ferramenta / Tool | O que faz / What it does |
+| Ferramenta | O que faz |
 | --- | --- |
-| `list_capture_targets` | Monitores e janelas com ids e retangulos em pixels fisicos / monitors and windows with ids and physical-pixel rectangles |
-| `screenshot` | PNG reduzido (padrao 1280 px de largura) de monitor, janela ou area + escala para converter coordenadas / downscaled PNG plus the scale to map image to screen coordinates |
-| `record` | Grava `screen`/`window`/`area` por 0,5–60 s (1–30 fps, sem contagem regressiva) e devolve `session_id` / records and returns a `session_id` |
+| `list_capture_targets` | Monitores e janelas com ids e retangulos em pixels fisicos |
+| `screenshot` | PNG reduzido (padrao 1280 px de largura) de monitor, janela ou area + escala para converter coordenadas |
+| `record` | Grava `screen`/`window`/`area` por 0,5–60 s (1–30 fps, sem contagem regressiva) e devolve `session_id` |
 | `export_gif` | Gera o GIF (`light`/`balanced`/`high`, `fps` 5/8/10/12/15, `scale_percent` 50/75/100, `trim_start_ms`/`trim_end_ms`, `cuts`, `annotations`) e salva de forma atomica em `output_path` (absoluto) |
 | `copy_gif_to_clipboard` | Mesmos parametros sem `output_path`; coloca o arquivo `.gif` na area de transferencia |
 | `list_sessions` | Gravacoes mantidas pelo servidor |
 | `discard_session` | Apaga os quadros temporarios de uma gravacao |
 
-Anotacoes / annotations: `{"type": "text"|"arrow"|"rect", "text": "...", "color":
-"red"|"yellow"|"green"|"blue"|"white"|"black", "x1", "y1", "x2", "y2", "start_ms", "end_ms"}` —
-coordenadas em pixels do quadro gravado; na seta, `(x2, y2)` e a ponta; tempos em ms da gravacao
-original (sem `start_ms`/`end_ms` = GIF inteiro).
-
-Protocolo: JSON-RPC 2.0 por stdio, uma mensagem por linha; versoes `2025-06-18`, `2025-03-26` e
-`2024-11-05`. O stdout transporta apenas JSON-RPC; mensagens de diagnostico vao para o stderr.
+Anotacoes: mesmo formato da secao em ingles; coordenadas em pixels do quadro gravado, na seta
+`(x2, y2)` e a ponta, tempos em ms da gravacao original (sem `start_ms`/`end_ms` = GIF inteiro).
+Protocolo: JSON-RPC 2.0 por stdio, uma mensagem por linha; o stdout transporta apenas JSON-RPC.
