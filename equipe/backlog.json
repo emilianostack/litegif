@@ -2205,7 +2205,7 @@
       "depende_de": [
         "H-014"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -2270,6 +2270,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": "QA aprovado: protocolo nos 3 SOs e fluxo real no Windows"
+        },
+        {
+          "quando": "2026-12-05 13:54",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Analista de QA",
+          "nota": "release v0.4.0"
         }
       ]
     },
@@ -2295,7 +2302,7 @@
       "depende_de": [
         "H-013"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -2360,6 +2367,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": "1080p ~10 fps"
+        },
+        {
+          "quando": "2026-12-05 13:54",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Analista de QA",
+          "nota": "release v0.4.0"
         }
       ]
     },
@@ -2391,7 +2405,7 @@
         "H-014",
         "H-017"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -2466,6 +2480,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": "tela 32 quadros/3,7 s; janela 34/3,7 s"
+        },
+        {
+          "quando": "2026-12-05 13:54",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Analista de QA",
+          "nota": "release v0.4.0"
         }
       ]
     }
