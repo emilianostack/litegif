@@ -1,5 +1,6 @@
 pub mod payloads;
 pub mod recording;
+pub mod recording_frame;
 
 #[cfg(windows)]
 pub mod windows_os;
@@ -20,6 +21,7 @@ use litegif_core::models::{CaptureRect, Language};
 pub use recording::{
     CaptureTarget, RecordingConfig, RecordingController, RecordingSnapshot, RecordingState,
 };
+pub use recording_frame::RecordingFrame;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MonitorInfo {

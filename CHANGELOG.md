@@ -2,6 +2,9 @@
 
 ## [Nao lancado]
 
+### Adicionado
+- Moldura vermelha com etiqueta "● REC" e tempo em volta da area durante a gravacao (e na contagem regressiva), por fora da area e excluida de capturas de tela, para nao aparecer no GIF; Windows (H-020).
+
 ### Alterado
 - Editor mais intuitivo: anotacoes com ferramentas Texto, Seta e Retangulo desenhadas direto na imagem, cor e texto aplicados na hora, botoes "agora" para o tempo de exibicao, lista de anotacoes e teclas Espaco, Delete, Ctrl+Z e Esc. Remover trecho ficou direto: arraste na linha do tempo e use a barra que aparece logo abaixo (Remover trecho / Cancelar); trechos removidos ficam riscados em vermelho e voltam com um clique ou pela lista "Trechos removidos"; teclas I e O marcam pela agulha (H-019).
 

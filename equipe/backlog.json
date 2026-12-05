@@ -2565,6 +2565,107 @@
           "nota": ""
         }
       ]
+    },
+    {
+      "id": "H-020",
+      "tipo": "historia",
+      "titulo": "Moldura destacando a area durante a gravacao (Windows)",
+      "como": "pessoa que grava uma area da tela",
+      "quero": "ver na tela qual area esta sendo gravada",
+      "para": "posicionar o que quero mostrar dentro dela e saber que a gravacao esta ativa",
+      "criterios": [
+        "Dado uma gravacao de Area (botao Gravar ou Alt+Shift+1), quando a contagem ou a gravacao estao ativas, entao aparece uma moldura vermelha em volta da area com etiqueta '● REC mm:ss' (ou a contagem)",
+        "Dado a moldura, entao ela fica por fora da area e e excluida de capturas de tela (nao aparece no GIF nem em prints)",
+        "Dado a moldura, entao cliques passam por ela e ela nao rouba o foco",
+        "Dado o fim (parar/cancelar/erro) ou fechar o LiteGif, entao a moldura some",
+        "Dado a area encostada no topo do desktop, entao a etiqueta fica embaixo da area"
+      ],
+      "requisitos": [
+        "RF-02",
+        "RNF-04"
+      ],
+      "prioridade": "media",
+      "estimativa": "P",
+      "depende_de": [
+        "H-014"
+      ],
+      "status": "em_dev",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "litegif-platform::recording_frame: geometria testada + janela Win32 (layered, transparente a cliques, topmost, sem foco, WDA_EXCLUDEFROMCAPTURE, regiao em anel + etiqueta)",
+          "feita": true
+        },
+        {
+          "id": "T2",
+          "descricao": "App: mostra/atualiza/esconde a moldura a cada quadro (contagem e gravacao de Area); some no on_exit",
+          "feita": true
+        },
+        {
+          "id": "T3",
+          "descricao": "Exemplo frame_probe: 324 px vermelhos visiveis no modo diagnostico e 0 px com exclusao de captura",
+          "feita": true
+        },
+        {
+          "id": "T4",
+          "descricao": "Manual do site e CHANGELOG",
+          "feita": true
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-05 17:00",
+          "de": "",
+          "para": "definida",
+          "agente": "Analista de Produto",
+          "nota": "Pedido da pessoa: destacar a area durante a gravacao"
+        },
+        {
+          "quando": "2026-12-05 14:49",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 14:49",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        }
+      ]
+    },
+    {
+      "id": "H-021",
+      "tipo": "historia",
+      "titulo": "Moldura da area gravada no macOS e Linux",
+      "como": "pessoa que grava uma area no macOS ou Linux",
+      "quero": "a mesma moldura de destaque do Windows",
+      "para": "ter o mesmo retorno visual em todos os sistemas",
+      "criterios": [
+        "Dado macOS, quando gravo uma area, entao uma NSWindow sem borda, transparente a cliques e fora da captura (sharingType = none) desenha a moldura",
+        "Dado Linux X11, quando gravo uma area, entao uma janela override-redirect com forma (XShape) desenha a moldura; no Wayland, documentar a limitacao"
+      ],
+      "requisitos": [
+        "RF-02"
+      ],
+      "prioridade": "baixa",
+      "estimativa": "M",
+      "depende_de": [
+        "H-020"
+      ],
+      "status": "definida",
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-12-05 17:00",
+          "de": "",
+          "para": "definida",
+          "agente": "Analista de Produto",
+          "nota": "Desdobramento da H-020 (precisa de teste em Mac/Linux reais)"
+        }
+      ]
     }
   ]
 }

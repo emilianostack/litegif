@@ -147,7 +147,11 @@ pub fn run_from_env() -> ExitCode {
         let runtime = BackgroundRuntime::new(events)
             .with_services(Some(hotkeys), tray)
             .start_minimized(start_minimized);
-        Ok(Box::new(LiteGifApp::new(state).with_background(runtime)))
+        Ok(Box::new(
+            LiteGifApp::new(state)
+                .with_background(runtime)
+                .with_recording_frame(),
+        ))
     };
     if let Err(err) = eframe::run_native("LiteGif", options, Box::new(creator)) {
         ensure_console_for_cli();
