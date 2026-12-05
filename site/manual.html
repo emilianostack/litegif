@@ -16,7 +16,7 @@
 <header class="top">
   <div class="wrap">
     <a class="brand" href="./"><img src="litegif.png" alt="" width="28" height="28">LiteGif</a>
-    <nav class="nav" aria-label="Principal">
+    <nav class="nav" aria-label="Main">
       <a href="./#recursos"><span class="pt">Recursos</span><span class="en">Features</span></a>
       <a href="./#atalhos"><span class="pt">Atalhos</span><span class="en">Shortcuts</span></a>
       <a href="./#ia"><span class="pt">IA (MCP)</span><span class="en">AI (MCP)</span></a>
@@ -31,7 +31,7 @@
 </header>
 
 <main class="wrap doc">
-  <aside class="toc" aria-label="Sumário">
+  <aside class="toc" aria-label="Contents">
     <p class="eyebrow"><span class="pt">Neste manual</span><span class="en">In this manual</span></p>
     <ol>
       <li><a href="#instalacao"><span class="pt">Instalação</span><span class="en">Installing</span></a></li>
@@ -52,7 +52,7 @@
       <p class="eyebrow"><span class="pt">Manual do usuário</span><span class="en">User manual</span> · <span data-version>v0.4.1</span></p>
       <h1><span class="pt">Como usar o LiteGif</span><span class="en">How to use LiteGif</span></h1>
       <p class="lead"><span class="pt">Do primeiro GIF aos atalhos, comandos e integração com IA. Escolha seu sistema para ver os comandos certos:</span><span class="en">From your first GIF to shortcuts, commands and AI integration. Pick your system to see the right commands:</span></p>
-      <div class="ostabs" role="group" aria-label="Sistema / System" style="margin-top:20px">
+      <div class="ostabs" role="group" aria-label="System / Sistema" style="margin-top:20px">
         <button type="button" data-os="windows">Windows</button>
         <button type="button" data-os="macos">macOS</button>
         <button type="button" data-os="linux">Linux</button>
@@ -331,23 +331,23 @@
       </table></div>
       <div class="pt"><h3>Exemplos</h3></div>
       <div class="en"><h3>Examples</h3></div>
-      <div class="copyable" data-only="windows"><pre><code><span class="c"># PowerShell — verificar a instalação / check the install</span>
+      <div class="copyable" data-only="windows"><pre><code><span class="c"># PowerShell — <span class="pt">verificar a instalação</span><span class="en">check the install</span></span>
 &amp; "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" --check
 
-<span class="c"># iniciar com o Windows, minimizado / start minimized at login</span>
+<span class="c"># <span class="pt">iniciar com o Windows, minimizado</span><span class="en">start minimized at login</span></span>
 $s = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\LiteGif.lnk")
 $s.TargetPath = "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe"
 $s.Arguments = "--background"
 $s.Save()</code></pre></div>
-      <div class="copyable" data-only="macos"><pre><code><span class="c"># verificar a instalação / check the install</span>
+      <div class="copyable" data-only="macos"><pre><code><span class="c"># <span class="pt">verificar a instalação</span><span class="en">check the install</span></span>
 /Applications/LiteGif.app/Contents/MacOS/litegif --check
 
-<span class="c"># abrir minimizado / start minimized</span>
+<span class="c"># <span class="pt">abrir minimizado</span><span class="en">start minimized</span></span>
 open -a LiteGif --args --background</code></pre></div>
-      <div class="copyable" data-only="linux"><pre><code><span class="c"># verificar a instalação / check the install</span>
+      <div class="copyable" data-only="linux"><pre><code><span class="c"># <span class="pt">verificar a instalação</span><span class="en">check the install</span></span>
 litegif --check
 
-<span class="c"># iniciar com a sessão, minimizado / start minimized at login</span>
+<span class="c"># <span class="pt">iniciar com a sessão, minimizado</span><span class="en">start minimized at login</span></span>
 mkdir -p ~/.config/autostart
 printf '[Desktop Entry]\nType=Application\nName=LiteGif\nExec=litegif --background\n' \
   &gt; ~/.config/autostart/litegif.desktop</code></pre></div>
