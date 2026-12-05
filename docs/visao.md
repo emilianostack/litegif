@@ -1,47 +1,47 @@
-# Visao do produto: LiteGif
+# Product vision: LiteGif
 
-## Problema
+## Problem
 
-Pessoas que precisam mostrar o funcionamento de uma tela ou registrar um exemplo rapido em GIF — no Linux, Windows ou macOS — nao encontram com facilidade um aplicativo nativo leve, rapido e simples de usar que permita fazer edicoes basicas (como cortes e anotacoes) e gere arquivos GIF realmente leves, disponivel tanto com instalador tradicional quanto em versao portatil (sem instalacao), sem exigir contas, internet ou ferramentas pesadas.
+People who need to show how a screen works or record a quick example as a GIF — on Linux, Windows or macOS — cannot easily find a native app that is light, fast and simple to use, that allows basic edits (such as cuts and annotations) and produces truly lightweight GIF files, available both with a traditional installer and as a portable build (no installation), without requiring accounts, internet or heavy tools.
 
-## Para quem
+## Who it is for
 
-Pessoas usuarias de computadores **Linux (x64)**, **Windows (x64)** e **macOS (Apple Silicon ARM64 e Intel x86_64)** em uso geral — como profissionais de produto, suporte, engenharia, educacao ou uso cotidiano — que gravam telas para explicar um fluxo ou demonstrar um exemplo rapidamente.
+Users of **Linux (x64)**, **Windows (x64)** and **macOS (Apple Silicon ARM64 and Intel x86_64)** computers in general use — product, support, engineering and education professionals, or everyday users — who record their screen to explain a flow or quickly demonstrate an example.
 
-## Objetivo e resultado esperado
+## Goal and expected outcome
 
-Reescrever e evoluir o **LiteGif** integralmente em **Rust**, entregando um aplicativo desktop nativo multiplataforma, ultraleve (binario unico compilado, sem runtime externo), 100% offline e sem conta, disponivel em Portugues (Brasil) e Ingles, focado em gravar a tela, editar de forma descomplicada (cortes, qualidade e anotacoes) e gerar GIFs leves prontos para salvar em arquivo ou copiar direto para colar em outros aplicativos — com **instaladores nativos e versoes portateis** para todas as plataformas suportadas.
+Rewrite and evolve **LiteGif** entirely in **Rust**, delivering a native cross-platform desktop app that is ultra-light (a single compiled binary, no external runtime), 100% offline and account-free, available in Portuguese (Brazil) and English, focused on recording the screen, editing without fuss (cuts, quality and annotations) and producing lightweight GIFs ready to save to a file or copy straight into other apps — with **native installers and portable builds** for every supported platform.
 
-Como saberemos que deu certo:
-- A pessoa grava uma tela (area recortada, janela ou monitor inteiro), faz cortes, adiciona anotacoes simples, escolhe a qualidade e salva ou copia o GIF em poucos passos, sem configuracao previa.
-- O aplicativo roda 100% nativo em Rust, offline e sem conta em **Linux (x64)**, **Windows (x64)**, **macOS ARM64** e **macOS Intel (x86_64)**.
-- Cada plataforma conta com **instalador nativo** (`.exe` no Windows, `.deb`/`.rpm` no Linux, `.dmg` no macOS ARM/Intel) e **versao portatil** (`.zip` com modo portatil no Windows, `.AppImage` + `.tar.gz` no Linux, `.zip` com `.app` autocontido no macOS ARM/Intel).
-- Os perfis de qualidade geram arquivos GIF comprovadamente leves mantendo legibilidade da tela gravada, com velocidade nativa de codificacao em Rust.
+How we will know it worked:
+- The user records a screen (selected area, window or whole monitor), makes cuts, adds simple annotations, picks the quality and saves or copies the GIF in a few steps, with no prior setup.
+- The app runs 100% natively in Rust, offline and without an account, on **Linux (x64)**, **Windows (x64)**, **macOS ARM64** and **macOS Intel (x86_64)**.
+- Each platform has a **native installer** (`.exe` on Windows, `.deb`/`.rpm` on Linux, `.dmg` on macOS ARM/Intel) and a **portable build** (`.zip` with portable mode on Windows, `.AppImage` + `.tar.gz` on Linux, `.zip` with a self-contained `.app` on macOS ARM/Intel).
+- The quality profiles produce demonstrably light GIF files while keeping the recorded screen readable, with native Rust encoding speed.
 
-## Fora do escopo
+## Out of scope
 
-Itens explicitamente fora desta versao:
-- Gravacao de audio ou microfone (o formato GIF nao suporta audio).
-- Gravacao de webcam (picture-in-picture).
-- Conta de usuario, login, nuvem, links hospedados ou telemetria online.
-- Exportacao para outros formatos de video/imagem (MP4, WebM, APNG).
-- Edicoes avancadas: recorte de area (crop) pos-gravacao, controle de velocidade por trecho, destaque automatico de cliques/teclas, desfoque/ocultacao (blur) e camadas complexas de animacao.
+Explicitly out of this version:
+- Audio or microphone recording (the GIF format does not support audio).
+- Webcam recording (picture-in-picture).
+- User accounts, login, cloud, hosted links or online telemetry.
+- Exporting to other video/image formats (MP4, WebM, APNG).
+- Advanced editing: post-recording crop, per-segment speed control, automatic click/key highlighting, blur/redaction and complex animation layers.
 
-## Restricoes (prazo, plataforma, orcamento, tecnologia)
+## Constraints (schedule, platform, budget, technology)
 
-- **Linguagem obrigatoria**: **Rust** (workspace nativo compilado, substituindo a implementacao legada em Python preservada na branch `legacy/python-v0.2` / tag `v0.2.0-python`).
-- **Plataformas e arquiteturas**: Linux (`x86_64`), Windows (`x86_64`), macOS Apple Silicon (`aarch64-apple-darwin`) e macOS Intel (`x86_64-apple-darwin`).
-- **Distribuicao**: instaladores nativos **e** versoes portateis para todas as 4 plataformas/arquiteturas, automatizados via GitHub Actions.
-- **Funcionamento**: 100% offline, sem conta e sem envio de dados externos.
-- **Idiomas**: Portugues (Brasil) e Ingles, com troca direta em tempo real na interface.
-- **Orcamento**: zero servicos ou certificados pagos obrigatorios.
-- **Ambiente da equipe**: notebook Dell XPS L502X com 8 GB de RAM (compilacoes locais e execucao de agentes sequenciais para preservar memoria).
-- **Publicacao e Git**: sincronizacao autorizada com o repositorio oficial `https://github.com/emilianostack/litegif.git` (sem `push --force` na `main`).
+- **Required language**: **Rust** (a native compiled workspace, replacing the legacy Python implementation preserved on the `legacy/python-v0.2` branch / `v0.2.0-python` tag).
+- **Platforms and architectures**: Linux (`x86_64`), Windows (`x86_64`), macOS Apple Silicon (`aarch64-apple-darwin`) and macOS Intel (`x86_64-apple-darwin`).
+- **Distribution**: native installers **and** portable builds for all 4 platforms/architectures, automated with GitHub Actions.
+- **Operation**: 100% offline, no account and no data sent anywhere.
+- **Languages**: Portuguese (Brazil) and English, switchable live in the interface.
+- **Budget**: no mandatory paid services or certificates.
+- **Team environment**: Dell XPS L502X laptop with 8 GB of RAM (local builds and agents run sequentially to save memory).
+- **Publishing and Git**: authorized sync with the official repository `https://github.com/emilianostack/litegif.git` (no `push --force` on `main`).
 
-## Glossario
+## Glossary
 
-- **Area recortada (regiao)**: retangulo livre selecionado pela pessoa na tela antes de gravar.
-- **Corte (trim e remocao de trecho)**: exclusao do inicio/fim da gravacao ou de um ou mais trechos no meio antes de exportar o GIF.
-- **Anotacao**: elemento visual simples (texto, seta ou retangulo de destaque) exibido sobre a gravacao em um intervalo de tempo ou durante todo o GIF.
-- **Perfil de qualidade**: predefinicao simples (Leve, Equilibrado, Alta) que combina resolucao, quadros por segundo e otimizacao de cores/deduplicacao para controlar o tamanho final do GIF.
-- **Modo portatil (portable)**: execucao direta do aplicativo sem instalacao no sistema, armazenando preferencias (`config.json`) localmente quando houver marcador portatil (`portable.marker`) ao lado do executavel.
+- **Selected area (region)**: a free rectangle the user selects on screen before recording.
+- **Cut (trim and segment removal)**: removing the start/end of the recording or one or more segments in the middle before exporting the GIF.
+- **Annotation**: a simple visual element (text, arrow or highlight rectangle) shown over the recording for a time range or for the whole GIF.
+- **Quality profile**: a simple preset (Light, Balanced, High) combining resolution, frames per second and color optimization/deduplication to control the final GIF size.
+- **Portable mode**: running the app directly without installing it, storing preferences (`config.json`) locally when a portable marker (`portable.marker`) sits next to the executable.

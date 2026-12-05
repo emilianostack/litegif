@@ -1,28 +1,30 @@
-# ADR-004: Adaptadores nativos leves por SO para janelas, permissoes e clipboard
+# ADR-004: Lightweight native per-OS adapters for windows, permissions and clipboard
 
-## Contexto
+## Context
 
-O LiteGif precisa listar janelas abertas, verificar permissao de gravacao de tela (critico no macOS — RNF-05) e copiar o arquivo `.gif` gerado para a area de transferencia de modo que possa ser colado como arquivo em chats, e-mails e documentos tanto no Windows quanto no macOS (RF-07).
+LiteGif needs to list open windows, check the screen-recording permission (critical on macOS — RNF-05) and copy the generated `.gif` file to the clipboard so it can be pasted as a file into chats, e-mails and documents on both Windows and macOS (RF-07).
 
-## Decisao
+## Decision
 
-Definir contratos (`Protocol`) em `src/litegif/platform/contracts.py` (`ScreenCapturer`, `WindowProvider`, `PermissionChecker`, `ClipboardAdapter`) com implementacoes isoladas por SO:
-- **Captura de tela/monitores**: `mss` em ambas as plataformas.
+Define contracts (`Protocol`) in `src/litegif/platform/contracts.py` (`ScreenCapturer`, `WindowProvider`, `PermissionChecker`, `ClipboardAdapter`) with per-OS implementations:
+- **Screen/monitor capture**: `mss` on both platforms.
 - **Windows (`windows_os.py`)**:
-  - Janelas: `ctypes` chamando `user32.EnumWindows`, `IsWindowVisible`, `GetWindowTextW` e `dwmapi.DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)` para obter as coordenadas visiveis reais da janela.
-  - Permissoes: grava tela diretamente sem bloqueio de permissao do SO (retorna permitido).
-  - Clipboard de arquivo `.gif`: `ctypes` gravando estrutura `DROPFILES` em formato `CF_HDROP` (UTF-16LE) na area de transferencia do Windows.
+  - Windows: `ctypes` calling `user32.EnumWindows`, `IsWindowVisible`, `GetWindowTextW` and `dwmapi.DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)` to get the real visible window coordinates.
+  - Permissions: records the screen directly, with no OS permission gate (returns allowed).
+  - `.gif` file clipboard: `ctypes` writing a `DROPFILES` structure in `CF_HDROP` format (UTF-16LE) to the Windows clipboard.
 - **macOS (`macos_os.py`)**:
-  - Permissoes: `ctypes` sobre `/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics` chamando `CGPreflightScreenCaptureAccess` e `CGRequestScreenCaptureAccess`, retornando instrucao clara para habilitar em Ajustes do Sistema -> Privacidade e Seguranca -> Gravacao de Tela quando negada.
-  - Janelas: listagem via `CoreGraphics` (`CGWindowListCopyWindowInfo`) ou script AppleScript/JXA seguro (`shell=False`) sem exigir `pyobjc`.
-  - Clipboard de arquivo `.gif`: `subprocess.run(["osascript", "-e", "on run argv\nset the clipboard to (POSIX file (item 1 of argv))\nend run", str(gif_path)], shell=False)` — seguro contra injecao de comando e zero dependencias extras.
+  - Permissions: `ctypes` over `/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics` calling `CGPreflightScreenCaptureAccess` and `CGRequestScreenCaptureAccess`, returning clear instructions to enable it in System Settings -> Privacy & Security -> Screen Recording when denied.
+  - Windows: listed via `CoreGraphics` (`CGWindowListCopyWindowInfo`) or a safe AppleScript/JXA script (`shell=False`), without requiring `pyobjc`.
+  - `.gif` file clipboard: `subprocess.run(["osascript", "-e", "on run argv\nset the clipboard to (POSIX file (item 1 of argv))\nend run", str(gif_path)], shell=False)` — safe against command injection and with zero extra dependencies.
 
-## Alternativas consideradas
+## Alternatives considered
 
-1. **Dependencias pesadas especificas por SO (`pywin32` + `pyobjc`)**: aumentam complexidade de instalacao e build no PyInstaller. Evitadas usando `ctypes` e utilitarios nativos do SO.
-2. **Copiar apenas o primeiro quadro como imagem estatica**: nao preserva animacao do GIF ao colar em chats e documentos. Rejeitada.
+1. **Heavy OS-specific dependencies (`pywin32` + `pyobjc`)**: increase install and PyInstaller build complexity. Avoided by using `ctypes` and native OS utilities.
+2. **Copy only the first frame as a static image**: does not keep the GIF animation when pasting into chats and documents. Rejected.
 
-## Consequencias
+## Consequences
 
-- **Positivas**: zero dependencias externas adicionais; comportamento nativo de colar arquivo `.gif` animado em Windows e macOS; 100% testavel via mocks de adaptador no Windows.
-- **Negativas / cuidados**: os adaptadores macOS precisam de validacao manual/QA em ambiente macOS (ou CI macOS) antes do release final para macOS.
+- **Positive**: no extra external dependencies; native paste of an animated `.gif` file on Windows and macOS; 100% testable through adapter mocks on Windows.
+- **Negative / caveats**: the macOS adapters need manual validation/QA on macOS (or macOS CI) before a final macOS release.
+
+> Extended to Linux and Rust in [ADR-009](009-captura-e-clipboard-nativos-windows-linux-macos.md).

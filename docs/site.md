@@ -1,30 +1,36 @@
-# Site do LiteGif e dominio gratuito
+# LiteGif website and free domain
 
-O site estatico fica em `site/` (HTML + CSS + JS sem build) e e publicado pelo workflow
-`.github/workflows/pages.yml` a cada push na `main` que altere `site/`. Os links de download
-sao preenchidos no navegador a partir da ultima GitHub Release (API publica).
+The static website lives in `site/` (HTML + CSS + JS, no build step) and is published by the
+`.github/workflows/pages.yml` workflow on every push to `main` that touches `site/` (it can also be
+run by hand: Actions > Pages > Run workflow). The download links are filled in the browser from the
+latest GitHub Release (public API). The site opens in English by default; the language button
+switches to Portuguese and the choice is remembered in the browser.
 
-## 1. Ativar o GitHub Pages (uma vez)
+- Home page: `site/index.html` · User manual: `site/manual.html`
+- Shared files: `site/style.css` (look and dark mode) and `site/app.js` (language, OS tabs, copy
+  buttons, downloads)
+- Live at `https://emilianostack.github.io/litegif/`
+
+## 1. Enable GitHub Pages (once — already done)
 1. GitHub > `emilianostack/litegif` > **Settings > Pages**.
-2. Em **Build and deployment > Source**, escolha **GitHub Actions**.
-3. Rode o workflow **Pages** (aba Actions > Pages > Run workflow) ou faca push em `site/`.
-4. O site fica em `https://emilianostack.github.io/litegif/`.
+2. Under **Build and deployment > Source**, choose **GitHub Actions**.
+3. Run the **Pages** workflow (Actions tab > Pages > Run workflow) or push a change to `site/`.
 
-## 2. Registrar o dominio gratuito (DigitalPlat FreeDomain)
-Projeto: https://github.com/DigitalPlatDev/FreeDomain — sufixos `.dpdns.org`, `.us.kg`,
-`.qzz.io`, `.xx.kg`, `.qd.je`; 1 dominio gratuito por conta.
+## 2. Register the free domain (DigitalPlat FreeDomain — pending)
+Project: https://github.com/DigitalPlatDev/FreeDomain — suffixes `.dpdns.org`, `.us.kg`, `.qzz.io`,
+`.xx.kg`, `.qd.je`; one free domain per account.
 
-1. **DNS externo primeiro** (o FreeDomain nao tem editor de DNS, so delega nameservers).
-   Ex.: Cloudflare (gratis) > **Add a domain** > digite `litegif.dpdns.org` > plano Free.
-   Anote os 2 nameservers mostrados (ex. `ana.ns.cloudflare.com`, `bob.ns.cloudflare.com`).
-2. Crie a conta no painel do FreeDomain (link no README do projeto) com seus dados reais.
-3. **Register** > nome `litegif` > sufixo (ex. `.dpdns.org`) > **Check availability** >
-   informe os nameservers do passo 1 > confirme. Veja o dominio em **Domain List**.
-4. No Cloudflare, crie o registro:
-   - `CNAME` `litegif.dpdns.org` -> `emilianostack.github.io` (**DNS only**, nuvem cinza).
-5. No repositorio, crie o arquivo `site/CNAME` contendo apenas `litegif.dpdns.org` e faca push
-   (ou peca ao Claude). Em **Settings > Pages > Custom domain** confirme o dominio e marque
-   **Enforce HTTPS** quando o certificado ficar pronto (pode levar ate 1 hora).
-6. Verifique: `nslookup -type=NS litegif.dpdns.org` deve listar os nameservers do Cloudflare.
+1. **External DNS first** (FreeDomain has no DNS editor; it only delegates nameservers).
+   E.g. Cloudflare (free) > **Add a domain** > type `litegif.dpdns.org` > Free plan.
+   Write down the 2 nameservers it shows (e.g. `ana.ns.cloudflare.com`, `bob.ns.cloudflare.com`).
+2. Create an account on the FreeDomain dashboard (link in the project README) with your real data.
+3. **Register** > name `litegif` > suffix (e.g. `.dpdns.org`) > **Check availability** > enter the
+   nameservers from step 1 > confirm. The domain shows up under **Domain List**.
+4. In Cloudflare, create the record:
+   - `CNAME` `litegif.dpdns.org` -> `emilianostack.github.io` (**DNS only**, grey cloud).
+5. In the repository, create the file `site/CNAME` containing only `litegif.dpdns.org` and push it
+   (or ask Claude). Under **Settings > Pages > Custom domain**, confirm the domain and tick
+   **Enforce HTTPS** once the certificate is ready (it can take up to an hour).
+6. Check: `nslookup -type=NS litegif.dpdns.org` should list the Cloudflare nameservers.
 
-Renovacao: manual no painel (**Domain List**); configure lembretes antes do vencimento.
+Renewal: manual, on the dashboard (**Domain List**); set reminders before it expires.

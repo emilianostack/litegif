@@ -1,11 +1,11 @@
-# Instalacao do LiteGif / Installing LiteGif
+# Installing LiteGif / Instalacao do LiteGif
 
-[Portugues (Brasil)](#portugues-brasil) · [English](#english)
+**English** · [Português (Brasil)](#português-brasil)
 
-Todos os arquivos ficam na pagina de Releases do GitHub / All files are on the GitHub Releases page:
+All files are on the GitHub Releases page / Todos os arquivos ficam na pagina de Releases do GitHub:
 <https://github.com/emilianostack/litegif/releases>
 
-| Sistema / System | Instalador / Installer | Portatil / Portable |
+| System / Sistema | Installer / Instalador | Portable / Portatil |
 | --- | --- | --- |
 | Windows 10/11 x64 | `LiteGif-<ver>-windows-x64-setup.exe` | `LiteGif-<ver>-windows-x64-portable.zip` |
 | Linux x64 (Debian/Ubuntu) | `LiteGif-<ver>-linux-x64.deb` | `LiteGif-<ver>-linux-x64.AppImage` |
@@ -13,69 +13,6 @@ Todos os arquivos ficam na pagina de Releases do GitHub / All files are on the G
 | macOS 11+ Apple Silicon (M1/M2/M3/M4) | `LiteGif-<ver>-macos-arm64.dmg` | `LiteGif-<ver>-macos-arm64-portable.zip` |
 | macOS 11+ Intel | `LiteGif-<ver>-macos-x64.dmg` | `LiteGif-<ver>-macos-x64-portable.zip` |
 
----
-
-## Portugues (Brasil)
-
-### Instalador ou portatil?
-
-- **Instalador**: cria atalho no menu do sistema e desinstalador. As configuracoes ficam na pasta
-  do usuario (`%APPDATA%\LiteGif`, `~/.config/litegif` ou `~/Library/Application Support/LiteGif`).
-- **Portatil**: nada e instalado. Descompacte e execute. O arquivo `portable.marker` ao lado do
-  programa faz o LiteGif gravar as configuracoes **somente** em `data/config.json` na mesma pasta
-  (ideal para pendrive ou computador sem permissao de instalar). Apague `portable.marker` para
-  voltar ao modo normal.
-
-### Windows
-
-1. Baixe `...-windows-x64-setup.exe` e execute. Nao precisa de administrador: instala so para o
-   seu usuario, em portugues ou ingles.
-2. **Aviso do SmartScreen** ("O Windows protegeu o computador"): o LiteGif e gratuito e nao tem
-   certificado pago de assinatura. Clique em **Mais informacoes** > **Executar assim mesmo**.
-   Confira antes o SHA-256 (abaixo) se quiser ter certeza de que o arquivo e o original.
-3. Desinstalar: *Configuracoes > Aplicativos > LiteGif > Desinstalar*.
-4. Portatil: descompacte o `.zip` e abra `litegif.exe`.
-
-Placas de video antigas (ex. Intel HD Graphics 3000) e maquinas virtuais sao suportadas: o
-LiteGif usa OpenGL 2.1 ou superior.
-
-### Linux
-
-- **Debian/Ubuntu/Mint**: `sudo apt install ./LiteGif-<ver>-linux-x64.deb`
-- **Fedora/openSUSE**: `sudo dnf install ./LiteGif-<ver>-linux-x64.rpm`
-  (ou `sudo zypper install ./LiteGif-<ver>-linux-x64.rpm`)
-- **AppImage (portatil)**: `chmod +x LiteGif-<ver>-linux-x64.AppImage` e execute. Para o modo
-  portatil, crie um arquivo vazio `portable.marker` na mesma pasta do `.AppImage`.
-- **tar.gz (portatil)**: `tar xzf LiteGif-<ver>-linux-x64-portable.tar.gz` e execute `./litegif`.
-
-Wayland: a captura passa pelo portal do desktop (XDG Desktop Portal) e o sistema pode pedir
-permissao na primeira gravacao. Copiar o GIF usa `wl-copy` (pacote `wl-clipboard`) no Wayland
-ou `xclip`/`xsel` no X11 — instale um deles se o botao *Copiar GIF* avisar que falta.
-
-### macOS
-
-1. Abra o `.dmg` e arraste **LiteGif** para **Aplicativos**. Escolha `arm64` para Mac com chip
-   Apple (M1 ou mais novo) e `x64` para Mac com processador Intel.
-2. **Aviso do Gatekeeper** ("nao pode ser aberto porque a Apple nao pode verificar"): o app nao
-   tem certificado Apple Developer pago. Clique com o botao direito em LiteGif > **Abrir** >
-   **Abrir**. No macOS 15+, se nao aparecer a opcao, va em *Ajustes do Sistema > Privacidade e
-   Seguranca* e clique em **Abrir Mesmo Assim**.
-3. **Permissao de Gravacao de Tela**: na primeira gravacao, autorize em *Ajustes do Sistema >
-   Privacidade e Seguranca > Gravacao de Tela* e reabra o LiteGif.
-4. Portatil: descompacte o `.zip`; mantenha `portable.marker` na mesma pasta do `LiteGif.app`.
-
-### Conferir a integridade (SHA-256)
-
-Cada release tem `SHA256SUMS.txt`. Compare com o hash do arquivo baixado:
-
-- Windows (PowerShell): `Get-FileHash .\LiteGif-<ver>-windows-x64-setup.exe -Algorithm SHA256`
-- Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`
-- macOS: `shasum -a 256 -c SHA256SUMS.txt --ignore-missing`
-
-### Verificacao rapida sem abrir janela
-
-`litegif --check` (ou `litegif --check --portable`) imprime `LiteGif <versao> check OK` quando o
-programa, as traducoes e os perfis estao integros.
 
 ---
 
@@ -138,3 +75,67 @@ Each release ships `SHA256SUMS.txt`. Compare it with the downloaded file's hash:
 
 `litegif --check` (or `litegif --check --portable`) prints `LiteGif <version> check OK` when the
 program, translations and quality profiles are intact.
+
+---
+
+## Português (Brasil)
+
+### Instalador ou portatil?
+
+- **Instalador**: cria atalho no menu do sistema e desinstalador. As configuracoes ficam na pasta
+  do usuario (`%APPDATA%\LiteGif`, `~/.config/litegif` ou `~/Library/Application Support/LiteGif`).
+- **Portatil**: nada e instalado. Descompacte e execute. O arquivo `portable.marker` ao lado do
+  programa faz o LiteGif gravar as configuracoes **somente** em `data/config.json` na mesma pasta
+  (ideal para pendrive ou computador sem permissao de instalar). Apague `portable.marker` para
+  voltar ao modo normal.
+
+### Windows
+
+1. Baixe `...-windows-x64-setup.exe` e execute. Nao precisa de administrador: instala so para o
+   seu usuario, em portugues ou ingles.
+2. **Aviso do SmartScreen** ("O Windows protegeu o computador"): o LiteGif e gratuito e nao tem
+   certificado pago de assinatura. Clique em **Mais informacoes** > **Executar assim mesmo**.
+   Confira antes o SHA-256 (abaixo) se quiser ter certeza de que o arquivo e o original.
+3. Desinstalar: *Configuracoes > Aplicativos > LiteGif > Desinstalar*.
+4. Portatil: descompacte o `.zip` e abra `litegif.exe`.
+
+Placas de video antigas (ex. Intel HD Graphics 3000) e maquinas virtuais sao suportadas: o
+LiteGif usa OpenGL 2.1 ou superior.
+
+### Linux
+
+- **Debian/Ubuntu/Mint**: `sudo apt install ./LiteGif-<ver>-linux-x64.deb`
+- **Fedora/openSUSE**: `sudo dnf install ./LiteGif-<ver>-linux-x64.rpm`
+  (ou `sudo zypper install ./LiteGif-<ver>-linux-x64.rpm`)
+- **AppImage (portatil)**: `chmod +x LiteGif-<ver>-linux-x64.AppImage` e execute. Para o modo
+  portatil, crie um arquivo vazio `portable.marker` na mesma pasta do `.AppImage`.
+- **tar.gz (portatil)**: `tar xzf LiteGif-<ver>-linux-x64-portable.tar.gz` e execute `./litegif`.
+
+Wayland: a captura passa pelo portal do desktop (XDG Desktop Portal) e o sistema pode pedir
+permissao na primeira gravacao. Copiar o GIF usa `wl-copy` (pacote `wl-clipboard`) no Wayland
+ou `xclip`/`xsel` no X11 — instale um deles se o botao *Copiar GIF* avisar que falta.
+
+### macOS
+
+1. Abra o `.dmg` e arraste **LiteGif** para **Aplicativos**. Escolha `arm64` para Mac com chip
+   Apple (M1 ou mais novo) e `x64` para Mac com processador Intel.
+2. **Aviso do Gatekeeper** ("nao pode ser aberto porque a Apple nao pode verificar"): o app nao
+   tem certificado Apple Developer pago. Clique com o botao direito em LiteGif > **Abrir** >
+   **Abrir**. No macOS 15+, se nao aparecer a opcao, va em *Ajustes do Sistema > Privacidade e
+   Seguranca* e clique em **Abrir Mesmo Assim**.
+3. **Permissao de Gravacao de Tela**: na primeira gravacao, autorize em *Ajustes do Sistema >
+   Privacidade e Seguranca > Gravacao de Tela* e reabra o LiteGif.
+4. Portatil: descompacte o `.zip`; mantenha `portable.marker` na mesma pasta do `LiteGif.app`.
+
+### Conferir a integridade (SHA-256)
+
+Cada release tem `SHA256SUMS.txt`. Compare com o hash do arquivo baixado:
+
+- Windows (PowerShell): `Get-FileHash .\LiteGif-<ver>-windows-x64-setup.exe -Algorithm SHA256`
+- Linux: `sha256sum -c SHA256SUMS.txt --ignore-missing`
+- macOS: `shasum -a 256 -c SHA256SUMS.txt --ignore-missing`
+
+### Verificacao rapida sem abrir janela
+
+`litegif --check` (ou `litegif --check --portable`) imprime `LiteGif <versao> check OK` quando o
+programa, as traducoes e os perfis estao integros.

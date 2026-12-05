@@ -1,40 +1,42 @@
-# ADR-007: Instaladores nativos Windows/macOS, icones reproduziveis e CI de release (v0.2.0)
+# ADR-007: Native Windows/macOS installers, reproducible icons and release CI (v0.2.0)
 
-## Contexto
+## Context
 
-Com o MVP v0.1.0 entregue, o requisito RF-11 (historias `H-009` e `H-010`, aprovadas pela pessoa em 2026-11-29) exige distribuir o LiteGif como aplicativos instalaveis sem depender de Python instalado na maquina final:
-- **Windows x64**: instalador `.exe` (Inno Setup, por usuario, multiligue PT-BR/EN, atalho Menu Iniciar, desinstalador limpo) e versao portatil `.zip`, gerados e verificados localmente neste PC Windows.
-- **macOS (Apple Silicon ARM64 e Intel x86_64)**: bundle `.app` com `Info.plist` completo e imagem `.dmg` arrastavel para `/Applications`, alem de workflow do GitHub Actions para compilar e empacotar Windows e macOS automaticamente.
-- **Restricoes**: manter custo zero (sem assinatura paga de codigo na v0.2.0), manter o portao de qualidade local rapido (< 5 s no notebook Dell XPS de 8 GB RAM) e nao incluir binarios de icone opacos sem fonte.
+With the v0.1.0 MVP delivered, requirement RF-11 (stories `H-009` and `H-010`, approved by the user on 2026-11-29) calls for shipping LiteGif as installable apps that do not need Python on the end-user machine:
+- **Windows x64**: an `.exe` installer (Inno Setup, per user, bilingual PT-BR/EN, Start menu shortcut, clean uninstaller) and a portable `.zip`, built and verified locally on this Windows PC.
+- **macOS (Apple Silicon ARM64 and Intel x86_64)**: an `.app` bundle with a complete `Info.plist` and a `.dmg` image to drag into `/Applications`, plus a GitHub Actions workflow to build and package Windows and macOS automatically.
+- **Constraints**: zero cost (no paid code signing in v0.2.0), keep the local quality gate fast (< 5 s on the 8 GB Dell XPS) and no opaque icon binaries without a source.
 
-## Decisao
+## Decision
 
-1. **Icones reproduziveis por codigo (`scripts/generate_icons.py`)**:
-   - Gerar `packaging/assets/litegif.png` (1024x1024), `packaging/assets/litegif.ico` (multi-resolucao: 16, 24, 32, 48, 64, 128, 256 px) e `packaging/assets/litegif.icns` de forma deterministica via Pillow, sem depender de editor grafico externo nem de binarios opacos sem codigo-fonte.
-2. **Empacotamento Windows x64 (`H-009`)**:
-   - **Bundle**: `PyInstaller` (extra `.[packaging]` no `.venv`) usando `packaging/litegif.spec` com icone `.ico`, versao lida de `litegif.__version__` e traducoes `pt-BR.json`/`en.json` embutidas. Validacao imediata por smoke test `LiteGif.exe --check` com ambiente Python isolado.
-   - **Instalador Inno Setup (`packaging/windows/litegif.iss`)**:
-     - `PrivilegesRequired=lowest` (instala em `{autopf}\LiteGif` por usuario sem exigir UAC/administrador).
-     - Idiomas `BrazilianPortuguese` e `English`.
-     - Atalho no Menu Iniciar (`{autoprograms}\LiteGif`), atalho opcional na Area de Trabalho (desmarcado por padrao) e desinstalador limpo (`unins000.exe`).
-   - **Pacote portatil**: `LiteGif-<versao>-windows-x64-portable.zip` gerado via `zipfile` (stdlib) a partir de `dist/LiteGif/`.
-   - **Integridade**: `scripts/checksums.py` gera `dist/release/SHA256SUMS.txt`.
-   - **Verificacao local automatizada**: `scripts/verify_windows_installer.py` executa instalacao silenciosa (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=<tmp>`), valida `<tmp>\LiteGif.exe --check`, executa desinstalacao silenciosa (`unins000.exe /VERYSILENT`) e comprova ausencia de arquivos orfaos.
-3. **Empacotamento macOS e CI multiplataforma (`H-010`)**:
-   - **Bundle `.app` + `.dmg` (`scripts/build_macos_dmg.py`)**: `packaging/litegif.spec` embute `litegif.icns`, `CFBundleShortVersionString`, `CFBundleVersion`, `NSHighResolutionCapable=True` e `NSScreenCaptureUsageDescription`. O script cria staging com `LiteGif.app` e symlink `Applications -> /Applications` e gera `LiteGif-<versao>-macos-<arch>.dmg` via `hdiutil create -format UDZO` (`arm64` e `x86_64`), com `SHA256SUMS.txt`.
-   - **Workflow GitHub Actions (`.github/workflows/release-installers.yml`)**: acionado por `workflow_dispatch` e tags `v*`, executando jobs isolados (`windows-latest` para x64 `.exe` + `.zip`; matriz macOS `macos-14` para `arm64` e runner Intel `macos-13`/`macos-15-intel` para `x86_64`) e consolidando os 4 artefatos + `SHA256SUMS.txt`.
-   - **Guia sem assinatura paga (`docs/instalacao.md`)**: instrucoes claras em PT-BR e EN para SmartScreen (Windows), Gatekeeper e permissao de Gravacao de Tela (macOS), verificacao SHA-256 e geracao local de `.dmg` em um Mac.
-4. **Portao de qualidade leve preservado**:
-   - `equipe/projeto.json` mantem `lint` (`ruff`), `teste` (`pytest`), `build` (`scripts/build_check.py`) e `aceitacao` leves (< 5 s no XPS 8 GB).
-   - Os testes no `pytest` validam `generate_icons.py`, `checksums.py`, template `.iss`, bloco `Info.plist`, estrutura YAML do workflow e empacotamento `.zip` em `tmp_path`, sem disparar PyInstaller/Inno Setup a cada execucao do portao.
+1. **Icons reproducible from code (`scripts/generate_icons.py`)**:
+   - Generate `packaging/assets/litegif.png` (1024x1024), `packaging/assets/litegif.ico` (multi-resolution: 16, 24, 32, 48, 64, 128, 256 px) and `packaging/assets/litegif.icns` deterministically with Pillow, without an external graphics editor or opaque binaries.
+2. **Windows x64 packaging (`H-009`)**:
+   - **Bundle**: `PyInstaller` (the `.[packaging]` extra in `.venv`) using `packaging/litegif.spec` with the `.ico` icon, the version read from `litegif.__version__` and the `pt-BR.json`/`en.json` translations embedded. Validated right away with a `LiteGif.exe --check` smoke test in an isolated Python environment.
+   - **Inno Setup installer (`packaging/windows/litegif.iss`)**:
+     - `PrivilegesRequired=lowest` (installs to `{autopf}\LiteGif` per user, no UAC/administrator).
+     - `BrazilianPortuguese` and `English` languages.
+     - Start menu shortcut (`{autoprograms}\LiteGif`), optional Desktop shortcut (unchecked by default) and a clean uninstaller (`unins000.exe`).
+   - **Portable package**: `LiteGif-<version>-windows-x64-portable.zip` built with `zipfile` (stdlib) from `dist/LiteGif/`.
+   - **Integrity**: `scripts/checksums.py` writes `dist/release/SHA256SUMS.txt`.
+   - **Automated local verification**: `scripts/verify_windows_installer.py` runs a silent install (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=<tmp>`), checks `<tmp>\LiteGif.exe --check`, runs a silent uninstall (`unins000.exe /VERYSILENT`) and proves no orphaned files remain.
+3. **macOS packaging and cross-platform CI (`H-010`)**:
+   - **`.app` + `.dmg` bundle (`scripts/build_macos_dmg.py`)**: `packaging/litegif.spec` embeds `litegif.icns`, `CFBundleShortVersionString`, `CFBundleVersion`, `NSHighResolutionCapable=True` and `NSScreenCaptureUsageDescription`. The script stages `LiteGif.app` with an `Applications -> /Applications` symlink and produces `LiteGif-<version>-macos-<arch>.dmg` via `hdiutil create -format UDZO` (`arm64` and `x86_64`), with `SHA256SUMS.txt`.
+   - **GitHub Actions workflow (`.github/workflows/release-installers.yml`)**: triggered by `workflow_dispatch` and `v*` tags, running isolated jobs (`windows-latest` for the x64 `.exe` + `.zip`; a macOS matrix with `macos-14` for `arm64` and an Intel runner `macos-13`/`macos-15-intel` for `x86_64`) and collecting the 4 artifacts + `SHA256SUMS.txt`.
+   - **Guide without paid signing (`docs/instalacao.md`)**: clear PT-BR and EN instructions for SmartScreen (Windows), Gatekeeper and the Screen Recording permission (macOS), SHA-256 verification and building the `.dmg` locally on a Mac.
+4. **Light quality gate preserved**:
+   - `equipe/projeto.json` keeps `lint` (`ruff`), `teste` (`pytest`), `build` (`scripts/build_check.py`) and `aceitacao` light (< 5 s on the 8 GB XPS).
+   - The `pytest` tests validate `generate_icons.py`, `checksums.py`, the `.iss` template, the `Info.plist` block, the workflow YAML structure and `.zip` packaging in `tmp_path`, without running PyInstaller/Inno Setup on every gate run.
 
-## Alternativas consideradas
+## Alternatives considered
 
-1. **NSIS ou WiX Toolset no Windows**: mais verbosos (WiX exige .NET/SDK adicional; NSIS tem sintaxe menos legivel que Inno Setup para multiligue PT-BR/EN e instalacao por usuario). Rejeitadas em favor do Inno Setup 6 (gratuito, leve e ja aprovado pela pessoa).
-2. **Assinatura digital paga (EV Code Signing / Apple Developer ID)**: exige investimento anual pago, fora do orcamento da v0.2.0. Substituida por checksums SHA-256 e documentacao clara PT-BR/EN de abertura inicial.
-3. **Rodar PyInstaller e Inno Setup dentro de `DT portao --etapa dev`**: deixaria cada rodada de dev/QA lenta (1-3 min) e pesada em disco/RAM no notebook de 8 GB. Rejeitada.
+1. **NSIS or WiX Toolset on Windows**: more verbose (WiX needs an extra .NET/SDK; NSIS syntax is less readable than Inno Setup for bilingual PT-BR/EN and per-user installs). Rejected in favor of Inno Setup 6 (free, light and already approved by the user).
+2. **Paid code signing (EV Code Signing / Apple Developer ID)**: requires a paid yearly investment, outside the v0.2.0 budget. Replaced by SHA-256 checksums and clear PT-BR/EN first-launch documentation.
+3. **Run PyInstaller and Inno Setup inside `devtool portao --etapa dev`**: would make every dev/QA round slow (1–3 min) and heavy on disk/RAM on the 8 GB laptop. Rejected.
 
-## Consequencias
+## Consequences
 
-- **Positivas**: instalacao em 1 clique no Windows sem admin e arrastar-e-soltar no macOS; 100% gratuito e reproduzivel; portao de desenvolvimento continua rapido (< 5 s); workflow pronto para gerar os 4 artefatos assim que a pessoa autorizar repositorio remoto/release.
-- **Negativas / cuidados**: sem certificado pago, Windows SmartScreen e macOS Gatekeeper exibem aviso na primeira execucao (mitigado por `docs/instalacao.md` e `SHA256SUMS.txt`); runners Intel macOS no GitHub Actions tem ciclo de depreciacao (`macos-13` -> `macos-15-intel`), devendo ser verificado/ajustado ao ativar CI.
+- **Positive**: one-click install on Windows without admin and drag-and-drop on macOS; 100% free and reproducible; the development gate stays fast (< 5 s); a workflow ready to build the 4 artifacts as soon as the user authorizes a remote repository/release.
+- **Negative / caveats**: without a paid certificate, Windows SmartScreen and macOS Gatekeeper show a warning on first launch (mitigated by `docs/instalacao.md` and `SHA256SUMS.txt`); Intel macOS runners on GitHub Actions have a deprecation cycle (`macos-13` -> `macos-15-intel`) that must be checked/adjusted when CI is enabled.
+
+> Expanded to 4 platforms + portable builds in [ADR-010](010-instaladores-e-portables-quatro-plataformas.md).

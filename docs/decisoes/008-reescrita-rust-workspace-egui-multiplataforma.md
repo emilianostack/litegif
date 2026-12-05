@@ -1,29 +1,29 @@
-# ADR-008: Reescrita nativa em Rust com Cargo Workspace e egui/eframe multiplataforma
+# ADR-008: Native Rust rewrite with a Cargo workspace and cross-platform egui/eframe
 
-## Contexto
+## Context
 
-Com os ciclos `v0.1.0` e `v0.2.0` em Python concluidos e preservados na branch `legacy/python-v0.2` (tag `v0.2.0-python`), a pessoa usuaria aprovou a evolucao do **LiteGif** (`v0.3.0`) para uma arquitetura **100% nativa em Rust**, ampliando o suporte para **Linux (`x86_64`)**, **Windows (`x86_64`)**, **macOS Apple Silicon (`aarch64-apple-darwin`)** e **macOS Intel (`x86_64-apple-darwin`)**, sem depender de interpretador Python, Electron/WebView ou FFmpeg externo (RNF-01, RNF-02).
+With the `v0.1.0` and `v0.2.0` Python cycles finished and preserved on the `legacy/python-v0.2` branch (tag `v0.2.0-python`), the user approved evolving **LiteGif** (`v0.3.0`) into a **100% native Rust** architecture, extending support to **Linux (`x86_64`)**, **Windows (`x86_64`)**, **macOS Apple Silicon (`aarch64-apple-darwin`)** and **macOS Intel (`x86_64-apple-darwin`)**, without depending on a Python interpreter, Electron/WebView or an external FFmpeg (RNF-01, RNF-02).
 
-A maquina de desenvolvimento local e um Dell XPS L502X (Windows 10 x64, GPU Intel HD 3000 Sandy Bridge, 8 GB de RAM) equipada com `rustc 1.100.1` (`stable-x86_64-pc-windows-gnu` + linker LLD autocontido, sem compilador C externo nem Visual Studio Build Tools pesados).
+The local development machine is a Dell XPS L502X (Windows 10 x64, Intel HD 3000 Sandy Bridge GPU, 8 GB of RAM) with `rustc 1.100.1` (`stable-x86_64-pc-windows-gnu` + self-contained LLD linker, no external C compiler and no heavy Visual Studio Build Tools).
 
-## Decisao
+## Decision
 
-1. **Cargo Workspace modular (`resolver = "2"`, edicao `2021`, versao `0.3.0`)** dividido em 3 crates com fronteiras estritas:
-   - `crates/litegif-core`: dominio puro e 100% deterministico — erros traduziveis (`thiserror`), configuracoes com modo portatil (`serde` / `serde_json`), catalogo bilingue embutido (`pt-BR.json` e `en.json` via `include_str!`), gerenciamento atomico de sessoes em disco (`litegif-session-*`), `TimelineState` nao destrutiva com undo/restore, `AnnotationStore`, `FrameRenderer` (com fonte open-source `UBUNTU_LIGHT` via `epaint_default_fonts` + `ab_glyph`), `GifEncoder` GIF89a (`image`, `gif`, `color_quant`) e `ExportService`. Zero dependencia de SO grafico ou rede.
-   - `crates/litegif-platform`: contratos (`ScreenCapturer`, `WindowProvider`, `PermissionChecker`, `ClipboardAdapter`), `RecordingController` em thread dedicada (~15 FPS) e implementacoes condicionais por `cfg(target_os)` para Windows, Linux e macOS.
-   - `crates/litegif-app` (`[[bin]] name = "litegif"`): interface desktop nativa imediata com `eframe` + `egui` (backend OpenGL `glow`, features `default_fonts`, `x11`, `wayland`) + dialogos nativos de arquivo via `rfd`, alem do modo CLI headless `--check` (`--portable`).
-2. **Protecao de memoria e compilacao sem C externo no Windows GNU**:
-   - Configurar `.cargo/config.toml` com `[build] jobs = 4` e `CARGO_BUILD_JOBS=4` em `scripts/cargo_gate.py` para manter o consumo de RAM confortavel nos 8 GB.
-   - Selecionar crates 100% Rust no alvo `x86_64-pc-windows-gnu` (`image` sem features C, `gif`, `color_quant`, `ab_glyph`, `windows-sys`, `eframe`/`glow`, `rfd`), evitando falha por falta de `gcc.exe`/`cl.exe`.
-   - Usar backend `glow` (OpenGL 2.1+/ES) no `eframe` em vez de `wgpu` para garantir compatibilidade com GPUs mais antigas (como Intel HD 3000 no Windows/Linux) e menor tempo de compilacao/tamanho binario.
+1. **Modular Cargo workspace (`resolver = "2"`, edition `2021`, version `0.3.0`)** split into 3 crates with strict boundaries:
+   - `crates/litegif-core`: pure, 100% deterministic domain — translatable errors (`thiserror`), settings with portable mode (`serde` / `serde_json`), an embedded bilingual catalog (`pt-BR.json` and `en.json` via `include_str!`), atomic management of on-disk sessions (`litegif-session-*`), a non-destructive `TimelineState` with undo/restore, `AnnotationStore`, `FrameRenderer` (with the open-source `UBUNTU_LIGHT` font via `epaint_default_fonts` + `ab_glyph`), a GIF89a `GifEncoder` (`image`, `gif`, `color_quant`) and `ExportService`. No dependency on a graphical OS or the network.
+   - `crates/litegif-platform`: contracts (`ScreenCapturer`, `WindowProvider`, `PermissionChecker`, `ClipboardAdapter`), a `RecordingController` on a dedicated thread (~15 FPS) and `cfg(target_os)` implementations for Windows, Linux and macOS.
+   - `crates/litegif-app` (`[[bin]] name = "litegif"`): native immediate-mode desktop UI with `eframe` + `egui` (OpenGL `glow` backend, `default_fonts`, `x11`, `wayland` features) + native file dialogs via `rfd`, plus the headless CLI mode `--check` (`--portable`).
+2. **Memory protection and no external C compiler on Windows GNU**:
+   - Set `.cargo/config.toml` to `[build] jobs = 4` and `CARGO_BUILD_JOBS=4` in `scripts/cargo_gate.py` to keep RAM use comfortable within 8 GB.
+   - Pick 100% Rust crates on the `x86_64-pc-windows-gnu` target (`image` without C features, `gif`, `color_quant`, `ab_glyph`, `windows-sys`, `eframe`/`glow`, `rfd`), avoiding failures from a missing `gcc.exe`/`cl.exe`.
+   - Use the `glow` backend (OpenGL 2.1+/ES) in `eframe` instead of `wgpu`, for compatibility with older GPUs (such as the Intel HD 3000 on Windows/Linux) and shorter build times / smaller binaries.
 
-## Alternativas consideradas
+## Alternatives considered
 
-1. **Tauri 2 (Rust + WebView2/WebKitGTK)**: exige stack frontend Node/JS adicional, depende de `WebView2` no Windows e `webkit2gtk` pesado no Linux (dificultando binarios portateis enxutos e `.AppImage` pequenos). Rejeitada.
-2. **iced ou Slint**: `iced` usa `wgpu` por padrao (maior tempo de build, consumo de RAM no linker e incompatibilidade ocasional com GPUs pre-DX12/Vulkan como Sandy Bridge sem fallback); `Slint` adiciona DSL propria e licenciamento especifico. Rejeitadas em favor de `egui`/`eframe` (`glow`, MIT/Apache-2.0, maduro para canvas customizado de timeline e anotacoes).
-3. **Manter Python + PyInstaller adicionando Linux**: bundles de 30-50 MB com tempo de cold start maior e dependencia de Tcl/Tk do sistema ou empacotado. Substituida pela reescrita em Rust solicitada pela pessoa.
+1. **Tauri 2 (Rust + WebView2/WebKitGTK)**: requires an extra Node/JS frontend stack, depends on `WebView2` on Windows and the heavy `webkit2gtk` on Linux (making lean portable binaries and small `.AppImage`s hard). Rejected.
+2. **iced or Slint**: `iced` uses `wgpu` by default (longer builds, more linker RAM and occasional incompatibility with pre-DX12/Vulkan GPUs such as Sandy Bridge without a fallback); `Slint` adds its own DSL and specific licensing. Rejected in favor of `egui`/`eframe` (`glow`, MIT/Apache-2.0, mature for a custom timeline and annotation canvas).
+3. **Keep Python + PyInstaller and add Linux**: 30–50 MB bundles with slower cold start and a dependency on a system or bundled Tcl/Tk. Replaced by the Rust rewrite the user asked for.
 
-## Consequencias
+## Consequences
 
-- **Positivas**: binario nativo unico e leve (~5-12 MB stripped), cold start instantaneo (< 0,3 s), uso minimo de RAM, zero dependencia de runtime externo, renderizacao de texto identica nos 3 SOs via fonte TrueType embutida e compilacao limpa no toolchain `x86_64-pc-windows-gnu`.
-- **Negativas / cuidados**: widgets customizados como `TimelineWidget` (alcas de trim + Shift-arraste) e canvas de anotacoes + overlay multi-monitor de recorte precisam ser desenhados sobre `egui::Painter` com conversao rigorosa de coordenadas fisicas/logicas (`pixels_per_point`).
+- **Positive**: a single, light native binary (~5–12 MB stripped), instant cold start (< 0.3 s), minimal RAM use, no external runtime, identical text rendering on all 3 OSes through an embedded TrueType font, and clean builds on the `x86_64-pc-windows-gnu` toolchain.
+- **Negative / caveats**: custom widgets such as the `TimelineWidget` (trim handles + drag selection), the annotation canvas and the multi-monitor area-selection overlay have to be drawn on `egui::Painter` with careful physical/logical coordinate conversion (`pixels_per_point`).
