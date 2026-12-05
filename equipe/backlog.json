@@ -1850,7 +1850,7 @@
         "H-012",
         "H-013"
       ],
-      "status": "em_dev",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
@@ -1913,6 +1913,27 @@
           "para": "em_dev",
           "agente": "Analista de QA",
           "nota": "QA rodada 1 reprovada: B-016 (critica) e B-017 (alta). Correcoes ja na branch aguardando revisao independente"
+        },
+        {
+          "quando": "2026-12-05 00:58",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 00:58",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": "revisao 2026-12-05 (Claude, autorizado pela pessoa)"
+        },
+        {
+          "quando": "2026-12-05 01:06",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "QA rodada 2 aprovada (Claude, autorizado pela pessoa)"
         }
       ]
     },
@@ -1988,7 +2009,7 @@
       "passos": "Executar litegif.exe (sem --check) em maquina com Intel HD 3000 (driver 9.17.10.4459, OpenGL 3.1)",
       "esperado": "Janela principal abre",
       "obtido": "Encerra com 'glutin error: extension to create ES context with wgl is not present' (eframe pede OpenGL 3.3 Core e o fallback GLES/WGL nao existe)",
-      "status": "detalhada",
+      "status": "pronta",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -1998,6 +2019,34 @@
           "para": "detalhada",
           "agente": "Analista de QA",
           "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-12-05 00:57",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": "correcao na branch item/H-014-interface-grafica-egui"
+        },
+        {
+          "quando": "2026-12-05 00:58",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 00:58",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": "revisao 2026-12-05 (Claude, autorizado pela pessoa)"
+        },
+        {
+          "quando": "2026-12-05 01:06",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "QA rodada 2 aprovada (Claude, autorizado pela pessoa)"
         }
       ]
     },
@@ -2010,7 +2059,7 @@
       "passos": "Windows com escala 125%; Area recortada > Selecionar area; arrastar",
       "esperado": "Desktop escurecido com retangulo de selecao; area em pixels fisicos corretos",
       "obtido": "Overlay preto/branco sem desenho (recebe input mas nao renderiza); coordenadas em pontos logicos (erro de 25% em 125%)",
-      "status": "detalhada",
+      "status": "pronta",
       "depende_de": [],
       "tarefas": [],
       "historico": [
@@ -2020,6 +2069,34 @@
           "para": "detalhada",
           "agente": "Analista de QA",
           "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-12-05 00:57",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": "correcao na branch item/H-014-interface-grafica-egui"
+        },
+        {
+          "quando": "2026-12-05 00:58",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 00:58",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": "revisao 2026-12-05 (Claude, autorizado pela pessoa)"
+        },
+        {
+          "quando": "2026-12-05 01:06",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "QA rodada 2 aprovada (Claude, autorizado pela pessoa)"
         }
       ]
     }
