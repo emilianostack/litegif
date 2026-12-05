@@ -375,7 +375,8 @@ impl McpServer {
             if matches!(snap.state, RecordingState::Idle) {
                 break;
             }
-            thread::sleep(Duration::from_millis(20).min(deadline - Instant::now()));
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            thread::sleep(Duration::from_millis(20).min(remaining));
         }
         let session = self.controller.stop()?;
         if session.frame_count() == 0 {
