@@ -5,6 +5,15 @@ name: Release
 on:
   push:
     tags: ["v*"]
+    # Em branches de item, valida o empacotamento quando ele muda (sem publicar: o passo de
+    # publicacao so roda em tags v*).
+    branches: ["item/**"]
+    paths:
+      - "packaging/**"
+      - "scripts/package_*.py"
+      - "scripts/release_common.py"
+      - "scripts/verify_windows_installer.py"
+      - ".github/workflows/release.yml"
   workflow_dispatch:
 
 permissions:
