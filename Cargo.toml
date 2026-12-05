@@ -45,3 +45,13 @@ windows-sys = { version = "0.59", features = [
 lto = "thin"
 codegen-units = 1
 strip = "symbols"
+
+# Dependencias (image/png/gif/egui) otimizadas em dev/test: sem isso o encode PNG/GIF em debug
+# fica ~10x mais lento e os testes de gravacao com tempo real (CT-H-013-02) ficam instaveis.
+[profile.dev.package."*"]
+opt-level = 2
+
+# eframe 0.31.1 com patch minimo em src/native/glow_integration.rs: tenta OpenGL 3.0 e 2.1 antes
+# do fallback GLES (sem isso a janela nao abre em GPUs com OpenGL < 3.3, ex. Intel HD 3000 e VMs).
+[patch.crates-io]
+eframe = { path = "vendor/eframe" }

@@ -33,6 +33,24 @@ def _configure_windows_gnu_toolchain(env: dict[str, str]) -> None:
     if legacy_shim_dir.exists():
         shutil.rmtree(legacy_shim_dir, ignore_errors=True)
 
+    # Crates that use raw-dylib (e.g. webbrowser via windows-link) need a dlltool able to
+    # assemble import stubs. The rustup self-contained dlltool has no `as` and fails, so prefer
+    # llvm-dlltool from llvm-mingw (kept OFF the PATH so its clang does not become the linker).
+    custom = env.get("LITEGIF_DLLTOOL") or ""
+    if not custom:
+        local = os.environ.get("LOCALAPPDATA", "")
+        for folder in ("llvm-mingw-tools", "llvm-mingw"):
+            cand = Path(local) / "Programs" / folder / "bin" / "x86_64-w64-mingw32-dlltool.exe"
+            if local and cand.is_file():
+                custom = str(cand)
+                break
+    if custom and Path(custom).is_file():
+        key = "CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUSTFLAGS"
+        flag = f"-Cdlltool={Path(custom).as_posix()}"
+        if flag not in env.get(key, ""):
+            env[key] = (env.get(key, "") + " " + flag).strip()
+        return
+
     if shutil.which("dlltool", path=env.get("PATH")):
         return
 

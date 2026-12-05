@@ -1850,32 +1850,32 @@
         "H-012",
         "H-013"
       ],
-      "status": "detalhada",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
           "descricao": "Implementar FrameCache LRU (ate 30 quadros) e PlaybackController (loop, play/pause, seek sobre TimelineState e pausa automatica imediata ao falhar leitura de quadro emitindo error.editor.frame_load_failed ref. B-004) em crates/litegif-core/src/playback.rs + expandir litegif --check [--portable] + testes unitarios",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T2",
           "descricao": "Implementar AppShell (barra bilingue PT-BR/EN em tempo real, banner de erro reativo sem residuo apos minimizar ref. B-002 e limpeza de sessao no on_exit) e CaptureView + AreaOverlay multi-monitor (Area, Janela e Tela inteira sem duplicar resolucao ref. B-003, Esc/clique direito e barra de gravacao) em crates/litegif-app/src/ui/",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T3",
           "descricao": "Implementar EditorView e TimelineWidget customizado em crates/litegif-app/src/ui/timeline_widget.rs (pre-visualizacao fluida, alcas de trim, Shift+arraste preservando ancora mesmo se soltar Shift antes do mouse ref. B-005, Desfazer, Restaurar, Descartar com confirmacao e bloqueio com 0 quadros ref. B-006)",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T4",
           "descricao": "Implementar canvas interativo e painel de anotacoes em crates/litegif-app/src/ui/editor_view.rs (criar/selecionar/mover/redimensionar texto, seta e retangulo, 6 cores, intervalo preservando checkbox e campos editaveis em erro de range ref. B-008, limpeza ao descarregar sessao ref. B-009 e bloqueio com 0 quadros ref. B-011)",
-          "feita": false
+          "feita": true
         },
         {
           "id": "T5",
           "descricao": "Implementar QualityExportPanel em crates/litegif-app/src/ui/export_panel.rs (perfis Leve/Equilibrado/Alta, overrides FPS/escala, progresso em thread com cancelamento, invalidacao do tamanho gerado apos editar cortes/anotacoes ref. B-012, bloqueio com 0 quadros ref. B-013, dialogo rfd com last_save_dir e Copiar GIF) + testes de estado de UI",
-          "feita": false
+          "feita": true
         }
       ],
       "historico": [
@@ -1885,6 +1885,55 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        },
+        {
+          "quando": "2026-12-03 14:36",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-03 22:09",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-04 10:12",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 00:35",
+          "de": "em_qa",
+          "para": "em_dev",
+          "agente": "Analista de QA",
+          "nota": "QA rodada 1 reprovada: B-016 (critica) e B-017 (alta). Correcoes ja na branch aguardando revisao independente"
+        },
+        {
+          "quando": "2026-12-05 00:58",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 00:58",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": "revisao 2026-12-05 (Claude, autorizado pela pessoa)"
+        },
+        {
+          "quando": "2026-12-05 01:06",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "QA rodada 2 aprovada (Claude, autorizado pela pessoa)"
         }
       ]
     },
@@ -1948,6 +1997,106 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        }
+      ]
+    },
+    {
+      "id": "B-016",
+      "tipo": "bug",
+      "titulo": "Janela do app nao abre em GPUs/drivers com OpenGL < 3.3 (ex. Intel HD 3000 no Windows 10, VMs)",
+      "historia": "H-014",
+      "severidade": "critica",
+      "passos": "Executar litegif.exe (sem --check) em maquina com Intel HD 3000 (driver 9.17.10.4459, OpenGL 3.1)",
+      "esperado": "Janela principal abre",
+      "obtido": "Encerra com 'glutin error: extension to create ES context with wgl is not present' (eframe pede OpenGL 3.3 Core e o fallback GLES/WGL nao existe)",
+      "status": "pronta",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-12-05 00:34",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-12-05 00:57",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": "correcao na branch item/H-014-interface-grafica-egui"
+        },
+        {
+          "quando": "2026-12-05 00:58",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 00:58",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": "revisao 2026-12-05 (Claude, autorizado pela pessoa)"
+        },
+        {
+          "quando": "2026-12-05 01:06",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "QA rodada 2 aprovada (Claude, autorizado pela pessoa)"
+        }
+      ]
+    },
+    {
+      "id": "B-017",
+      "tipo": "bug",
+      "titulo": "Overlay de selecao de area nao e desenhado (viewport secundario OpenGL) e mapeia coordenadas errado com escala de tela != 100%",
+      "historia": "H-014",
+      "severidade": "alta",
+      "passos": "Windows com escala 125%; Area recortada > Selecionar area; arrastar",
+      "esperado": "Desktop escurecido com retangulo de selecao; area em pixels fisicos corretos",
+      "obtido": "Overlay preto/branco sem desenho (recebe input mas nao renderiza); coordenadas em pontos logicos (erro de 25% em 125%)",
+      "status": "pronta",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-12-05 00:34",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        },
+        {
+          "quando": "2026-12-05 00:57",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": "correcao na branch item/H-014-interface-grafica-egui"
+        },
+        {
+          "quando": "2026-12-05 00:58",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 00:58",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": "revisao 2026-12-05 (Claude, autorizado pela pessoa)"
+        },
+        {
+          "quando": "2026-12-05 01:06",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "QA rodada 2 aprovada (Claude, autorizado pela pessoa)"
         }
       ]
     }
