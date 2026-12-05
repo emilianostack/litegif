@@ -1,12 +1,13 @@
-; Instalador Windows x64 do LiteGif (Inno Setup 6)
-; Instalacao por usuario (sem exigir administrador), multiligue PT-BR/EN e desinstalacao limpa.
+; Instalador Windows x64 do LiteGif (Inno Setup 6) - binario Rust unico (litegif.exe).
+; Instalacao por usuario (sem exigir administrador), bilingue PT-BR/EN e desinstalacao limpa.
+; Gerado por scripts/package_windows.py, que passa AppVersion/SourceDir/OutputDir via /D.
 
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "0.0.0"
 #endif
 
 #ifndef SourceDir
-  #define SourceDir "..\..\dist\LiteGif"
+  #define SourceDir "..\..\dist\staging\windows\installer"
 #endif
 
 #ifndef OutputDir
@@ -27,6 +28,9 @@ AppName=LiteGif
 AppVersion={#AppVersion}
 AppVerName=LiteGif {#AppVersion}
 AppPublisher=LiteGif
+AppPublisherURL=https://github.com/emilianostack/litegif
+VersionInfoVersion={#AppVersion}
+VersionInfoProductName=LiteGif
 DefaultDirName={autopf}\LiteGif
 DefaultGroupName=LiteGif
 DisableProgramGroupPage=yes
@@ -36,7 +40,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputBaseFilename}
 SetupIconFile={#IconFile}
-UninstallDisplayIcon={app}\LiteGif.exe
+UninstallDisplayIcon={app}\litegif.ico
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -54,11 +58,11 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\LiteGif"; Filename: "{app}\LiteGif.exe"; IconFilename: "{app}\LiteGif.exe"
-Name: "{autodesktop}\LiteGif"; Filename: "{app}\LiteGif.exe"; IconFilename: "{app}\LiteGif.exe"; Tasks: desktopicon
+Name: "{autoprograms}\LiteGif"; Filename: "{app}\litegif.exe"; IconFilename: "{app}\litegif.ico"
+Name: "{autodesktop}\LiteGif"; Filename: "{app}\litegif.exe"; IconFilename: "{app}\litegif.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\LiteGif.exe"; Description: "{cm:LaunchProgram,LiteGif}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\litegif.exe"; Description: "{cm:LaunchProgram,LiteGif}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: dirifempty; Name: "{app}"

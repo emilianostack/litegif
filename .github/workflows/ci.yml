@@ -1,0 +1,69 @@
+# CI do LiteGif (H-015 T4): fmt, clippy -D warnings, testes e `litegif --check` nos 3 SOs.
+name: CI
+
+on:
+  push:
+    branches: [main, "item/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias de sistema (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev \
+            libxcb1-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-xfixes0-dev libxcb-render0-dev \
+            libxcb-shape0-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libgl1-mesa-dev \
+            libegl1-mesa-dev libwayland-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Formatacao
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: python3 scripts/ci_run.py -- cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Testes
+        run: python3 scripts/ci_run.py -- cargo test --workspace --locked
+
+      - name: Build + verificacao headless
+        shell: bash
+        run: |
+          python3 scripts/ci_run.py -- cargo build --workspace --bins --locked
+          ./target/debug/litegif --check
+          ./target/debug/litegif --check --portable
+
+      - name: Estrutura de pacotes (scripts Python)
+        shell: bash
+        run: python3 scripts/ci_run.py -- python3 scripts/package_linux.py --skip-build --binary target/debug/litegif${{ runner.os == 'Windows' && '.exe' || '' }} --no-verify
+
+      - name: Estrutura do LiteGif.app (bundle-only)
+        shell: bash
+        run: python3 scripts/ci_run.py -- python3 scripts/package_macos.py --arch arm64 --skip-build --binary target/debug/litegif${{ runner.os == 'Windows' && '.exe' || '' }} --bundle-only

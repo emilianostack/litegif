@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>pt-BR</string>
+	</array>
+	<key>CFBundleDisplayName</key>
+	<string>LiteGif</string>
+	<key>CFBundleName</key>
+	<string>LiteGif</string>
+	<key>CFBundleExecutable</key>
+	<string>litegif</string>
+	<key>CFBundleIconFile</key>
+	<string>litegif</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.emilianostack.litegif</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>@VERSION@</string>
+	<key>CFBundleVersion</key>
+	<string>@VERSION@</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.graphics-design</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>11.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSSupportsAutomaticGraphicsSwitching</key>
+	<true/>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>LiteGif records the screen area you choose to create GIFs. / O LiteGif grava a area da tela escolhida para criar GIFs.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>LiteGif uses Finder to copy the generated GIF file to the clipboard. / O LiteGif usa o Finder para copiar o GIF gerado para a area de transferencia.</string>
+</dict>
+</plist>

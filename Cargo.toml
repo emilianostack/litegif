@@ -55,3 +55,5 @@ opt-level = 2
 # do fallback GLES (sem isso a janela nao abre em GPUs com OpenGL < 3.3, ex. Intel HD 3000 e VMs).
 [patch.crates-io]
 eframe = { path = "vendor/eframe" }
+# xcap 0.0.14 nao compila no Linux com Rust >= 1.100 (fallback do tipo `!`); ver vendor/xcap.
+xcap = { path = "vendor/xcap" }
