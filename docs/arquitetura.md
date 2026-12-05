@@ -1,4 +1,4 @@
-# Arquitetura: LiteGif (Edicao Rust Multiplataforma — v0.3.0)
+# Arquitetura: LiteGif (Edicao Rust Multiplataforma — v0.4.0)
 
 ## Visao geral
 

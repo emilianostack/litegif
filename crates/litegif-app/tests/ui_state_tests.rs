@@ -244,7 +244,10 @@ fn cli_check_and_portable_check_succeed_headlessly_without_window() {
     assert!(out_std.status.success());
     let stdout_std = String::from_utf8_lossy(&out_std.stdout);
     assert!(
-        stdout_std.contains("LiteGif 0.3.0 check OK (lang="),
+        stdout_std.contains(&format!(
+            "LiteGif {} check OK (lang=",
+            env!("CARGO_PKG_VERSION")
+        )),
         "unexpected stdout: {stdout_std}"
     );
     assert!(stdout_std.contains("portable=false)"));
@@ -260,7 +263,7 @@ fn cli_check_and_portable_check_succeed_headlessly_without_window() {
         .expect("execute litegif --portable --check");
     assert!(out_port.status.success());
     let stdout_port = String::from_utf8_lossy(&out_port.stdout);
-    assert!(stdout_port.contains("LiteGif 0.3.0 check OK"));
+    assert!(stdout_port.contains(&format!("LiteGif {} check OK", env!("CARGO_PKG_VERSION"))));
     assert!(stdout_port.contains("portable=true)"));
 }
 

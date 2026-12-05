@@ -297,7 +297,9 @@ mod tests {
     fn self_check_report_validates_portable_and_standard_modes() {
         let report_std = run_self_check_report(false, Language::PtBr).expect("std check");
         assert_eq!(report_std.key_count, EXPECTED_I18N_KEYS);
-        assert!(report_std.summary_line().contains("LiteGif 0.3.0 check OK"));
+        assert!(report_std
+            .summary_line()
+            .contains(&format!("LiteGif {VERSION} check OK")));
 
         let report_port = run_self_check_report(true, Language::En).expect("portable check");
         assert_eq!(report_port.key_count, EXPECTED_I18N_KEYS);
