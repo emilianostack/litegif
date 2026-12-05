@@ -3,7 +3,11 @@ use std::time::Duration;
 use egui::Color32;
 use litegif_platform::RecordingState;
 
+use litegif_core::settings::TargetOsKind;
+
+use crate::hotkeys::{shortcut_label, HotkeyAction};
 use crate::state::{format_mm_ss, AppState, CaptureModeChoice};
+use crate::ui::background::hotkey_status_text;
 
 const COLOR_RECORD_DOT: Color32 = Color32::from_rgb(0xDC, 0x26, 0x26);
 
@@ -77,6 +81,62 @@ pub fn show_capture_view(ctx: &egui::Context, ui: &mut egui::Ui, state: &mut App
 
     // RecordingBar
     show_recording_bar(ui, state, snap.state);
+
+    ui.add_space(12.0);
+    show_hotkeys_panel(ui, state);
+}
+
+/// H-018: atalhos globais (teclas por sistema), estado do registro e opcoes de segundo plano.
+fn show_hotkeys_panel(ui: &mut egui::Ui, state: &mut AppState) {
+    let os = TargetOsKind::current();
+    egui::CollapsingHeader::new(state.catalog.t("hotkeys.title"))
+        .id_salt("capture_hotkeys_panel")
+        .default_open(true)
+        .show(ui, |ui| {
+            ui.label(state.catalog.t("hotkeys.hint"));
+            ui.add_space(4.0);
+            for action in HotkeyAction::ALL {
+                let shortcut = shortcut_label(action, os);
+                let line = state.catalog.tf(
+                    "hotkeys.item",
+                    &[
+                        ("shortcut", &shortcut),
+                        ("mode", state.catalog.t(action.mode_key())),
+                    ],
+                );
+                ui.monospace(line);
+            }
+            ui.add_space(4.0);
+            ui.small(hotkey_status_text(state));
+            ui.add_space(4.0);
+
+            let mut enabled = state.settings.hotkeys_enabled;
+            let enabled_label = state.catalog.t("hotkeys.enabled").to_owned();
+            if ui.checkbox(&mut enabled, enabled_label).changed() {
+                state.settings.hotkeys_enabled = enabled;
+                persist_settings(state);
+            }
+            let mut keep = state.settings.keep_in_background;
+            let keep_label = state.catalog.t("hotkeys.keep_background").to_owned();
+            if ui.checkbox(&mut keep, keep_label).changed() {
+                state.settings.keep_in_background = keep;
+                persist_settings(state);
+            }
+            if state.settings.keep_in_background {
+                let hint = if state.tray_available {
+                    "hotkeys.keep_background.tray"
+                } else {
+                    "hotkeys.keep_background.no_tray"
+                };
+                ui.small(state.catalog.t(hint));
+            }
+        });
+}
+
+fn persist_settings(state: &mut AppState) {
+    if let Err(err) = state.settings_store.save_atomic(&state.settings) {
+        state.set_domain_error(&err);
+    }
 }
 
 fn show_area_mode_controls(ui: &mut egui::Ui, state: &mut AppState) {

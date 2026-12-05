@@ -111,6 +111,7 @@ fn test_ct_h011_01_portable_mode_isolation_and_b001_corrupt_recovery() {
         language: Language::PtBr,
         last_save_dir: root.join("Exports").to_string_lossy().into_owned(),
         last_profile: QualityProfileId::Light,
+        ..AppSettings::default()
     };
     win_portable
         .save_atomic(&saved_prefs)
@@ -249,8 +250,8 @@ fn test_ct_h011_02_i18n_101_keys_parity_locale_detection_and_live_switch() {
     let mut catalog = I18nCatalog::embedded(Language::PtBr).expect("load embedded catalogs");
     let en_catalog = I18nCatalog::embedded(Language::En).expect("load embedded en catalog");
 
-    assert_eq!(catalog.key_count(), 101);
-    assert_eq!(en_catalog.key_count(), 101);
+    assert_eq!(catalog.key_count(), litegif_core::EXPECTED_I18N_KEYS);
+    assert_eq!(en_catalog.key_count(), litegif_core::EXPECTED_I18N_KEYS);
     catalog.validate_parity().expect("100% parity must pass");
 
     for key in en_catalog.keys() {

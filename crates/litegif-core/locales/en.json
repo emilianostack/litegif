@@ -99,5 +99,22 @@
   "editor.export.save_dialog_title": "Save GIF",
   "editor.export.saved": "GIF saved to {filename} ({size})",
   "editor.export.copied": "GIF copied to clipboard ({size})",
-  "error.clipboard.failed": "Could not copy the GIF to the clipboard: {reason}"
+  "error.clipboard.failed": "Could not copy the GIF to the clipboard: {reason}",
+  "hotkeys.title": "Global shortcuts and background",
+  "hotkeys.hint": "They work even with LiteGif minimized: press once to record and again to stop.",
+  "hotkeys.item": "{shortcut}  {mode}",
+  "hotkeys.enabled": "Enable global shortcuts",
+  "hotkeys.keep_background": "Keep running in the background when the window is closed",
+  "hotkeys.keep_background.tray": "To quit, use the LiteGif icon in the tray / menu bar.",
+  "hotkeys.keep_background.no_tray": "The window stays minimized in the taskbar; turn this option off and close it to quit.",
+  "hotkeys.status.active": "Shortcuts active.",
+  "hotkeys.status.off": "Shortcuts off.",
+  "hotkeys.status.failed": "Shortcuts active, except {shortcuts} (already used by another app).",
+  "hotkeys.status.unsupported": "Wayland does not allow global shortcuts for apps. Use an X11 session or the buttons in this window.",
+  "hotkeys.status.error": "Could not enable global shortcuts: {details}",
+  "background.status.hidden": "LiteGif keeps running in the background; shortcuts stay active.",
+  "tray.open": "Open LiteGif",
+  "tray.record": "Record: {mode} ({shortcut})",
+  "tray.quit": "Quit",
+  "error.hotkey.no_window": "No window to record: bring the window you want to the front and press the shortcut again."
 }

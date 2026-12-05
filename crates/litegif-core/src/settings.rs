@@ -18,6 +18,22 @@ pub struct AppSettings {
     pub language: Language,
     pub last_save_dir: String,
     pub last_profile: QualityProfileId,
+    /// H-018: atalhos globais (Alt+Shift+1/2/3; macOS Ctrl+Shift+1/2/3) ligados.
+    #[serde(default = "default_true")]
+    pub hotkeys_enabled: bool,
+    /// H-018: fechar a janela mantem o LiteGif em segundo plano (minimizado, atalhos ativos).
+    #[serde(default = "default_keep_in_background")]
+    pub keep_in_background: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+/// Segundo plano ao fechar vem ligado onde ha icone na bandeja/barra de menus para sair
+/// (Windows/macOS); no Linux nao ha bandeja, entao fechar encerra o programa por padrao.
+pub const fn default_keep_in_background() -> bool {
+    cfg!(any(target_os = "windows", target_os = "macos"))
 }
 
 impl Default for AppSettings {
@@ -27,6 +43,8 @@ impl Default for AppSettings {
             language: Language::En,
             last_save_dir: String::new(),
             last_profile: QualityProfileId::Balanced,
+            hotkeys_enabled: true,
+            keep_in_background: default_keep_in_background(),
         }
     }
 }
@@ -158,6 +176,8 @@ impl SettingsStore {
             language: fallback_language,
             last_save_dir: String::new(),
             last_profile: QualityProfileId::Balanced,
+            hotkeys_enabled: true,
+            keep_in_background: default_keep_in_background(),
         };
 
         let Ok(bytes) = fs::read(&self.config_file) else {
@@ -198,11 +218,22 @@ impl SettingsStore {
             .and_then(|v| serde_json::from_value::<QualityProfileId>(v.clone()).ok())
             .unwrap_or(QualityProfileId::Balanced);
 
+        let hotkeys_enabled = obj
+            .get("hotkeys_enabled")
+            .and_then(Value::as_bool)
+            .unwrap_or(true);
+        let keep_in_background = obj
+            .get("keep_in_background")
+            .and_then(Value::as_bool)
+            .unwrap_or_else(default_keep_in_background);
+
         AppSettings {
             schema_version: SETTINGS_SCHEMA_VERSION,
             language,
             last_save_dir,
             last_profile,
+            hotkeys_enabled,
+            keep_in_background,
         }
     }
 
@@ -218,6 +249,8 @@ impl SettingsStore {
             language: settings.language,
             last_save_dir: settings.last_save_dir.clone(),
             last_profile: settings.last_profile,
+            hotkeys_enabled: settings.hotkeys_enabled,
+            keep_in_background: settings.keep_in_background,
         };
         let serialized = serde_json::to_vec_pretty(&normalized)
             .map_err(|err| LiteGifError::new("error.settings.save", err.to_string()))?;
@@ -434,6 +467,8 @@ mod tests {
             language: Language::PtBr,
             last_save_dir: "D:/Exports".to_owned(),
             last_profile: QualityProfileId::Light,
+            hotkeys_enabled: false,
+            keep_in_background: !default_keep_in_background(),
         };
         store.save_atomic(&custom).expect("atomic save in portable");
         assert!(usb_dir.join("data").join("config.json").is_file());
@@ -597,6 +632,33 @@ mod tests {
             assert_eq!(recovered.last_save_dir, "");
             assert_eq!(recovered.last_profile, QualityProfileId::Balanced);
         }
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn settings_from_older_versions_get_hotkey_and_background_defaults() {
+        let root = unique_test_dir("h018-defaults");
+        let cfg = root.join("config.json");
+        let store = SettingsStore::from_file(cfg.clone(), true);
+
+        fs::write(
+            &cfg,
+            b"{\"schema_version\": 1, \"language\": \"en\", \"last_save_dir\": \"\", \"last_profile\": \"light\"}",
+        )
+        .expect("write legacy config");
+        let legacy = store.load_or_default(Language::PtBr);
+        assert!(legacy.hotkeys_enabled);
+        assert_eq!(legacy.keep_in_background, default_keep_in_background());
+
+        fs::write(
+            &cfg,
+            b"{\"schema_version\": 1, \"hotkeys_enabled\": \"yes\", \"keep_in_background\": 3}",
+        )
+        .expect("write invalid flags");
+        let invalid = store.load_or_default(Language::PtBr);
+        assert!(invalid.hotkeys_enabled);
+        assert_eq!(invalid.keep_in_background, default_keep_in_background());
 
         let _ = fs::remove_dir_all(&root);
     }

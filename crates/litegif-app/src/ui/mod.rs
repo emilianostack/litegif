@@ -1,4 +1,5 @@
 pub mod area_overlay;
+pub mod background;
 pub mod capture_view;
 pub mod editor_view;
 pub mod export_panel;
@@ -8,6 +9,7 @@ use egui::{Color32, Pos2, Rect, Stroke};
 use litegif_core::models::Language;
 
 use crate::state::{AppState, ScreenMode};
+use crate::ui::background::BackgroundRuntime;
 use crate::ui::capture_view::show_capture_view;
 use crate::ui::editor_view::{show_editor_view, EditorUiCache};
 
@@ -20,6 +22,8 @@ pub struct LiteGifApp {
     pub state: AppState,
     editor_cache: EditorUiCache,
     last_title_lang: Option<Language>,
+    /// H-018: atalhos globais, bandeja e segundo plano (ausente nos testes sem janela).
+    background: Option<BackgroundRuntime>,
 }
 
 impl LiteGifApp {
@@ -28,13 +32,27 @@ impl LiteGifApp {
             state,
             editor_cache: EditorUiCache::default(),
             last_title_lang: None,
+            background: None,
         }
+    }
+
+    pub fn with_background(mut self, runtime: BackgroundRuntime) -> Self {
+        self.background = Some(runtime);
+        self
+    }
+
+    pub fn background(&self) -> Option<&BackgroundRuntime> {
+        self.background.as_ref()
     }
 
     /// Renders a complete UI frame into any `egui::Context` (works both in desktop windows and
     /// headless `egui::Context::run` unit/integration tests!).
     pub fn render_ui(&mut self, ctx: &egui::Context) {
         self.state.window_minimized = ctx.input(|i| i.viewport().minimized.unwrap_or(false));
+
+        if let Some(background) = &mut self.background {
+            background.frame(ctx, &mut self.state);
+        }
 
         // Area selection overlay owns the whole (temporarily fullscreen) main window.
         if crate::ui::area_overlay::show_area_overlay(ctx, &mut self.state) {

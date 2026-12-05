@@ -222,6 +222,7 @@ fn portable_settings_and_corrupt_config_recovery_integration() {
         language: Language::PtBr,
         last_save_dir: sandbox.to_string_lossy().into_owned(),
         last_profile: QualityProfileId::High,
+        ..AppSettings::default()
     };
     store.save_atomic(&settings).expect("save settings");
     assert!(!os_appdata.exists());

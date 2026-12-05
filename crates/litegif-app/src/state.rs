@@ -451,6 +451,14 @@ pub struct AppState {
     // Quality & export state
     pub export_options: ExportOptions,
     pub last_generated_size_bytes: Option<u64>,
+
+    // H-018: atalhos globais e segundo plano
+    /// Quantas selecoes de area foram confirmadas (o fluxo do atalho de area compara antes/depois).
+    pub area_confirmations: u64,
+    /// Estado do registro dos atalhos globais, mostrado na tela de captura.
+    pub hotkey_status: crate::hotkeys::HotkeyStatus,
+    /// Ha icone na bandeja/barra de menus nesta execucao.
+    pub tray_available: bool,
     export_service: Option<ExportService>,
     active_export_job: Option<ActiveExportJob>,
     clipboard: Box<dyn ClipboardAdapter>,
@@ -526,6 +534,9 @@ impl AppState {
             annotations_revision: 0,
             export_options,
             last_generated_size_bytes: None,
+            area_confirmations: 0,
+            hotkey_status: crate::hotkeys::HotkeyStatus::Off,
+            tray_available: false,
             export_service: Some(ExportService::new()),
             active_export_job: None,
             clipboard,
@@ -770,6 +781,7 @@ impl AppState {
                 self.selected_area = Some(valid);
                 self.capture_mode = CaptureModeChoice::Area;
                 self.area_overlay.close();
+                self.area_confirmations += 1;
                 self.clear_error();
                 self.update_ready_status_for_target();
                 Ok(valid)
@@ -825,6 +837,26 @@ impl AppState {
                 Err(err)
             }
         }
+    }
+
+    /// H-018: inicia a gravacao do alvo atual sem contagem regressiva (atalho global), mantendo a
+    /// contagem configurada para o botao Gravar.
+    pub fn start_recording_without_countdown(&mut self) -> Result<()> {
+        let previous = self.recording_controller.config();
+        self.recording_controller
+            .set_config(previous.with_countdown(0, std::time::Duration::ZERO));
+        let result = self.start_recording();
+        self.recording_controller.set_config(previous);
+        result
+    }
+
+    /// H-018: prepara uma nova captura pelo atalho: descarta a gravacao aberta no editor (os quadros
+    /// temporarios sao apagados) e volta para a tela de captura.
+    pub fn prepare_hotkey_capture(&mut self) {
+        if self.session.is_some() || self.screen == ScreenMode::Editor {
+            let _ = self.discard_current_session();
+        }
+        self.confirm_discard_open = false;
     }
 
     pub fn stop_recording(&mut self) -> Result<()> {

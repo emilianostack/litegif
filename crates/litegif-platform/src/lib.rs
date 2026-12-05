@@ -201,6 +201,42 @@ fn detect_windows_ui_locale() -> Option<String> {
     String::from_utf16(&buf[..len]).ok()
 }
 
+/// H-018: id (mesmo formato de [`WindowInfo::id`]) da janela em primeiro plano, quando o sistema
+/// informa. Hoje so no Windows (`GetForegroundWindow`); nos demais devolve `None` e o chamador usa
+/// a primeira janela listada que nao seja o LiteGif.
+pub fn foreground_window_id() -> Option<u64> {
+    #[cfg(windows)]
+    {
+        // SAFETY: GetForegroundWindow nao recebe argumentos e apenas le o estado do sistema.
+        let hwnd = unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetForegroundWindow() };
+        if hwnd.is_null() {
+            None
+        } else {
+            Some(hwnd as usize as u64)
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        None
+    }
+}
+
+/// H-018: posicao do cursor em pixels fisicos do desktop virtual (Windows, processo DPI-aware).
+/// Nos demais sistemas devolve `None` e o chamador usa o monitor principal.
+pub fn cursor_position() -> Option<(i32, i32)> {
+    #[cfg(windows)]
+    {
+        let mut point = windows_sys::Win32::Foundation::POINT { x: 0, y: 0 };
+        // SAFETY: passa um POINT valido e gravavel para GetCursorPos.
+        let ok = unsafe { windows_sys::Win32::UI::WindowsAndMessaging::GetCursorPos(&mut point) };
+        (ok != 0).then_some((point.x, point.y))
+    }
+    #[cfg(not(windows))]
+    {
+        None
+    }
+}
+
 pub fn ensure_console_for_cli() {
     #[cfg(windows)]
     {

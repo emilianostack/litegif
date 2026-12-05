@@ -67,7 +67,11 @@ pub fn decode_png_rgba(png_bytes: &[u8]) -> Result<(Vec<u8>, u32, u32)> {
     Ok((rgba.into_raw(), w, h))
 }
 
-/// Runs comprehensive headless self-check validating `I18nService` (101 keys + parity),
+/// Numero de chaves de traducao embutidas (PT-BR e EN com paridade). 101 ate a v0.3.0; +17 na
+/// H-018 (atalhos globais, bandeja e segundo plano).
+pub const EXPECTED_I18N_KEYS: usize = 118;
+
+/// Runs comprehensive headless self-check validating `I18nService` (`EXPECTED_I18N_KEYS` + parity),
 /// `SettingsStore` (standard + portable isolation), `QualityProfile::ALL`, `SessionManager`,
 /// `PlaybackController`, embedded font assets, and the GIF89a pipeline.
 pub fn run_self_check_report(
@@ -79,10 +83,13 @@ pub fn run_self_check_report(
     let catalog = I18nService::embedded(settings.language)?;
     catalog.validate_parity()?;
 
-    if catalog.key_count() != 101 {
+    if catalog.key_count() != EXPECTED_I18N_KEYS {
         return Err(LiteGifError::new(
             "error.check.invariants",
-            format!("expected 101 i18n keys, found {}", catalog.key_count()),
+            format!(
+                "expected {EXPECTED_I18N_KEYS} i18n keys, found {}",
+                catalog.key_count()
+            ),
         ));
     }
 
@@ -264,9 +271,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn embedded_catalog_has_full_parity_and_101_keys() {
+    fn embedded_catalog_has_full_parity_and_expected_keys() {
         let catalog = I18nService::embedded(Language::PtBr).expect("catalog should load");
-        assert_eq!(catalog.key_count(), 101);
+        assert_eq!(catalog.key_count(), EXPECTED_I18N_KEYS);
         assert_eq!(catalog.t("app.title"), "LiteGif");
     }
 
@@ -289,11 +296,11 @@ mod tests {
     #[test]
     fn self_check_report_validates_portable_and_standard_modes() {
         let report_std = run_self_check_report(false, Language::PtBr).expect("std check");
-        assert_eq!(report_std.key_count, 101);
+        assert_eq!(report_std.key_count, EXPECTED_I18N_KEYS);
         assert!(report_std.summary_line().contains("LiteGif 0.3.0 check OK"));
 
         let report_port = run_self_check_report(true, Language::En).expect("portable check");
-        assert_eq!(report_port.key_count, 101);
+        assert_eq!(report_port.key_count, EXPECTED_I18N_KEYS);
         assert!(report_port.summary_line().contains("portable=true"));
     }
 }

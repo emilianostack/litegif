@@ -2362,6 +2362,112 @@
           "nota": "1080p ~10 fps"
         }
       ]
+    },
+    {
+      "id": "H-018",
+      "tipo": "historia",
+      "titulo": "Segundo plano e atalhos globais para gravar area, janela ou tela inteira (Windows/macOS/Linux X11)",
+      "como": "pessoa que grava GIFs com frequencia",
+      "quero": "deixar o LiteGif em segundo plano e iniciar/parar gravacoes com atalhos de teclado globais",
+      "para": "gravar sem abrir a janela e sem interromper o que estou fazendo",
+      "criterios": [
+        "Dado o LiteGif aberto (ou em segundo plano), quando aperto Alt+Shift+1 (macOS: Ctrl+Shift+1), entao abre a selecao de area e a gravacao comeca assim que a area e confirmada, sem contagem regressiva",
+        "Dado o LiteGif aberto, quando aperto Alt+Shift+2 (macOS: Ctrl+Shift+2), entao grava a janela em primeiro plano (que nao seja o LiteGif) imediatamente",
+        "Dado o LiteGif aberto, quando aperto Alt+Shift+3 (macOS: Ctrl+Shift+3), entao grava a tela inteira (monitor sob o cursor no Windows; principal nos demais) imediatamente",
+        "Dado uma gravacao em andamento, quando aperto qualquer um dos 3 atalhos, entao a gravacao para e o editor abre com a janela restaurada",
+        "Dado a janela do LiteGif durante uma gravacao por atalho, entao ela fica minimizada e nao aparece no GIF",
+        "Dado a opcao 'continuar em segundo plano ao fechar' ligada, quando fecho a janela, entao o LiteGif minimiza e os atalhos continuam ativos; no Windows/macOS o icone na bandeja/barra de menus permite Abrir e Sair",
+        "Dado um atalho ja usado por outro programa, quando o LiteGif inicia, entao ele mostra quais atalhos nao puderam ser registrados, sem falhar",
+        "Dado Linux com Wayland, entao os atalhos globais nao sao registrados e a interface explica a limitacao"
+      ],
+      "requisitos": [
+        "RF-01",
+        "RF-02",
+        "RNF-02"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-014",
+        "H-017"
+      ],
+      "status": "pronta",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Experimento: eframe so chama update() com a janela minimizada/fora da tela (oculta = para) -> segundo plano = minimizada",
+          "feita": true
+        },
+        {
+          "id": "T2",
+          "descricao": "ADR-012: teclas por SO, conflitos evitados, crates global-hotkey 0.9.0 e tray-icon 0.26.1 (Windows/macOS)",
+          "feita": true
+        },
+        {
+          "id": "T3",
+          "descricao": "Logica pura de atalhos (mapeamento, alternancia iniciar/parar, escolha de alvo) com testes",
+          "feita": true
+        },
+        {
+          "id": "T4",
+          "descricao": "Plataforma: janela em primeiro plano e monitor sob o cursor (Windows)",
+          "feita": true
+        },
+        {
+          "id": "T5",
+          "descricao": "App: registro dos atalhos, bandeja, fechar -> segundo plano, --background, configuracoes e textos PT/EN",
+          "feita": true
+        },
+        {
+          "id": "T6",
+          "descricao": "Documentacao (README, docs/atalhos.md, CHANGELOG)",
+          "feita": true
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-05 15:00",
+          "de": "",
+          "para": "definida",
+          "agente": "Analista de Produto",
+          "nota": "Pedido da pessoa: segundo plano + atalhos globais (toque para iniciar, toque para parar)"
+        },
+        {
+          "quando": "2026-12-05 12:25",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "ADR-012; experimento eframe oculta vs minimizada"
+        },
+        {
+          "quando": "2026-12-05 12:25",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 13:17",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": "CI 47540076930 verde"
+        },
+        {
+          "quando": "2026-12-05 13:17",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 13:17",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "tela 32 quadros/3,7 s; janela 34/3,7 s"
+        }
+      ]
     }
   ]
 }
