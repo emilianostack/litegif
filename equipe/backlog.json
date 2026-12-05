@@ -1850,7 +1850,7 @@
         "H-012",
         "H-013"
       ],
-      "status": "em_qa",
+      "status": "em_dev",
       "tarefas": [
         {
           "id": "T1",
@@ -1906,6 +1906,13 @@
           "para": "em_qa",
           "agente": "Revisor de Codigo",
           "nota": ""
+        },
+        {
+          "quando": "2026-12-05 00:35",
+          "de": "em_qa",
+          "para": "em_dev",
+          "agente": "Analista de QA",
+          "nota": "QA rodada 1 reprovada: B-016 (critica) e B-017 (alta). Correcoes ja na branch aguardando revisao independente"
         }
       ]
     },
@@ -1969,6 +1976,50 @@
           "para": "detalhada",
           "agente": "Arquiteto",
           "nota": "Arquitetura Rust v0.3.0 definida (ADR-008..010) e tarefas detalhadas"
+        }
+      ]
+    },
+    {
+      "id": "B-016",
+      "tipo": "bug",
+      "titulo": "Janela do app nao abre em GPUs/drivers com OpenGL < 3.3 (ex. Intel HD 3000 no Windows 10, VMs)",
+      "historia": "H-014",
+      "severidade": "critica",
+      "passos": "Executar litegif.exe (sem --check) em maquina com Intel HD 3000 (driver 9.17.10.4459, OpenGL 3.1)",
+      "esperado": "Janela principal abre",
+      "obtido": "Encerra com 'glutin error: extension to create ES context with wgl is not present' (eframe pede OpenGL 3.3 Core e o fallback GLES/WGL nao existe)",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-12-05 00:34",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
+        }
+      ]
+    },
+    {
+      "id": "B-017",
+      "tipo": "bug",
+      "titulo": "Overlay de selecao de area nao e desenhado (viewport secundario OpenGL) e mapeia coordenadas errado com escala de tela != 100%",
+      "historia": "H-014",
+      "severidade": "alta",
+      "passos": "Windows com escala 125%; Area recortada > Selecionar area; arrastar",
+      "esperado": "Desktop escurecido com retangulo de selecao; area em pixels fisicos corretos",
+      "obtido": "Overlay preto/branco sem desenho (recebe input mas nao renderiza); coordenadas em pontos logicos (erro de 25% em 125%)",
+      "status": "detalhada",
+      "depende_de": [],
+      "tarefas": [],
+      "historico": [
+        {
+          "quando": "2026-12-05 00:34",
+          "de": null,
+          "para": "detalhada",
+          "agente": "Analista de QA",
+          "nota": "bug aberto"
         }
       ]
     }

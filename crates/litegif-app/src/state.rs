@@ -18,6 +18,7 @@ use litegif_core::profiles::{estimate_timeline_gif_size_bytes, format_file_size,
 use litegif_core::session::{RecordingSession, SessionManager};
 use litegif_core::settings::{AppSettings, SettingsStore};
 use litegif_core::timeline::TimelineState;
+use litegif_core::RgbaImage;
 use litegif_platform::payloads::{
     normalize_monitors, normalize_windows, validate_capture_rect, virtual_desktop_bounds,
 };
@@ -104,6 +105,17 @@ impl StatusMessage {
     }
 }
 
+/// Phase of the area selection overlay. The overlay runs inside the MAIN window (no second
+/// OpenGL viewport and no window transparency, which fail on older GPUs/drivers and in VMs):
+/// the window first moves off-screen (`Hiding`), a still of the virtual desktop is captured,
+/// then the window becomes a borderless fullscreen surface showing that frozen backdrop.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum OverlayPhase {
+    #[default]
+    Hiding,
+    Selecting,
+}
+
 /// Interactive state of the borderless fullscreen area selection overlay.
 #[derive(Debug, Clone, Default)]
 pub struct AreaOverlayState {
@@ -112,6 +124,15 @@ pub struct AreaOverlayState {
     pub previous_area: Option<CaptureRect>,
     pub drag_anchor: Option<(i32, i32)>,
     pub drag_current: Option<(i32, i32)>,
+    pub phase: OverlayPhase,
+    /// Frames elapsed while hiding the main window before capturing the backdrop.
+    pub hide_frames: u8,
+    /// Frozen still of the virtual desktop (physical pixels) shown behind the selection.
+    pub backdrop: Option<Arc<RgbaImage>>,
+    /// Main window outer rect (logical points) to restore after the overlay closes.
+    pub saved_window: Option<[f32; 4]>,
+    /// Offset (logical points) from the window's outer corner to its client area corner.
+    pub frame_inset: [f32; 2],
 }
 
 impl AreaOverlayState {
@@ -121,6 +142,19 @@ impl AreaOverlayState {
         self.previous_area = previous_area;
         self.drag_anchor = None;
         self.drag_current = None;
+        self.phase = OverlayPhase::Hiding;
+        self.hide_frames = 0;
+        self.backdrop = None;
+    }
+
+    /// Releases overlay-only resources once the selection ends (confirm or cancel).
+    fn close(&mut self) {
+        self.is_open = false;
+        self.drag_anchor = None;
+        self.drag_current = None;
+        self.phase = OverlayPhase::Hiding;
+        self.hide_frames = 0;
+        self.backdrop = None;
     }
 
     pub fn begin_drag(&mut self, virtual_x: i32, virtual_y: i32) {
@@ -147,18 +181,14 @@ impl AreaOverlayState {
 
     pub fn finish_drag(&mut self) -> Option<CaptureRect> {
         let rect = self.live_rect();
-        self.is_open = false;
-        self.drag_anchor = None;
-        self.drag_current = None;
+        self.close();
         rect
     }
 
     /// Cancels selection (via `Esc` or right click) restoring the previous target untouched.
     pub fn cancel(&mut self) -> Option<CaptureRect> {
         let prev = self.previous_area;
-        self.is_open = false;
-        self.drag_anchor = None;
-        self.drag_current = None;
+        self.close();
         prev
     }
 
@@ -730,14 +760,14 @@ impl AppState {
             Ok(valid) => {
                 self.selected_area = Some(valid);
                 self.capture_mode = CaptureModeChoice::Area;
-                self.area_overlay.is_open = false;
+                self.area_overlay.close();
                 self.clear_error();
                 self.update_ready_status_for_target();
                 Ok(valid)
             }
             Err(err) => {
                 self.selected_area = self.area_overlay.previous_area;
-                self.area_overlay.is_open = false;
+                self.area_overlay.close();
                 self.set_domain_error(&err);
                 Err(err)
             }
@@ -746,6 +776,30 @@ impl AppState {
 
     pub fn cancel_area_overlay(&mut self) {
         self.selected_area = self.area_overlay.cancel();
+    }
+
+    /// Captures the frozen desktop backdrop for the overlay and enters the `Selecting` phase.
+    /// On failure the overlay is cancelled and the error is shown in the banner.
+    pub fn capture_overlay_backdrop(&mut self) -> Result<()> {
+        let Some(bounds) = self.area_overlay.desktop_bounds else {
+            self.cancel_area_overlay();
+            return Err(LiteGifError::new(
+                "error.capture.failed",
+                "overlay opened without desktop bounds",
+            ));
+        };
+        match self.recording_controller.capture_still(bounds) {
+            Ok(image) => {
+                self.area_overlay.backdrop = Some(Arc::new(image));
+                self.area_overlay.phase = OverlayPhase::Selecting;
+                Ok(())
+            }
+            Err(err) => {
+                self.cancel_area_overlay();
+                self.set_domain_error(&err);
+                Err(err)
+            }
+        }
     }
 
     pub fn start_recording(&mut self) -> Result<()> {

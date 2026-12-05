@@ -7,7 +7,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use litegif_app::state::{
-    AppState, CanvasDragMode, CaptureModeChoice, SavePathPicker, ScreenMode, TimelineMoveAction,
+    AppState, CanvasDragMode, CaptureModeChoice, OverlayPhase, SavePathPicker, ScreenMode,
+    TimelineMoveAction,
 };
 use litegif_app::ui::LiteGifApp;
 use litegif_core::errors::Result;
@@ -666,4 +667,58 @@ fn b004_ui_tick_playback_auto_pauses_and_displays_banner_when_frame_missing() {
         state.active_error.as_ref().map(|e| e.key),
         Some("error.editor.frame_load_failed")
     );
+}
+
+/// The area overlay runs inside the main window (no second GL viewport / transparency, which
+/// fail on older GPUs such as Intel HD 3000): hide -> capture frozen backdrop -> select.
+#[test]
+fn area_overlay_in_main_window_captures_backdrop_selects_and_releases_resources() {
+    let sb = UiSandbox::new("overlay-backdrop");
+    let (state, _, _) = build_test_app(&sb, Language::PtBr);
+    let mut app = LiteGifApp::new(state);
+
+    let bounds = app.state.open_area_overlay().expect("open overlay");
+    assert_eq!(app.state.area_overlay.phase, OverlayPhase::Hiding);
+    assert!(app.state.area_overlay.backdrop.is_none());
+
+    // Drive real egui frames headlessly until the overlay captured the desktop still.
+    let egui_ctx = egui::Context::default();
+    for _ in 0..8 {
+        let _ = egui_ctx.run(egui::RawInput::default(), |ctx| app.render_ui(ctx));
+    }
+    assert!(app.state.area_overlay.is_open);
+    assert_eq!(app.state.area_overlay.phase, OverlayPhase::Selecting);
+    let backdrop = app.state.area_overlay.backdrop.clone().expect("backdrop");
+    assert_eq!(
+        (backdrop.width(), backdrop.height()),
+        (bounds.width, bounds.height)
+    );
+
+    // Esc cancels, keeps the previous (empty) target and frees the backdrop.
+    let esc = egui::RawInput {
+        events: vec![egui::Event::Key {
+            key: egui::Key::Escape,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        }],
+        ..Default::default()
+    };
+    let _ = egui_ctx.run(esc, |ctx| app.render_ui(ctx));
+    assert!(!app.state.area_overlay.is_open);
+    assert!(app.state.area_overlay.backdrop.is_none());
+    assert_eq!(app.state.selected_area, None);
+
+    // A confirmed selection also releases the backdrop.
+    app.state.open_area_overlay().unwrap();
+    app.state
+        .capture_overlay_backdrop()
+        .expect("capture backdrop");
+    app.state.area_overlay.begin_drag(bounds.x + 100, 100);
+    app.state.area_overlay.update_drag(bounds.x + 600, 400);
+    let rect = app.state.area_overlay.finish_drag().unwrap();
+    app.state.confirm_area_selection(rect).expect("confirm");
+    assert!(app.state.area_overlay.backdrop.is_none());
+    assert_eq!(app.state.selected_area.map(|r| r.width), Some(500));
 }

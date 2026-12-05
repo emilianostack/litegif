@@ -263,6 +263,22 @@ impl RecordingController {
         guard.list_monitors()
     }
 
+    /// Captures a single still image of `rect` (physical virtual-desktop pixels) while idle.
+    /// Used by the area selection overlay to show a frozen backdrop of the desktop.
+    pub fn capture_still(&self, rect: CaptureRect) -> Result<image::RgbaImage> {
+        if self.is_active() {
+            return Err(LiteGifError::new(
+                "error.capture.failed",
+                "cannot capture a still image while a recording is active",
+            ));
+        }
+        let mut guard = self
+            .capturer
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        guard.capture_rect(rect)
+    }
+
     pub fn list_windows(&self) -> Result<Vec<WindowInfo>> {
         let guard = self
             .window_provider

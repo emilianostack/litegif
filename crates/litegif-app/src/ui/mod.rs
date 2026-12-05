@@ -1,3 +1,4 @@
+pub mod area_overlay;
 pub mod capture_view;
 pub mod editor_view;
 pub mod export_panel;
@@ -34,6 +35,11 @@ impl LiteGifApp {
     /// headless `egui::Context::run` unit/integration tests!).
     pub fn render_ui(&mut self, ctx: &egui::Context) {
         self.state.window_minimized = ctx.input(|i| i.viewport().minimized.unwrap_or(false));
+
+        // Area selection overlay owns the whole (temporarily fullscreen) main window.
+        if crate::ui::area_overlay::show_area_overlay(ctx, &mut self.state) {
+            return;
+        }
 
         let current_lang = self.state.catalog.language();
         if self.last_title_lang != Some(current_lang) {
