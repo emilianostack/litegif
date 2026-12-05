@@ -73,7 +73,13 @@ pub fn show_timeline_widget(ui: &mut egui::Ui, state: &mut AppState) {
         if let Some(pos) = response.hover_pos() {
             let near_handle =
                 (pos.x - trim_start_x).abs() <= hit_pad || (pos.x - trim_end_x).abs() <= hit_pad;
-            if near_handle && !shift_held {
+            let over_cut = state.timeline.cut_index_at(x_to_ms(pos.x)).is_some();
+            if over_cut && !near_handle && !state.timeline_interaction.is_dragging() {
+                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                response
+                    .clone()
+                    .on_hover_text_at_pointer(state.catalog.t("editor.cut.restore_hint"));
+            } else if near_handle && !shift_held {
                 ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeHorizontal);
             } else if (pos.x - playhead_x).abs() <= 6.0 {
                 ui.ctx().set_cursor_icon(egui::CursorIcon::Grab);
@@ -138,6 +144,33 @@ pub fn show_timeline_widget(ui: &mut egui::Ui, state: &mut AppState) {
             Pos2::new(cx2, rect.max.y - 4.0),
         );
         painter.rect_filled(cut_rect, 2.0, COLOR_CUT_RED);
+        // Riscado diagonal: "isto saiu do GIF".
+        let hatch = Stroke::new(
+            1.0_f32,
+            Color32::from_rgba_premultiplied(0xFE, 0xCA, 0xCA, 120),
+        );
+        let h = cut_rect.height();
+        let mut x0 = cut_rect.min.x - h;
+        while x0 < cut_rect.max.x {
+            // segmento da diagonal x = x0 + t, y = max.y - t, recortado ao retangulo
+            let t_start = (cut_rect.min.x - x0).max(0.0);
+            let t_end = (cut_rect.max.x - x0).min(h);
+            if t_end > t_start {
+                let a = Pos2::new(x0 + t_start, cut_rect.max.y - t_start);
+                let b = Pos2::new(x0 + t_end, cut_rect.max.y - t_end);
+                painter.line_segment([a, b], hatch);
+            }
+            x0 += 8.0;
+        }
+        if cut_rect.width() > 18.0 {
+            painter.text(
+                cut_rect.center(),
+                egui::Align2::CENTER_CENTER,
+                "↺",
+                egui::FontId::proportional(14.0),
+                Color32::WHITE,
+            );
+        }
     }
 
     // 3. Active cut selection in amber (#f59e0b)

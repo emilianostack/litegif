@@ -1159,3 +1159,67 @@ fn ct_h019_keyboard_delete_escape_and_space_in_the_editor() {
         "Delete remove o trecho"
     );
 }
+
+#[test]
+fn ct_h019_remove_flow_select_remove_and_click_red_segment_to_restore() {
+    let (_sb, mut state) = editor_state("h019-remove-flow", 10);
+    state.timeline_interaction.drag_threshold_ms = 20;
+
+    // 1. Arrastar no trilho seleciona; ao soltar, a previa vai para o inicio do trecho.
+    state.begin_timeline_drag();
+    state.timeline_interaction.begin_track_press(600, false);
+    let act = state.timeline_interaction.update_pointer_move(300, false);
+    assert_eq!(act, TimelineMoveAction::SelectRange(300, 600));
+    state.cut_selection = Some((300, 600));
+    state.finish_timeline_drag();
+    assert_eq!(state.playback.source_pos_ms(&state.timeline), 300);
+
+    // 2. Remover mostra confirmacao com a duracao e o desfazer.
+    state.remove_selected_cut().unwrap();
+    assert!(state.cut_selection.is_none());
+    let status = state.rendered_status();
+    assert!(
+        status.contains("0.3 s") && status.contains("Ctrl+Z"),
+        "{status}"
+    );
+
+    // 3. Clique (sem arrastar) sobre o trecho vermelho devolve o trecho.
+    state.begin_timeline_drag();
+    state.timeline_interaction.begin_track_press(450, false);
+    state.finish_timeline_drag();
+    assert!(
+        state.timeline.cut_ranges().is_empty(),
+        "clique no vermelho restaura"
+    );
+    assert_eq!(state.rendered_status(), "Trecho restaurado.");
+
+    // ... e o restauro tambem tem desfazer.
+    assert!(state.undo_cut());
+    assert_eq!(state.timeline.cut_ranges().len(), 1);
+}
+
+#[test]
+fn ct_h019_keys_i_and_o_mark_the_segment_at_the_playhead() {
+    let sb = UiSandbox::new("h019-io");
+    let (state, _, _) = build_test_app(&sb, Language::PtBr);
+    let mut app = LiteGifApp::new(state);
+    app.state
+        .load_session(create_populated_session(&sb, 10, 100));
+    let ctx = egui::Context::default();
+    let key = |k: egui::Key| egui::RawInput {
+        events: vec![egui::Event::Key {
+            key: k,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        }],
+        ..Default::default()
+    };
+    app.state.playback.pause();
+    app.state.playback.seek_source_ms(&app.state.timeline, 200);
+    let _ = ctx.run(key(egui::Key::I), |ctx| app.render_ui(ctx));
+    app.state.playback.seek_source_ms(&app.state.timeline, 500);
+    let _ = ctx.run(key(egui::Key::O), |ctx| app.render_ui(ctx));
+    assert_eq!(app.state.cut_selection, Some((200, 500)));
+}

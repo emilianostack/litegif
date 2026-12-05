@@ -217,6 +217,32 @@ impl TimelineState {
         self.validate_and_commit(candidate)
     }
 
+    /// H-019: restaura (tira da lista de cortes) o trecho removido de indice `index`, com
+    /// desfazer. Usado ao clicar num trecho vermelho da linha do tempo.
+    pub fn restore_cut_at(&mut self, index: usize) -> Result<()> {
+        if index >= self.cut_ranges.len() {
+            return Err(LiteGifError::new(
+                "error.timeline.invalid_selection",
+                "cut range not found",
+            ));
+        }
+        let mut cut_ranges = self.cut_ranges.clone();
+        cut_ranges.remove(index);
+        let candidate = TimelineSnapshot {
+            trim_start_ms: self.trim_start_ms,
+            trim_end_ms: self.trim_end_ms,
+            cut_ranges,
+        };
+        self.validate_and_commit(candidate)
+    }
+
+    /// Indice do trecho removido que contem `source_ms`, se houver.
+    pub fn cut_index_at(&self, source_ms: u64) -> Option<usize> {
+        self.cut_ranges
+            .iter()
+            .position(|c| source_ms >= c.start_ms && source_ms < c.end_ms)
+    }
+
     /// Junta num unico passo de desfazer todas as alteracoes feitas desde `depth` (valor de
     /// [`Self::undo_depth`] antes de um arrasto). Sem isso, arrastar uma alca de corte criava um
     /// passo por quadro desenhado e "Desfazer" parecia nao fazer nada (H-019).

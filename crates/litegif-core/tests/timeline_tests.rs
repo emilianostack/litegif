@@ -214,3 +214,28 @@ fn squash_undo_since_turns_a_drag_into_a_single_undo_step() {
     tl.squash_undo_since(depth);
     assert_eq!(tl.undo_depth(), depth);
 }
+
+/// H-019: um trecho removido pode ser restaurado sozinho (e o restauro tem desfazer).
+#[test]
+fn a_single_removed_segment_can_be_restored_with_undo() {
+    let frames = sample_frames(10, 100);
+    let mut tl = TimelineState::new(&frames);
+    tl.add_cut_range(100, 200).unwrap();
+    tl.add_cut_range(500, 700).unwrap();
+    assert_eq!(tl.cut_index_at(550), Some(1));
+    assert_eq!(tl.cut_index_at(300), None);
+
+    tl.restore_cut_at(1).unwrap();
+    assert_eq!(
+        tl.cut_ranges(),
+        &[CutRange {
+            start_ms: 100,
+            end_ms: 200
+        }]
+    );
+    assert_eq!(tl.effective_duration_ms(), 900);
+    assert!(tl.restore_cut_at(5).is_err());
+
+    assert!(tl.undo());
+    assert_eq!(tl.cut_ranges().len(), 2, "desfazer traz o corte de volta");
+}

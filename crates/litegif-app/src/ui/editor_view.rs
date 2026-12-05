@@ -75,6 +75,7 @@ pub fn show_editor_view(
 
             // 2. Custom TimelineWidget (~52 px)
             show_timeline_widget(ui, state);
+            show_cut_action_bar(ui, state);
             ui.add_space(8.0);
 
             // 3. Cuts & Annotations side-by-side (or stacked on narrower widths)
@@ -101,14 +102,22 @@ fn handle_editor_shortcuts(ctx: &egui::Context, state: &mut AppState) {
     if state.confirm_discard_open || ctx.memory(|m| m.focused().is_some()) {
         return;
     }
-    let (space, delete, undo, escape) = ctx.input(|i| {
+    let (space, delete, undo, escape, mark_in, mark_out) = ctx.input(|i| {
         (
             i.key_pressed(egui::Key::Space),
             i.key_pressed(egui::Key::Delete) || i.key_pressed(egui::Key::Backspace),
             i.modifiers.command && i.key_pressed(egui::Key::Z),
             i.key_pressed(egui::Key::Escape),
+            !i.modifiers.command && i.key_pressed(egui::Key::I),
+            !i.modifiers.command && i.key_pressed(egui::Key::O),
         )
     });
+    if mark_in {
+        state.mark_cut_start_at_playhead();
+    }
+    if mark_out {
+        state.mark_cut_end_at_playhead();
+    }
     if space && state.timeline.active_frame_count() > 0 {
         state.playback.toggle_play(&state.timeline);
     }
@@ -495,6 +504,68 @@ fn show_transport_bar(ui: &mut egui::Ui, state: &mut AppState) {
     });
 }
 
+/// H-019: barra logo abaixo da linha do tempo. Sem selecao, ensina o gesto; com selecao, mostra o
+/// trecho e a acao principal (Remover) no lugar onde a pessoa esta olhando.
+fn show_cut_action_bar(ui: &mut egui::Ui, state: &mut AppState) {
+    if !state.can_edit_cuts() {
+        return;
+    }
+    ui.add_space(4.0);
+    let Some((s, e)) = state.cut_selection else {
+        ui.horizontal_wrapped(|ui| {
+            ui.small(format!(
+                "✂ {}",
+                state.catalog.t("editor.cut.selection_none")
+            ));
+        });
+        return;
+    };
+    let (lo, hi) = if s <= e { (s, e) } else { (e, s) };
+    let frame = egui::Frame::NONE
+        .fill(Color32::from_rgb(0x3B, 0x2A, 0x0A))
+        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(0xA8, 0x6C, 0x08)))
+        .corner_radius(6.0)
+        .inner_margin(egui::Margin::symmetric(10, 6));
+    frame.show(ui, |ui| {
+        ui.set_min_width(ui.available_width());
+        ui.horizontal_wrapped(|ui| {
+            let start = format_mm_ss_tenths(lo);
+            let end = format_mm_ss_tenths(hi);
+            let duration = format!("{:.1} s", (hi - lo) as f64 / 1000.0);
+            ui.label(
+                egui::RichText::new(state.catalog.tf(
+                    "editor.cut.selection_range",
+                    &[("start", &start), ("end", &end), ("duration", &duration)],
+                ))
+                .color(Color32::from_rgb(0xFD, 0xE6, 0x8A)),
+            );
+            let remove = egui::Button::new(
+                egui::RichText::new(format!(
+                    "✂ {}",
+                    state.catalog.t("editor.action.remove_segment")
+                ))
+                .color(Color32::WHITE)
+                .strong(),
+            )
+            .fill(Color32::from_rgb(0xB9, 0x1C, 0x1C));
+            if ui
+                .add_enabled(!state.is_exporting(), remove)
+                .on_hover_text("Delete")
+                .clicked()
+            {
+                let _ = state.remove_selected_cut();
+            }
+            if ui
+                .button(state.catalog.t("editor.cut.clear"))
+                .on_hover_text("Esc")
+                .clicked()
+            {
+                state.clear_cut_selection();
+            }
+        });
+    });
+}
+
 fn show_cuts_panel(ui: &mut egui::Ui, state: &mut AppState) {
     ui.group(|ui| {
         ui.set_min_width(ui.available_width());
@@ -503,64 +574,15 @@ fn show_cuts_panel(ui: &mut egui::Ui, state: &mut AppState) {
         ui.small(state.catalog.t("editor.cut.hint"));
         ui.add_space(6.0);
 
-        // Ref. B-006: disable cut buttons when `frame_count == 0`
+        // Ref. B-006: tudo desabilitado quando `frame_count == 0`
         let can_cut = state.can_edit_cuts();
         ui.add_enabled_ui(can_cut, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                if ui
-                    .button(format!("⇤ {}", state.catalog.t("editor.cut.mark_start")))
-                    .on_hover_text(state.catalog.t("editor.cut.mark_hint"))
-                    .clicked()
-                {
-                    state.mark_cut_start_at_playhead();
-                }
-                if ui
-                    .button(format!("{} ⇥", state.catalog.t("editor.cut.mark_end")))
-                    .on_hover_text(state.catalog.t("editor.cut.mark_hint"))
-                    .clicked()
-                {
-                    state.mark_cut_end_at_playhead();
-                }
-            });
-
-            let has_selection = state.cut_selection.is_some();
-            ui.horizontal_wrapped(|ui| {
-                if ui
-                    .add_enabled(
-                        has_selection,
-                        egui::Button::new(format!(
-                            "✂ {}",
-                            state.catalog.t("editor.action.remove_segment")
-                        ))
-                        .fill(if has_selection {
-                            Color32::from_rgb(0x99, 0x1B, 0x1B)
-                        } else {
-                            Color32::TRANSPARENT
-                        }),
-                    )
-                    .on_hover_text("Delete")
-                    .clicked()
-                {
-                    let _ = state.remove_selected_cut();
-                }
-                if ui
-                    .add_enabled(
-                        has_selection,
-                        egui::Button::new(state.catalog.t("editor.cut.clear")),
-                    )
-                    .on_hover_text("Esc")
-                    .clicked()
-                {
-                    state.clear_cut_selection();
-                }
-            });
-
             ui.horizontal_wrapped(|ui| {
                 let can_undo = can_cut && state.timeline.can_undo();
                 if ui
                     .add_enabled(
                         can_undo,
-                        egui::Button::new(format!("↶ {}", state.catalog.t("editor.action.undo"))),
+                        egui::Button::new(format!("⟲ {}", state.catalog.t("editor.action.undo"))),
                     )
                     .on_hover_text("Ctrl+Z")
                     .clicked()
@@ -578,28 +600,55 @@ fn show_cuts_panel(ui: &mut egui::Ui, state: &mut AppState) {
                     state.restore_original_cuts();
                 }
             });
+
+            ui.add_space(4.0);
+            let cuts: Vec<(u64, u64)> = state
+                .timeline
+                .cut_ranges()
+                .iter()
+                .map(|c| (c.start_ms, c.end_ms))
+                .collect();
+            if cuts.is_empty() {
+                ui.small(state.catalog.t("editor.cut.none_removed"));
+            } else {
+                ui.label(state.catalog.t("editor.cut.removed_list"));
+                let mut restore = None;
+                for (idx, (start, end)) in cuts.into_iter().enumerate() {
+                    ui.horizontal(|ui| {
+                        let s_lbl = format_mm_ss_tenths(start);
+                        let e_lbl = format_mm_ss_tenths(end);
+                        ui.monospace(state.catalog.tf(
+                            "editor.cut.removed_item",
+                            &[("start", &s_lbl), ("end", &e_lbl)],
+                        ));
+                        if ui
+                            .small_button(format!(
+                                "↺ {}",
+                                state.catalog.t("editor.cut.restore_one")
+                            ))
+                            .clicked()
+                        {
+                            restore = Some(idx);
+                        }
+                    });
+                }
+                if let Some(idx) = restore {
+                    state.restore_cut(idx);
+                }
+            }
         });
 
         ui.add_space(4.0);
-
-        let selection_text = if let Some((s, e)) = state.cut_selection {
-            let (lo, hi) = if s <= e { (s, e) } else { (e, s) };
-            let s_lbl = format_mm_ss_tenths(lo);
-            let e_lbl = format_mm_ss_tenths(hi);
-            state.catalog.tf(
-                "editor.cut.selection_range",
-                &[("start", &s_lbl), ("end", &e_lbl)],
-            )
-        } else {
-            state.catalog.t("editor.cut.selection_none").to_owned()
-        };
-        ui.label(selection_text);
-
         let trim_s = format_mm_ss_tenths(state.timeline.trim_start_ms());
         let trim_e = format_mm_ss_tenths(state.timeline.trim_end_ms());
         ui.small(state.catalog.tf(
             "editor.cut.trim_info",
             &[("start", &trim_s), ("end", &trim_e)],
+        ));
+        ui.add(egui::Label::new(
+            egui::RichText::new(state.catalog.t("editor.cut.mark_hint"))
+                .small()
+                .weak(),
         ));
     });
 }
@@ -609,7 +658,7 @@ fn tool_label(state: &AppState, tool: AnnotationTool) -> String {
         AnnotationTool::Select => format!("⬉ {}", state.catalog.t("editor.ann.tool.select")),
         AnnotationTool::Text => format!("T {}", state.catalog.t("editor.ann.add_text")),
         AnnotationTool::Arrow => format!("↗ {}", state.catalog.t("editor.ann.add_arrow")),
-        AnnotationTool::Rect => format!("▭ {}", state.catalog.t("editor.ann.add_rect")),
+        AnnotationTool::Rect => format!("◻ {}", state.catalog.t("editor.ann.add_rect")),
     }
 }
 
@@ -623,7 +672,7 @@ fn kind_label(state: &AppState, ann: &Annotation) -> String {
             format!("T “{text}”")
         }
         AnnotationKind::Arrow => format!("↗ {}", state.catalog.t("editor.ann.add_arrow")),
-        AnnotationKind::Rect => format!("▭ {}", state.catalog.t("editor.ann.add_rect")),
+        AnnotationKind::Rect => format!("◻ {}", state.catalog.t("editor.ann.add_rect")),
     }
 }
 
@@ -825,7 +874,7 @@ fn show_annotations_panel(ui: &mut egui::Ui, state: &mut AppState) {
                             }
                         }
                         if ui
-                            .small_button("✕")
+                            .small_button("✖")
                             .on_hover_text(state.catalog.t("editor.ann.remove"))
                             .clicked()
                         {

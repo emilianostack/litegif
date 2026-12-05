@@ -1130,11 +1130,43 @@ impl AppState {
     }
 
     /// H-019: fim do arrasto — todas as mudancas de alca viram um unico passo de desfazer.
+    /// Um clique (sem arrastar) sobre um trecho removido (vermelho) o restaura; ao terminar de
+    /// selecionar, a pre-visualizacao vai para o inicio do trecho, mostrando o que sera removido.
     pub fn finish_timeline_drag(&mut self) {
         if let Some(depth) = self.timeline_interaction.undo_depth_at_press.take() {
             self.timeline.squash_undo_since(depth);
         }
+        match self.timeline_interaction.drag {
+            TimelineDragKind::PendingSelect { anchor_ms } => {
+                if let Some(index) = self.timeline.cut_index_at(anchor_ms) {
+                    self.restore_cut(index);
+                }
+            }
+            TimelineDragKind::SelectingRange { .. } => {
+                if let Some((s, e)) = self.cut_selection {
+                    if s == e {
+                        self.cut_selection = None;
+                    } else {
+                        self.playback.seek_source_ms(&self.timeline, s.min(e));
+                    }
+                }
+            }
+            _ => {}
+        }
         self.timeline_interaction.end_pointer_up();
+    }
+
+    /// H-019: devolve ao GIF o trecho removido de indice `index` (com desfazer).
+    pub fn restore_cut(&mut self, index: usize) {
+        if !self.can_edit_cuts() {
+            return;
+        }
+        if self.timeline.restore_cut_at(index).is_ok() {
+            self.clear_error();
+            self.playback.clamp_to_timeline(&self.timeline);
+            self.invalidate_generated_gif();
+            self.status = StatusMessage::simple("editor.cut.restored_status");
+        }
     }
 
     /// H-019: aparar arrastando a alca. Posicoes invalidas (alca passando da outra, tudo cortado)
@@ -1180,6 +1212,13 @@ impl AppState {
             Ok(()) => {
                 self.cut_selection = None;
                 self.clear_error();
+                self.status = StatusMessage::with_params(
+                    "editor.cut.removed_status",
+                    vec![(
+                        "duration",
+                        format!("{:.1} s", start_ms.abs_diff(end_ms) as f64 / 1000.0),
+                    )],
+                );
                 self.playback.clamp_to_timeline(&self.timeline);
                 if self.timeline.cut_ranges() != prev_cuts.as_slice() {
                     self.invalidate_generated_gif();
