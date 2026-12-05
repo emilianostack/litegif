@@ -1842,7 +1842,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "litegif-app"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "eframe",
  "egui",
@@ -1857,7 +1857,7 @@ dependencies = [
 
 [[package]]
 name = "litegif-core"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "ab_glyph",
  "color_quant",
@@ -1871,7 +1871,7 @@ dependencies = [
 
 [[package]]
 name = "litegif-platform"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "image",
  "litegif-core",
