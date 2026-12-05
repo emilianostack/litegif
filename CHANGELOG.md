@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+- The recording frame now also shows up on macOS (borderless windows excluded from screen captures) and on Linux X11; Wayland does not allow apps to place such windows (H-021).
+
+### Fixed
+- The installation-guide packaging test expects the new "Português (Brasil)" heading.
+
 ## [0.4.1] - 2026-12-05
 
 ### Added

@@ -13,7 +13,7 @@ Aplicativo desktop nativo em **Rust**, ultraleve, gratuito e **100% offline** pa
 - **Captura flexivel**: regiao recortada, janela especifica ou tela inteira (multi-monitor e HiDPI).
 - **Edicao rapida e nao destrutiva**: apare inicio e fim com as alcas verdes, arraste na linha do tempo para remover um trecho do meio e clique num trecho removido para devolve-lo; Desfazer e Restaurar original.
 - **Anotacoes integradas**: texto com contorno legivel, seta e retangulo em 6 cores desenhados direto na imagem, visiveis em intervalo especifico ou no GIF inteiro.
-- **Moldura de gravacao**: uma moldura "● REC" mostra na tela a area sendo gravada, sem aparecer no GIF (Windows).
+- **Moldura de gravacao**: uma moldura "● REC" mostra na tela a area sendo gravada, sem aparecer no GIF (Windows, macOS e Linux X11).
 - **GIFs realmente leves**: perfis **Leve**, **Equilibrado** e **Alta** com quantizacao adaptativa, deduplicacao temporal e estimativa de tamanho.
 - **Salvar e Copiar arquivo GIF**: salva em disco ou copia o arquivo `.gif` direto para a area de transferencia do sistema (`Ctrl+V` / `Cmd+V`).
 - **Bilingue em tempo real**: Portugues (Brasil) e English embutidos no binario unico.

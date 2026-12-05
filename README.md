@@ -16,7 +16,7 @@ A native, ultra-light, free and **100% offline** desktop app written in **Rust**
 - **Truly light GIFs**: **Light**, **Balanced** and **High** profiles with adaptive quantization, temporal deduplication and a size estimate before exporting.
 - **Save or copy the GIF file**: save to disk or put the `.gif` file straight on the system clipboard (`Ctrl+V` / `Cmd+V`).
 - **Global shortcuts and background mode**: `Alt+Shift+1/2/3` (macOS `⌃⇧1/2/3`) record an area, a window or the full screen while LiteGif is minimized; press again to stop and open the editor ([docs/atalhos.md](docs/atalhos.md)).
-- **Recording frame**: a "● REC" frame marks the area being recorded on screen and never shows up in the GIF (Windows).
+- **Recording frame**: a "● REC" frame marks the area being recorded on screen and never shows up in the GIF (Windows, macOS and Linux X11).
 - **AI integration (MCP)**: `litegif mcp` exposes tools so Claude Desktop, Claude Code and other MCP clients can list windows, see the screen, record and export GIFs ([docs/mcp.md](docs/mcp.md)).
 - **Bilingual at runtime**: English and Portuguese (Brazil) built into a single binary.
 - **Installed or portable**: native installers (`.exe`, `.deb`, `.rpm`, `.dmg`) and portable packages (`.zip`, `.AppImage`, `.tar.gz`) where `portable.marker` keeps settings in `./data/config.json`.
