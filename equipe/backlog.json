@@ -2391,7 +2391,7 @@
         "H-014",
         "H-017"
       ],
-      "status": "em_dev",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
@@ -2445,6 +2445,27 @@
           "para": "em_dev",
           "agente": "Desenvolvedor",
           "nota": ""
+        },
+        {
+          "quando": "2026-12-05 13:17",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": "CI 47540076930 verde"
+        },
+        {
+          "quando": "2026-12-05 13:17",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 13:17",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "tela 32 quadros/3,7 s; janela 34/3,7 s"
         }
       ]
     }
