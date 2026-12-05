@@ -30,6 +30,8 @@ pub struct CliOptions {
     pub mcp: bool,
     /// `--background`: inicia minimizado, com os atalhos globais ativos (H-018).
     pub background: bool,
+    /// `--mcp-config`: imprime a configuracao pronta do Claude Desktop/Claude Code (H-022).
+    pub mcp_config: bool,
 }
 
 impl CliOptions {
@@ -46,6 +48,7 @@ impl CliOptions {
                 "--version" | "-V" => opts.version = true,
                 "mcp" | "--mcp" => opts.mcp = true,
                 "--background" => opts.background = true,
+                "--mcp-config" => opts.mcp_config = true,
                 _ => {}
             }
         }
@@ -77,6 +80,20 @@ pub fn run_from_env() -> ExitCode {
         ensure_console_for_cli();
         println!("LiteGif {}", litegif_core::VERSION);
         return ExitCode::SUCCESS;
+    }
+
+    if cli.mcp_config {
+        ensure_console_for_cli();
+        match env::current_exe() {
+            Ok(exe) => {
+                print!("{}", mcp::client_config_text(&exe));
+                return ExitCode::SUCCESS;
+            }
+            Err(err) => {
+                eprintln!("LiteGif: could not resolve the executable path: {err}");
+                return ExitCode::FAILURE;
+            }
+        }
     }
 
     if cli.mcp {
@@ -180,6 +197,10 @@ mod tests {
         let bg = CliOptions::from_args(["--background"]);
         assert!(bg.background);
         assert!(!bg.mcp);
+
+        let cfg = CliOptions::from_args(["--mcp-config"]);
+        assert!(cfg.mcp_config);
+        assert!(!cfg.mcp);
     }
 
     #[test]

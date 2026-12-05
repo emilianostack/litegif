@@ -135,5 +135,11 @@
   "editor.cut.restore_hint": "Trecho removido — clique para restaurar",
   "editor.cut.removed_status": "Trecho de {duration} removido. Ctrl+Z desfaz.",
   "editor.cut.restored_status": "Trecho restaurado.",
-  "editor.cut.none_removed": "Nenhum trecho removido."
+  "editor.cut.none_removed": "Nenhum trecho removido.",
+  "mcp.panel.title": "Usar com IA (MCP)",
+  "mcp.panel.hint": "Copie a configuração com o caminho deste LiteGif e cole no Claude Desktop (Configurações › Desenvolvedor › Editar configuração) ou rode o comando no terminal do Claude Code.",
+  "mcp.copy_desktop": "Copiar configuração do Claude Desktop",
+  "mcp.copy_code": "Copiar comando do Claude Code",
+  "mcp.copied": "Configuração do MCP copiada. Cole no seu cliente de IA.",
+  "mcp.panel.cli": "No terminal: litegif --mcp-config mostra as duas configurações."
 }

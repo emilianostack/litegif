@@ -135,5 +135,11 @@
   "editor.cut.restore_hint": "Removed segment — click to restore",
   "editor.cut.removed_status": "Removed {duration}. Ctrl+Z undoes.",
   "editor.cut.restored_status": "Segment restored.",
-  "editor.cut.none_removed": "No segments removed."
+  "editor.cut.none_removed": "No segments removed.",
+  "mcp.panel.title": "Use with AI (MCP)",
+  "mcp.panel.hint": "Copy the configuration with this LiteGif's path and paste it into Claude Desktop (Settings › Developer › Edit config) or run the command in Claude Code's terminal.",
+  "mcp.copy_desktop": "Copy Claude Desktop config",
+  "mcp.copy_code": "Copy Claude Code command",
+  "mcp.copied": "MCP configuration copied. Paste it into your AI client.",
+  "mcp.panel.cli": "In a terminal: litegif --mcp-config prints both configurations."
 }

@@ -2778,6 +2778,94 @@
           "nota": "sem teste visual em Mac/Linux"
         }
       ]
+    },
+    {
+      "id": "H-022",
+      "tipo": "historia",
+      "titulo": "Configuracao do MCP sem placeholder de usuario",
+      "como": "pessoa que conecta o LiteGif ao Claude",
+      "quero": "copiar a configuracao do MCP ja com o caminho certo",
+      "para": "nao precisar editar o nome de usuario no caminho do Windows",
+      "criterios": [
+        "Dado o LiteGif aberto, quando uso 'Usar com IA (MCP)' > Copiar, entao a configuracao do Claude Desktop (JSON) ou o comando do Claude Code vem com o caminho real deste executavel (instalado ou portatil)",
+        "Dado o terminal, quando rodo 'litegif --mcp-config', entao as duas configuracoes sao impressas com o caminho real",
+        "Dado o site, o manual e docs/mcp.md, entao nenhum exemplo usa placeholder de usuario (Windows usa $env:LOCALAPPDATA ou o botao do app)"
+      ],
+      "requisitos": [
+        "RF-07"
+      ],
+      "prioridade": "media",
+      "estimativa": "P",
+      "depende_de": [
+        "H-016"
+      ],
+      "status": "pronta",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "mcp::claude_desktop_config/claude_code_command/client_config_text + --mcp-config + teste",
+          "feita": true
+        },
+        {
+          "id": "T2",
+          "descricao": "Painel 'Usar com IA (MCP)' na tela de captura (+6 chaves PT/EN)",
+          "feita": true
+        },
+        {
+          "id": "T3",
+          "descricao": "Site, manual, docs/mcp.md, README e CHANGELOG sem placeholder",
+          "feita": true
+        },
+        {
+          "id": "T4",
+          "descricao": "Teste B-012 deixou de depender de 45 ms fixos (intermitente)",
+          "feita": true
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-05 19:00",
+          "de": "",
+          "para": "definida",
+          "agente": "Analista de Produto",
+          "nota": "Pedido da pessoa: placeholder de usuario na parte do MCP"
+        },
+        {
+          "quando": "2026-12-05 16:41",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 16:41",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 17:09",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": "CI 47562316778 verde"
+        },
+        {
+          "quando": "2026-12-05 17:09",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 17:09",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": ""
+        }
+      ]
     }
   ]
 }

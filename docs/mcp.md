@@ -18,26 +18,54 @@ stdio.
 | Linux (AppImage) | the path of the `.AppImage` (it accepts `mcp` as an argument) |
 | macOS | `/Applications/LiteGif.app/Contents/MacOS/litegif` |
 
-### Claude Desktop
-Open **Settings > Developer > Edit config** (the `claude_desktop_config.json` file) and add:
+### Ready-made config (no path to edit)
+In LiteGif, on the capture screen, open **Use with AI (MCP)** and click **Copy Claude Desktop
+config** or **Copy Claude Code command**: the path of *this* LiteGif (installed or portable) is
+already filled in. From a terminal, `litegif --mcp-config` prints both, e.g. on Windows (PowerShell):
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" --mcp-config
+```
+
+**Why not `%USERPROFILE%` / `%LOCALAPPDATA%` in the JSON?** Claude Desktop does not expand
+environment variables in `claude_desktop_config.json`; the server would receive the literal text.
+Letting `cmd` expand it works **only if your Windows user name has no spaces** (tested: with
+"Ana Maria" the path breaks, and quoting it does not survive Claude Desktop's launcher):
 
 ```json
 {
   "mcpServers": {
     "litegif": {
-      "command": "C:\\Users\\YOU\\AppData\\Local\\Programs\\LiteGif\\litegif.exe",
+      "command": "cmd",
+      "args": ["/c", "%LOCALAPPDATA%\\Programs\\LiteGif\\litegif.exe", "mcp"]
+    }
+  }
+}
+```
+
+In a terminal the shell expands the variable before running the command, so the Claude Code
+command below works for every user name.
+
+### Claude Desktop
+Open **Settings > Developer > Edit config** (the `claude_desktop_config.json` file), paste the
+copied config — or, on macOS/Linux, add:
+
+```json
+{
+  "mcpServers": {
+    "litegif": {
+      "command": "/Applications/LiteGif.app/Contents/MacOS/litegif",
       "args": ["mcp"]
     }
   }
 }
 ```
 
-On Linux use `"command": "/usr/bin/litegif"` and on macOS
-`"command": "/Applications/LiteGif.app/Contents/MacOS/litegif"`. Restart Claude Desktop.
+On Linux use `"command": "/usr/bin/litegif"`. Restart Claude Desktop.
 
 ### Claude Code
 ```sh
-claude mcp add litegif -- "C:\Users\YOU\AppData\Local\Programs\LiteGif\litegif.exe" mcp   # Windows
+claude mcp add litegif -- "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" mcp   # Windows (PowerShell)
 claude mcp add litegif -- /usr/bin/litegif mcp                                  # Linux
 claude mcp add litegif -- /Applications/LiteGif.app/Contents/MacOS/litegif mcp  # macOS
 claude mcp list                                                                 # check it
@@ -91,27 +119,55 @@ Tudo roda localmente e offline: o servidor so conversa com o cliente que o inici
 | Linux (AppImage) | caminho do `.AppImage` (ele aceita `mcp` como argumento) |
 | macOS | `/Applications/LiteGif.app/Contents/MacOS/litegif` |
 
-### Claude Desktop
-Abra **Configuracoes > Desenvolvedor > Editar configuracao** (arquivo
-`claude_desktop_config.json`) e adicione:
+### Configuracao pronta (sem caminho para editar)
+No LiteGif, na tela de captura, abra **Usar com IA (MCP)** e clique em **Copiar configuracao do
+Claude Desktop** ou **Copiar comando do Claude Code**: o caminho *deste* LiteGif (instalado ou
+portatil) ja vem preenchido. No terminal, `litegif --mcp-config` mostra os dois; no Windows
+(PowerShell):
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" --mcp-config
+```
+
+**Por que nao `%USERPROFILE%` / `%LOCALAPPDATA%` no JSON?** O Claude Desktop nao troca variaveis
+de ambiente no `claude_desktop_config.json`; o servidor receberia o texto literal. Deixar o `cmd`
+trocar funciona **so se o seu nome de usuario do Windows nao tiver espaco** (testado: com
+"Ana Maria" o caminho quebra, e aspas nao passam pelo inicializador do Claude Desktop):
 
 ```json
 {
   "mcpServers": {
     "litegif": {
-      "command": "C:\\Users\\VOCE\\AppData\\Local\\Programs\\LiteGif\\litegif.exe",
+      "command": "cmd",
+      "args": ["/c", "%LOCALAPPDATA%\\Programs\\LiteGif\\litegif.exe", "mcp"]
+    }
+  }
+}
+```
+
+No terminal quem troca a variavel e o proprio shell, antes de rodar o comando, entao o comando do
+Claude Code abaixo funciona para qualquer nome de usuario.
+
+### Claude Desktop
+Abra **Configuracoes > Desenvolvedor > Editar configuracao** (arquivo
+`claude_desktop_config.json`), cole a configuracao copiada — ou, no macOS/Linux, adicione:
+
+```json
+{
+  "mcpServers": {
+    "litegif": {
+      "command": "/Applications/LiteGif.app/Contents/MacOS/litegif",
       "args": ["mcp"]
     }
   }
 }
 ```
 
-No Linux use `"command": "/usr/bin/litegif"` e no macOS
-`"command": "/Applications/LiteGif.app/Contents/MacOS/litegif"`. Reinicie o Claude Desktop.
+No Linux use `"command": "/usr/bin/litegif"`. Reinicie o Claude Desktop.
 
 ### Claude Code
 ```sh
-claude mcp add litegif -- "C:\Users\VOCE\AppData\Local\Programs\LiteGif\litegif.exe" mcp
+claude mcp add litegif -- "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" mcp   # Windows (PowerShell)
 claude mcp add litegif -- /usr/bin/litegif mcp                                  # Linux
 claude mcp add litegif -- /Applications/LiteGif.app/Contents/MacOS/litegif mcp  # macOS
 ```

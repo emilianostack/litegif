@@ -809,6 +809,39 @@ fn tool_definitions() -> Value {
     ])
 }
 
+/// H-022: trecho pronto do `claude_desktop_config.json` com o caminho real do executavel
+/// (barras invertidas escapadas pelo `serde_json`), sem placeholder de usuario.
+pub fn claude_desktop_config(exe: &std::path::Path) -> String {
+    let config = json!({
+        "mcpServers": {
+            "litegif": {
+                "command": exe.to_string_lossy(),
+                "args": ["mcp"]
+            }
+        }
+    });
+    serde_json::to_string_pretty(&config).unwrap_or_default()
+}
+
+/// H-022: comando pronto do Claude Code com o caminho real do executavel entre aspas.
+pub fn claude_code_command(exe: &std::path::Path) -> String {
+    format!("claude mcp add litegif -- \"{}\" mcp", exe.display())
+}
+
+/// H-022: texto de `litegif --mcp-config` (as duas configuracoes, com o caminho deste executavel).
+pub fn client_config_text(exe: &std::path::Path) -> String {
+    format!(
+        "Claude Desktop (claude_desktop_config.json):
+{}
+
+Claude Code:
+{}
+",
+        claude_desktop_config(exe),
+        claude_code_command(exe)
+    )
+}
+
 /// Ponto de entrada de `litegif mcp`: serve stdin/stdout ate o cliente fechar o stdin.
 pub fn run_stdio() -> std::process::ExitCode {
     litegif_platform::enable_dpi_awareness();

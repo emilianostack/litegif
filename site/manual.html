@@ -327,6 +327,7 @@
           <tr><td><code>litegif --check [--portable]</code></td><td><span class="pt">Verificação sem janela (traduções, configurações, fontes e gerador de GIF). Imprime <code>LiteGif 0.4.1 check OK</code>.</span><span class="en">Headless self-check (translations, settings, fonts and GIF encoder). Prints <code>LiteGif 0.4.1 check OK</code>.</span></td></tr>
           <tr><td><code>litegif --version</code></td><td><span class="pt">Mostra a versão (<code>-V</code> também funciona).</span><span class="en">Prints the version (<code>-V</code> also works).</span></td></tr>
           <tr><td><code>litegif mcp</code></td><td><span class="pt">Inicia o servidor MCP via stdio para assistentes de IA (veja a <a href="#ia">seção 8</a>).</span><span class="en">Starts the MCP server over stdio for AI assistants (see <a href="#ia">section 8</a>).</span></td></tr>
+          <tr><td><code>litegif --mcp-config</code></td><td><span class="pt">Mostra a configuração pronta do Claude Desktop e o comando do Claude Code, com o caminho deste LiteGif.</span><span class="en">Prints the ready-made Claude Desktop config and Claude Code command, with this LiteGif's path.</span></td></tr>
         </tbody>
       </table></div>
       <div class="pt"><h3>Exemplos</h3></div>
@@ -363,14 +364,21 @@ printf '[Desktop Entry]\nType=Application\nName=LiteGif\nExec=litegif --backgrou
       <h3>Claude Desktop</h3>
       <div class="pt"><p>Configurações › Desenvolvedor › Editar configuração (<code>claude_desktop_config.json</code>). Adicione e reinicie o app:</p></div>
       <div class="en"><p>Settings › Developer › Edit config (<code>claude_desktop_config.json</code>). Add this and restart the app:</p></div>
-      <div class="copyable" data-only="windows"><pre><code>{
+      <div data-only="windows">
+        <div class="pt"><p>O jeito mais fácil: no LiteGif, na tela de captura, abra <strong>Usar com IA (MCP)</strong> e clique em <strong>Copiar configuração do Claude Desktop</strong>. O caminho do seu LiteGif (instalado ou portátil) já vem preenchido; é só colar no arquivo. Ou gere a configuração no PowerShell:</p></div>
+        <div class="en"><p>The easiest way: in LiteGif, on the capture screen, open <strong>Use with AI (MCP)</strong> and click <strong>Copy Claude Desktop config</strong>. Your LiteGif path (installed or portable) is already filled in; just paste it into the file. Or generate the config in PowerShell:</p></div>
+        <div class="copyable"><pre><code>&amp; "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" --mcp-config</code></pre></div>
+        <div class="pt"><p>Alternativa sem copiar nada (só com o instalador e se o seu nome de usuário do Windows <strong>não tiver espaço</strong>): o Claude Desktop não troca variáveis como <code>%LOCALAPPDATA%</code> no arquivo, então quem faz isso é o <code>cmd</code>. Com espaço no nome (ex.: “Ana Maria”) o caminho quebra — use o botão acima.</p></div>
+        <div class="en"><p>Alternative without copying anything (installer only, and only if your Windows user name <strong>has no spaces</strong>): Claude Desktop does not expand variables such as <code>%LOCALAPPDATA%</code> in the file, so <code>cmd</code> does it. With a space in the name (e.g. “Ana Maria”) the path breaks — use the button above.</p></div>
+        <div class="copyable"><pre><code>{
   "mcpServers": {
     "litegif": {
-      "command": "C:\\Users\\VOCE\\AppData\\Local\\Programs\\LiteGif\\litegif.exe",
-      "args": ["mcp"]
+      "command": "cmd",
+      "args": ["/c", "%LOCALAPPDATA%\\Programs\\LiteGif\\litegif.exe", "mcp"]
     }
   }
 }</code></pre></div>
+      </div>
       <div class="copyable" data-only="macos"><pre><code>{
   "mcpServers": {
     "litegif": {
@@ -389,13 +397,13 @@ printf '[Desktop Entry]\nType=Application\nName=LiteGif\nExec=litegif --backgrou
 }</code></pre></div>
 
       <h3>Claude Code</h3>
-      <div class="copyable" data-only="windows"><pre><code>claude mcp add litegif -- "C:\Users\VOCE\AppData\Local\Programs\LiteGif\litegif.exe" mcp
+      <div class="copyable" data-only="windows"><pre><code>claude mcp add litegif -- "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" mcp
 claude mcp list</code></pre></div>
       <div class="copyable" data-only="macos"><pre><code>claude mcp add litegif -- /Applications/LiteGif.app/Contents/MacOS/litegif mcp
 claude mcp list</code></pre></div>
       <div class="copyable" data-only="linux"><pre><code>claude mcp add litegif -- /usr/bin/litegif mcp
 claude mcp list</code></pre></div>
-      <p class="muted" data-only="windows"><span class="pt">Troque <code>VOCE</code> pelo seu usuário. Portátil: use o caminho do <code>litegif.exe</code> extraído.</span><span class="en">Replace <code>VOCE</code> with your user name. Portable: use the path of the extracted <code>litegif.exe</code>.</span></p>
+      <p class="muted" data-only="windows"><span class="pt">Comando para o PowerShell (no Prompt de Comando use <code>%LOCALAPPDATA%</code>). Na versão portátil, use o botão <strong>Copiar comando do Claude Code</strong> do app, que já traz o caminho certo.</span><span class="en">Command for PowerShell (in Command Prompt use <code>%LOCALAPPDATA%</code>). For the portable edition, use the app's <strong>Copy Claude Code command</strong> button, which already has the right path.</span></p>
       <p class="muted" data-only="macos"><span class="pt">O app que inicia o servidor (Claude Desktop ou o Terminal) precisa da permissão <strong>Gravação de Tela</strong>.</span><span class="en">The app that launches the server (Claude Desktop or Terminal) needs the <strong>Screen Recording</strong> permission.</span></p>
       <p class="muted" data-only="linux"><span class="pt">AppImage: use o caminho do <code>.AppImage</code>. No Wayland o portal do sistema pode pedir confirmação.</span><span class="en">AppImage: use the path of the <code>.AppImage</code>. On Wayland the desktop portal may ask for confirmation.</span></p>
 

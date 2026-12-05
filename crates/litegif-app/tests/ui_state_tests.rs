@@ -544,7 +544,16 @@ fn b012_export_worker_save_copy_and_size_invalidation_on_effective_edits_only() 
     // Record end-to-end via RecordingController -> stop -> EditorView
     state.set_capture_mode(CaptureModeChoice::Window);
     state.start_recording().expect("start recording");
-    std::thread::sleep(Duration::from_millis(45));
+    // Espera o primeiro quadro (com a maquina carregada 45 ms fixos as vezes nao bastavam).
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    while std::time::Instant::now() < deadline
+        && !matches!(
+            state.recording_controller.state(),
+            litegif_platform::RecordingState::Recording { frames_captured, .. } if frames_captured >= 1
+        )
+    {
+        std::thread::sleep(Duration::from_millis(10));
+    }
     state.stop_recording().expect("stop recording");
     assert_eq!(state.screen, ScreenMode::Editor);
     assert!(state.session_frame_count() >= 1);

@@ -578,3 +578,30 @@ fn binary_speaks_mcp_over_stdio_without_extra_stdout_output() {
     assert_eq!(replies[1]["result"]["tools"].as_array().unwrap().len(), 7);
     assert_eq!(replies[2]["id"], 3);
 }
+
+/// H-022: configuracao pronta com o caminho real (sem placeholder), JSON valido e escapado.
+#[test]
+fn client_config_uses_the_real_executable_path() {
+    let exe =
+        std::path::Path::new(r"C:\Users\Ana Maria\AppData\Local\Programs\LiteGif\litegif.exe");
+    let desktop = litegif_app::mcp::claude_desktop_config(exe);
+    let parsed: serde_json::Value = serde_json::from_str(&desktop).expect("valid JSON");
+    assert_eq!(
+        parsed["mcpServers"]["litegif"]["command"],
+        r"C:\Users\Ana Maria\AppData\Local\Programs\LiteGif\litegif.exe"
+    );
+    assert_eq!(parsed["mcpServers"]["litegif"]["args"][0], "mcp");
+    assert!(
+        desktop.contains(r"C:\\Users\\Ana Maria"),
+        "barras escapadas no JSON"
+    );
+
+    let code = litegif_app::mcp::claude_code_command(exe);
+    assert_eq!(
+        code,
+        r#"claude mcp add litegif -- "C:\Users\Ana Maria\AppData\Local\Programs\LiteGif\litegif.exe" mcp"#
+    );
+    let all = litegif_app::mcp::client_config_text(exe);
+    assert!(all.contains("Claude Desktop") && all.contains("claude mcp add"));
+    assert!(!all.contains("VOCE") && !all.contains("YOU"));
+}
