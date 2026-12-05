@@ -73,14 +73,14 @@ Artifacts are written to `dist/release/`. On GitHub Actions, `.github/workflows/
 
 ## Documentation
 
-Project documents are written in Portuguese (Brazil); the user-facing guides are bilingual.
+User-facing guides are bilingual (English first, then Portuguese); project documents are in English.
 
 - [User manual (website, EN/PT-BR)](https://emilianostack.github.io/litegif/manual.html)
 - [Installation (EN/PT-BR)](docs/instalacao.md)
 - [Global shortcuts and background mode (EN/PT-BR)](docs/atalhos.md)
 - [MCP server for AI assistants (EN/PT-BR)](docs/mcp.md)
-- [Product vision](docs/visao.md) · [Requirements](docs/requisitos.md) · [Architecture](docs/arquitetura.md) (PT-BR)
-- [Architecture decision records](docs/decisoes/README.md) (PT-BR)
+- [Product vision](docs/visao.md) · [Requirements](docs/requisitos.md) · [Architecture](docs/arquitetura.md)
+- [Architecture decision records (ADRs)](docs/decisoes/README.md) · [Website and free domain](docs/site.md)
 
 ## License
 
