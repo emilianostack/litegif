@@ -8,7 +8,9 @@ pub mod timeline_widget;
 use egui::{Color32, Pos2, Rect, Stroke};
 use litegif_core::models::Language;
 
-use crate::state::{AppState, ScreenMode};
+use litegif_platform::{RecordingFrame, RecordingState};
+
+use crate::state::{format_mm_ss, AppState, CaptureModeChoice, ScreenMode};
 use crate::ui::background::BackgroundRuntime;
 use crate::ui::capture_view::show_capture_view;
 use crate::ui::editor_view::{show_editor_view, EditorUiCache};
@@ -24,6 +26,8 @@ pub struct LiteGifApp {
     last_title_lang: Option<Language>,
     /// H-018: atalhos globais, bandeja e segundo plano (ausente nos testes sem janela).
     background: Option<BackgroundRuntime>,
+    /// H-020: moldura nativa em volta da area durante a gravacao (ausente nos testes sem janela).
+    recording_frame: Option<RecordingFrame>,
 }
 
 impl LiteGifApp {
@@ -33,6 +37,45 @@ impl LiteGifApp {
             editor_cache: EditorUiCache::default(),
             last_title_lang: None,
             background: None,
+            recording_frame: None,
+        }
+    }
+
+    /// H-020: liga a moldura que destaca a area gravada (Windows; nos demais nao faz nada).
+    pub fn with_recording_frame(mut self) -> Self {
+        self.recording_frame = Some(RecordingFrame::new());
+        self
+    }
+
+    /// H-020: mostra a moldura durante a contagem e a gravacao de uma area; esconde no resto.
+    fn update_recording_frame(&mut self) {
+        let Some(frame) = &mut self.recording_frame else {
+            return;
+        };
+        let snap = self.state.recording_controller.snapshot();
+        let area = snap.target_rect.or(self.state.selected_area);
+        let label = match (self.state.capture_mode, snap.state, area) {
+            (CaptureModeChoice::Area, RecordingState::Countdown { remaining_secs }, Some(_)) => {
+                Some(format!("●  {remaining_secs}…"))
+            }
+            (CaptureModeChoice::Area, RecordingState::Recording { elapsed_ms, .. }, Some(_)) => {
+                Some(format!("●  REC  {}", format_mm_ss(elapsed_ms)))
+            }
+            _ => None,
+        };
+        match (label, area) {
+            (Some(text), Some(rect)) => {
+                let desktop_top = self
+                    .state
+                    .monitors
+                    .iter()
+                    .map(|m| m.rect.y)
+                    .min()
+                    .unwrap_or(rect.y - 1000);
+                frame.set_label(&text);
+                frame.show(rect, desktop_top);
+            }
+            _ => frame.hide(),
         }
     }
 
@@ -53,6 +96,7 @@ impl LiteGifApp {
         if let Some(background) = &mut self.background {
             background.frame(ctx, &mut self.state);
         }
+        self.update_recording_frame();
 
         // Area selection overlay owns the whole (temporarily fullscreen) main window.
         if crate::ui::area_overlay::show_area_overlay(ctx, &mut self.state) {
@@ -150,6 +194,9 @@ impl eframe::App for LiteGifApp {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        if let Some(frame) = &mut self.recording_frame {
+            frame.hide();
+        }
         self.editor_cache.clear();
         self.state.shutdown_cleanup();
     }
