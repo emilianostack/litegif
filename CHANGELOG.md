@@ -5,6 +5,7 @@
 ### Adicionado
 - Servidor MCP embutido (`litegif mcp`) para assistentes de IA como Claude Desktop e Claude Code: listar monitores e janelas, capturar a tela, gravar e exportar GIFs com cortes e anotacoes ou copia-los para a area de transferencia, tudo local e offline (H-016).
 - Site estatico bilingue do LiteGif publicado pelo GitHub Pages.
+- Atalhos globais para gravar com o LiteGif em segundo plano: `Alt+Shift+1` (area), `Alt+Shift+2` (janela em primeiro plano) e `Alt+Shift+3` (tela inteira) no Windows e Linux X11, `⌃⇧1/2/3` no macOS; aperte de novo para parar e abrir o editor. Fechar a janela pode manter o LiteGif minimizado, com icone na bandeja / barra de menus (Windows/macOS) e a opcao `--background` (H-018).
 
 ### Alterado
 - Gravacao cerca de 2x mais fluida: os quadros sao gravados em disco em paralelo a captura, com compressao rapida (1080p de ~5 para ~10 quadros por segundo no notebook de referencia) (H-017).

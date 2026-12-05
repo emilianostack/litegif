@@ -1,17 +1,22 @@
+pub mod hotkeys;
 pub mod mcp;
 pub mod state;
+pub mod tray;
 pub mod ui;
 
 use std::env;
 use std::process::ExitCode;
-use std::sync::Arc;
+use std::sync::{mpsc, Arc};
 
 use litegif_core::errors::Result;
 use litegif_core::i18n::I18nService;
 use litegif_core::settings::SettingsStore;
 use litegif_platform::{detect_system_language, enable_dpi_awareness, ensure_console_for_cli};
 
+use crate::hotkeys::GlobalHotkeys;
 use crate::state::AppState;
+use crate::tray::Tray;
+use crate::ui::background::BackgroundRuntime;
 use crate::ui::LiteGifApp;
 
 const EMBEDDED_APP_ICON_PNG: &[u8] = include_bytes!("../../../packaging/assets/litegif.png");
@@ -23,6 +28,8 @@ pub struct CliOptions {
     pub version: bool,
     /// `litegif mcp`: servidor MCP via stdio (H-016).
     pub mcp: bool,
+    /// `--background`: inicia minimizado, com os atalhos globais ativos (H-018).
+    pub background: bool,
 }
 
 impl CliOptions {
@@ -38,6 +45,7 @@ impl CliOptions {
                 "--portable" => opts.portable = true,
                 "--version" | "-V" => opts.version = true,
                 "mcp" | "--mcp" => opts.mcp = true,
+                "--background" => opts.background = true,
                 _ => {}
             }
         }
@@ -127,8 +135,21 @@ pub fn run_from_env() -> ExitCode {
         ..eframe::NativeOptions::default()
     };
 
-    let app = LiteGifApp::new(state);
-    if let Err(err) = eframe::run_native("LiteGif", options, Box::new(|_cc| Ok(Box::new(app)))) {
+    let start_minimized = cli.background;
+    let creator = move |cc: &eframe::CreationContext<'_>| -> std::result::Result<
+        Box<dyn eframe::App>,
+        Box<dyn std::error::Error + Send + Sync>,
+    > {
+        // Atalhos e bandeja precisam ser criados na thread do event loop (Windows/macOS).
+        let (sender, events) = mpsc::channel();
+        let hotkeys = GlobalHotkeys::new(sender.clone(), cc.egui_ctx.clone());
+        let tray = Tray::new(&state.catalog, sender, cc.egui_ctx.clone());
+        let runtime = BackgroundRuntime::new(events)
+            .with_services(Some(hotkeys), tray)
+            .start_minimized(start_minimized);
+        Ok(Box::new(LiteGifApp::new(state).with_background(runtime)))
+    };
+    if let Err(err) = eframe::run_native("LiteGif", options, Box::new(creator)) {
         ensure_console_for_cli();
         eprintln!("LiteGif UI error: {err}");
         return ExitCode::FAILURE;
@@ -150,6 +171,11 @@ mod tests {
 
         let ver = CliOptions::from_args(["-V"]);
         assert!(ver.version);
+        assert!(!ver.background);
+
+        let bg = CliOptions::from_args(["--background"]);
+        assert!(bg.background);
+        assert!(!bg.mcp);
     }
 
     #[test]

@@ -28,6 +28,8 @@ eframe = { version = "0.31", default-features = false, features = ["glow", "defa
 egui = "0.31"
 rfd = "0.15"
 xcap = "0.0.14"
+global-hotkey = "=0.9.0"
+tray-icon = { version = "=0.26.1", default-features = false }
 windows-sys = { version = "0.59", features = [
     "Win32_Foundation",
     "Win32_Globalization",

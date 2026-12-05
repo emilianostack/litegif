@@ -722,3 +722,201 @@ fn area_overlay_in_main_window_captures_backdrop_selects_and_releases_resources(
     assert!(app.state.area_overlay.backdrop.is_none());
     assert_eq!(app.state.selected_area.map(|r| r.width), Some(500));
 }
+
+// -----------------------------------------------------------------------------
+// H-018: atalhos globais (eventos injetados no canal, sem registro real no sistema)
+// -----------------------------------------------------------------------------
+
+use litegif_app::hotkeys::{BackgroundEvent, HotkeyAction};
+use litegif_app::ui::background::{BackgroundRuntime, MINIMIZE_SETTLE};
+use litegif_platform::RecordingState;
+
+fn hotkey_app(
+    tag: &str,
+) -> (
+    UiSandbox,
+    LiteGifApp,
+    std::sync::mpsc::Sender<BackgroundEvent>,
+) {
+    let sb = UiSandbox::new(tag);
+    let (state, _clip, _picker) = build_test_app(&sb, Language::PtBr);
+    let (tx, rx) = std::sync::mpsc::channel();
+    let app = LiteGifApp::new(state).with_background(BackgroundRuntime::new(rx));
+    (sb, app, tx)
+}
+
+fn frame(app: &mut LiteGifApp, ctx: &egui::Context) -> egui::FullOutput {
+    ctx.run(egui::RawInput::default(), |ctx| app.render_ui(ctx))
+}
+
+fn root_commands(out: &egui::FullOutput) -> Vec<egui::ViewportCommand> {
+    out.viewport_output
+        .get(&egui::ViewportId::ROOT)
+        .map(|v| v.commands.clone())
+        .unwrap_or_default()
+}
+
+fn wait_until_recording(app: &mut LiteGifApp, ctx: &egui::Context) {
+    std::thread::sleep(MINIMIZE_SETTLE + Duration::from_millis(80));
+    for _ in 0..150 {
+        frame(app, ctx);
+        if matches!(
+            app.state.recording_controller.state(),
+            RecordingState::Recording { frames_captured, .. } if frames_captured >= 1
+        ) {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    panic!(
+        "recording did not start: {:?} / {:?}",
+        app.state.recording_controller.state(),
+        app.state.rendered_error()
+    );
+}
+
+#[test]
+fn ct_h018_screen_hotkey_minimizes_records_without_countdown_and_second_press_opens_editor() {
+    let (_sb, mut app, tx) = hotkey_app("h018-screen");
+    let ctx = egui::Context::default();
+    frame(&mut app, &ctx);
+
+    tx.send(BackgroundEvent::Hotkey(HotkeyAction::Screen))
+        .unwrap();
+    let out = frame(&mut app, &ctx);
+    assert!(
+        root_commands(&out).contains(&egui::ViewportCommand::Minimized(true)),
+        "LiteGif must leave the screen before capturing"
+    );
+    assert_eq!(app.state.capture_mode, CaptureModeChoice::Screen);
+    assert!(app.state.selected_monitor_idx.is_some());
+    assert!(
+        matches!(app.state.recording_controller.state(), RecordingState::Idle),
+        "capture waits for the minimize animation"
+    );
+
+    wait_until_recording(&mut app, &ctx);
+
+    // Qualquer um dos atalhos para a gravacao e abre o editor com a janela restaurada.
+    tx.send(BackgroundEvent::Hotkey(HotkeyAction::Area))
+        .unwrap();
+    let out = frame(&mut app, &ctx);
+    assert_eq!(app.state.screen, ScreenMode::Editor);
+    assert!(app.state.session_frame_count() >= 1);
+    let cmds = root_commands(&out);
+    assert!(cmds.contains(&egui::ViewportCommand::Minimized(false)));
+    assert!(cmds.contains(&egui::ViewportCommand::Focus));
+    // O botao Gravar continua com a contagem configurada.
+    assert_eq!(
+        app.state.recording_controller.config().frame_interval,
+        Duration::from_millis(10)
+    );
+}
+
+#[test]
+fn ct_h018_window_hotkey_records_a_window_other_than_litegif_and_replaces_open_editor_session() {
+    let (sb, mut app, tx) = hotkey_app("h018-window");
+    let ctx = egui::Context::default();
+    app.state
+        .load_session(create_populated_session(&sb, 3, 100));
+    assert_eq!(app.state.screen, ScreenMode::Editor);
+    frame(&mut app, &ctx);
+
+    tx.send(BackgroundEvent::Hotkey(HotkeyAction::Window))
+        .unwrap();
+    frame(&mut app, &ctx);
+    assert_eq!(
+        app.state.screen,
+        ScreenMode::Capture,
+        "editor session discarded"
+    );
+    assert_eq!(app.state.capture_mode, CaptureModeChoice::Window);
+    assert_eq!(app.state.selected_window_idx, Some(0));
+    wait_until_recording(&mut app, &ctx);
+
+    tx.send(BackgroundEvent::Hotkey(HotkeyAction::Window))
+        .unwrap();
+    frame(&mut app, &ctx);
+    assert_eq!(app.state.screen, ScreenMode::Editor);
+    assert!(app.state.session_frame_count() >= 1);
+}
+
+#[test]
+fn ct_h018_area_hotkey_opens_selection_and_records_only_after_confirming() {
+    let (_sb, mut app, tx) = hotkey_app("h018-area");
+    let ctx = egui::Context::default();
+    frame(&mut app, &ctx);
+
+    // Cancelar a selecao (apertando o atalho de novo) nao grava.
+    tx.send(BackgroundEvent::Hotkey(HotkeyAction::Area))
+        .unwrap();
+    frame(&mut app, &ctx);
+    assert!(app.state.area_overlay.is_open);
+    tx.send(BackgroundEvent::Hotkey(HotkeyAction::Area))
+        .unwrap();
+    for _ in 0..3 {
+        frame(&mut app, &ctx);
+    }
+    assert!(!app.state.area_overlay.is_open);
+    std::thread::sleep(MINIMIZE_SETTLE + Duration::from_millis(50));
+    frame(&mut app, &ctx);
+    assert!(matches!(
+        app.state.recording_controller.state(),
+        RecordingState::Idle
+    ));
+
+    // Confirmar a area inicia a gravacao sem contagem regressiva.
+    tx.send(BackgroundEvent::Hotkey(HotkeyAction::Area))
+        .unwrap();
+    for _ in 0..8 {
+        frame(&mut app, &ctx);
+    }
+    assert_eq!(app.state.area_overlay.phase, OverlayPhase::Selecting);
+    app.state.area_overlay.begin_drag(100, 100);
+    app.state.area_overlay.update_drag(500, 400);
+    let rect = app.state.area_overlay.finish_drag().expect("drag rect");
+    app.state.confirm_area_selection(rect).expect("confirm");
+    let mut cmds = root_commands(&frame(&mut app, &ctx));
+    cmds.extend(root_commands(&frame(&mut app, &ctx)));
+    assert!(cmds.contains(&egui::ViewportCommand::Minimized(true)));
+    wait_until_recording(&mut app, &ctx);
+    assert_eq!(app.state.capture_mode, CaptureModeChoice::Area);
+
+    tx.send(BackgroundEvent::Hotkey(HotkeyAction::Screen))
+        .unwrap();
+    frame(&mut app, &ctx);
+    assert_eq!(app.state.screen, ScreenMode::Editor);
+}
+
+#[test]
+fn ct_h018_closing_keeps_running_in_background_and_tray_quit_really_closes() {
+    let (_sb, mut app, tx) = hotkey_app("h018-close");
+    let ctx = egui::Context::default();
+    app.state.settings.keep_in_background = true;
+
+    let mut close = egui::RawInput::default();
+    close
+        .viewports
+        .entry(egui::ViewportId::ROOT)
+        .or_default()
+        .events
+        .push(egui::ViewportEvent::Close);
+    let out = ctx.run(close.clone(), |ctx| app.render_ui(ctx));
+    let cmds = root_commands(&out);
+    assert!(cmds.contains(&egui::ViewportCommand::CancelClose));
+    assert!(cmds.contains(&egui::ViewportCommand::Minimized(true)));
+
+    // Com a opcao desligada, fechar encerra normalmente.
+    app.state.settings.keep_in_background = false;
+    let out = ctx.run(close.clone(), |ctx| app.render_ui(ctx));
+    assert!(!root_commands(&out).contains(&egui::ViewportCommand::CancelClose));
+
+    // "Sair" na bandeja fecha mesmo com a opcao ligada.
+    app.state.settings.keep_in_background = true;
+    tx.send(BackgroundEvent::Quit).unwrap();
+    let out = ctx.run(close, |ctx| app.render_ui(ctx));
+    let cmds = root_commands(&out);
+    assert!(cmds.contains(&egui::ViewportCommand::Close));
+    assert!(!cmds.contains(&egui::ViewportCommand::CancelClose));
+    assert!(app.background().unwrap().quit_requested());
+}

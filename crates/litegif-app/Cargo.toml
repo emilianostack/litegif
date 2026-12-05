@@ -20,3 +20,7 @@ litegif-platform.workspace = true
 rfd.workspace = true
 image.workspace = true
 serde_json.workspace = true
+global-hotkey.workspace = true
+
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+tray-icon.workspace = true

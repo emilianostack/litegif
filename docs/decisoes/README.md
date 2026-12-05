@@ -8,6 +8,7 @@ Um arquivo por decisao: `NNN-titulo.md` com Contexto, Decisao, Alternativas e Co
 - [ADR-009: Adaptadores nativos de captura de tela, janelas, permissoes e clipboard de arquivo (Windows, Linux e macOS)](009-captura-e-clipboard-nativos-windows-linux-macos.md)
 - [ADR-010: Estrategia de instaladores nativos, versoes portateis e CI/CD nas quatro plataformas](010-instaladores-e-portables-quatro-plataformas.md)
 - [ADR-011: Servidor MCP embutido (`litegif mcp`) para assistentes de IA](011-servidor-mcp.md)
+- [ADR-012: Segundo plano e atalhos globais (`Alt+Shift+1/2/3`, macOS `⌃⇧1/2/3`)](012-segundo-plano-e-atalhos-globais.md)
 
 ## Historico do Ciclo Python (`v0.1.0`..`v0.2.0` — preservado em `legacy/python-v0.2`)
 

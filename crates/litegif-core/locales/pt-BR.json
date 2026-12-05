@@ -99,5 +99,22 @@
   "editor.export.save_dialog_title": "Salvar GIF",
   "editor.export.saved": "GIF salvo em {filename} ({size})",
   "editor.export.copied": "GIF copiado para a área de transferência ({size})",
-  "error.clipboard.failed": "Não foi possível copiar o GIF para a área de transferência: {reason}"
+  "error.clipboard.failed": "Não foi possível copiar o GIF para a área de transferência: {reason}",
+  "hotkeys.title": "Atalhos globais e segundo plano",
+  "hotkeys.hint": "Funcionam mesmo com o LiteGif minimizado: aperte uma vez para gravar e de novo para parar.",
+  "hotkeys.item": "{shortcut}  {mode}",
+  "hotkeys.enabled": "Ativar atalhos globais",
+  "hotkeys.keep_background": "Ao fechar a janela, continuar em segundo plano",
+  "hotkeys.keep_background.tray": "Para sair, use o ícone do LiteGif na bandeja / barra de menus.",
+  "hotkeys.keep_background.no_tray": "A janela fica minimizada na barra de tarefas; feche-a com esta opção desligada para sair.",
+  "hotkeys.status.active": "Atalhos ativos.",
+  "hotkeys.status.off": "Atalhos desligados.",
+  "hotkeys.status.failed": "Atalhos ativos, exceto {shortcuts} (já em uso por outro programa).",
+  "hotkeys.status.unsupported": "O Wayland não permite atalhos globais para aplicativos. Use uma sessão X11 ou os botões desta janela.",
+  "hotkeys.status.error": "Não foi possível ativar os atalhos globais: {details}",
+  "background.status.hidden": "O LiteGif continua em segundo plano; os atalhos seguem ativos.",
+  "tray.open": "Abrir LiteGif",
+  "tray.record": "Gravar: {mode} ({shortcut})",
+  "tray.quit": "Sair",
+  "error.hotkey.no_window": "Nenhuma janela para gravar: deixe a janela desejada em primeiro plano e aperte o atalho de novo."
 }
