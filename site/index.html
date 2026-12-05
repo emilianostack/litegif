@@ -4,142 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LiteGif — GIFs leves da sua tela</title>
-<meta name="description" content="LiteGif: grave a tela, corte, anote e gere GIFs leves. Nativo em Rust, 100% offline, para Windows, Linux e macOS.">
-<meta property="og:title" content="LiteGif">
-<meta property="og:description" content="Grave a tela, edite rapido e gere GIFs leves — 100% offline.">
+<meta name="description" content="Grave uma área, uma janela ou a tela inteira e gere GIFs leves. Nativo, gratuito e 100% offline para Windows, Linux e macOS.">
+<meta property="og:title" content="LiteGif — GIFs leves da sua tela">
+<meta property="og:description" content="Grave, corte, anote e exporte GIFs leves. Atalhos globais e integração com IA (MCP).">
 <meta property="og:image" content="litegif.png">
-<link rel="icon" type="image/png" href="litegif.png">
-<style>
-:root{
-  --bg:#f7f8fb;--surface:#ffffff;--text:#141824;--muted:#5b6475;--line:#e3e6ee;
-  --accent:#2563eb;--accent-text:#ffffff;--accent-soft:#e8efff;--ok:#15803d;
-  --radius:14px;--max:1040px;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0f1218;--surface:#171b24;--text:#e8ebf2;--muted:#9aa3b5;--line:#272d3a;
-  --accent:#5b8cff;--accent-text:#0b0e14;--accent-soft:#1c2740;--ok:#4ade80;
-}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);
-  font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
-a{color:var(--accent)}
-.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
-header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;color:var(--text);text-decoration:none}
-.brand img{width:34px;height:34px}
-nav{display:flex;align-items:center;gap:18px}
-nav a{color:var(--muted);text-decoration:none;font-size:.95rem}
-nav a:hover{color:var(--text)}
-.lang{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;
-  padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:56px 0 64px}
-.hero h1{font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
-.hero p{color:var(--muted);font-size:1.12rem;margin:0 0 28px;max-width:34em}
-.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:12px 20px;
-  font-weight:600;text-decoration:none;border:1px solid transparent}
-.btn.primary{background:var(--accent);color:var(--accent-text)}
-.btn.ghost{border-color:var(--line);color:var(--text);background:var(--surface)}
-.small{font-size:.85rem;color:var(--muted)}
-.mock{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  box-shadow:0 20px 50px -20px rgba(20,24,36,.25);overflow:hidden}
-.mock .bar{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
-.mock .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
-.mock .body{padding:18px;display:grid;gap:12px}
-.track{height:34px;border-radius:8px;background:var(--accent-soft);position:relative;overflow:hidden}
-.track .cut{position:absolute;top:0;bottom:0;left:38%;width:16%;
-  background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(239,68,68,.35) 6px 12px)}
-.track .head{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);animation:play 4s linear infinite}
-@keyframes play{from{left:2%}to{left:97%}}
-@media (prefers-reduced-motion:reduce){.track .head{animation:none;left:30%}}
-.screen{aspect-ratio:16/9;border-radius:8px;border:1px dashed var(--line);position:relative;
-  background:linear-gradient(135deg,var(--accent-soft),transparent)}
-.screen .box{position:absolute;left:18%;top:22%;width:46%;height:44%;border:3px solid #ef4444;border-radius:6px}
-.screen .label{position:absolute;left:18%;top:72%;background:#f59e0b;color:#111827;font-weight:700;
-  font-size:.8rem;padding:3px 8px;border-radius:5px}
-.pills{display:flex;gap:8px;flex-wrap:wrap}
-.pill{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
-.pill.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
-section{padding:56px 0;border-top:1px solid var(--line)}
-section h2{font-size:1.7rem;margin:0 0 8px;letter-spacing:-.01em}
-section .lead{color:var(--muted);margin:0 0 28px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
-.card h3{margin:0 0 6px;font-size:1.05rem}
-.card p{margin:0;color:var(--muted);font-size:.95rem}
-.card .ico{width:36px;height:36px;border-radius:9px;background:var(--accent-soft);color:var(--accent);
-  display:grid;place-items:center;margin-bottom:12px}
-.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.dl .card ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-.dl .card li a{display:flex;justify-content:space-between;gap:10px;text-decoration:none;
-  border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--text)}
-.dl .card li a:hover{border-color:var(--accent)}
-.dl .card li span{color:var(--muted);font-size:.85rem;white-space:nowrap}
-.steps{counter-reset:s;display:grid;gap:12px;margin:0;padding:0;list-style:none}
-.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:14px 16px 14px 52px;position:relative}
-.steps li::before{content:counter(s);position:absolute;left:16px;top:13px;width:24px;height:24px;border-radius:50%;
-  background:var(--accent);color:var(--accent-text);display:grid;place-items:center;font-size:.8rem;font-weight:700}
-code{background:var(--accent-soft);padding:1px 6px;border-radius:5px;font-size:.9em}
-pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:.85rem}
-footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:.9rem}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.badge{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:.85rem;font-weight:600;
-  color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:5px 12px;margin-bottom:16px}
-.badge:hover{text-decoration:underline}
-.keys{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);
-  border-radius:var(--radius);overflow:hidden}
-.keys th,.keys td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
-.keys tr:last-child td{border-bottom:0}
-.keys th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
-.keys td small{display:block;color:var(--muted);font-size:.85rem}
-kbd{display:inline-block;font:600 .85rem/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--text);
-  background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:5px 7px;margin:2px 1px;white-space:nowrap}
-.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
-.combo{white-space:nowrap}
-.mac-inline{display:none;margin-top:4px}
-[data-lang="en"] .pt,[data-lang="pt"] .en{display:none}
-@media (max-width:860px){
-  .hero{grid-template-columns:1fr;padding-top:32px}
-  .grid,.dl,.notes{grid-template-columns:1fr}
-  .keys th:nth-child(3),.keys td:nth-child(3){display:none}
-  .keys .mac-inline{display:block}
-  nav a{display:none}
-}
-</style>
+<link rel="icon" href="litegif.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
-<body data-lang="pt">
-<div class="wrap">
-  <header>
-    <a class="brand" href="#"><img src="litegif.png" alt="" width="34" height="34">LiteGif</a>
-    <nav>
+<body data-lang="pt" data-os="windows">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="litegif.png" alt="" width="28" height="28">LiteGif</a>
+    <nav class="nav" aria-label="Principal">
       <a href="#recursos"><span class="pt">Recursos</span><span class="en">Features</span></a>
       <a href="#atalhos"><span class="pt">Atalhos</span><span class="en">Shortcuts</span></a>
-      <a href="#download">Download</a>
       <a href="#ia"><span class="pt">IA (MCP)</span><span class="en">AI (MCP)</span></a>
+      <a href="manual.html">Manual</a>
       <a href="https://github.com/emilianostack/litegif">GitHub</a>
-      <button class="lang" id="lang" type="button" aria-label="Language">EN</button>
     </nav>
-  </header>
+    <div class="tools">
+      <button class="pillbtn" id="lang" type="button" aria-label="Idioma / Language">EN</button>
+      <a class="btn dark sm" href="#download"><span class="pt">Baixar</span><span class="en">Download</span></a>
+    </div>
+  </div>
+</header>
 
-  <div class="hero">
+<main>
+<div class="hero">
+  <div class="wrap grid2">
     <div>
-      <a class="badge" href="#atalhos"><span class="pt">Novo na v0.4.0: grave com atalhos de teclado →</span><span class="en">New in v0.4.0: record with keyboard shortcuts →</span></a>
+      <a class="new" href="#atalhos"><b>v0.4.0</b><span class="pt">Grave com atalhos de teclado</span><span class="en">Record with keyboard shortcuts</span> →</a>
       <h1><span class="pt">GIFs leves da sua tela, em segundos.</span><span class="en">Lightweight GIFs of your screen, in seconds.</span></h1>
-      <p><span class="pt">Grave uma área, uma janela ou a tela inteira, corte o que sobrou, adicione uma seta ou um texto e gere um GIF pequeno, pronto para colar no chat. Nativo, 100% offline e sem conta.</span><span class="en">Record an area, a window or the whole screen, trim the rest, add an arrow or a note and export a small GIF ready to paste into chat. Native, fully offline, no account.</span></p>
+      <p class="lead"><span class="pt">Grave uma área, uma janela ou a tela inteira, corte o que sobrou, aponte com uma seta e gere um GIF pequeno, pronto para colar no chat. Nativo, gratuito e 100% offline.</span><span class="en">Record an area, a window or the whole screen, trim the rest, point with an arrow and export a small GIF ready to paste into chat. Native, free and fully offline.</span></p>
       <div class="cta">
-        <a class="btn primary" id="cta-main" href="https://github.com/emilianostack/litegif/releases/latest"><span class="pt">Baixar grátis</span><span class="en">Download free</span></a>
-        <a class="btn ghost" href="https://github.com/emilianostack/litegif"><span class="pt">Código-fonte</span><span class="en">Source code</span></a>
+        <a class="btn dark" href="#download"><span class="pt">Baixar grátis</span><span class="en">Download free</span></a>
+        <a class="btn line" href="manual.html"><span class="pt">Ler o manual</span><span class="en">Read the manual</span></a>
       </div>
-      <p class="small" id="ver" style="margin-top:14px">v0.4.0 · Windows · Linux · macOS (Apple Silicon &amp; Intel)</p>
+      <p class="meta"><span data-version>v0.4.0</span> · Windows · Linux · macOS (Apple Silicon &amp; Intel) · <span class="pt">Licença MIT</span><span class="en">MIT license</span></p>
     </div>
     <div class="mock" aria-hidden="true">
       <div class="bar"><i></i><i></i><i></i></div>
       <div class="body">
-        <div class="screen"><div class="box"></div><div class="label">Clique aqui</div></div>
+        <div class="screen"><div class="win"></div><div class="tag">640 × 360</div><div class="sel"></div><div class="arrow"></div></div>
         <div class="track"><div class="cut"></div><div class="head"></div></div>
-        <div class="pills"><span class="pill">Leve</span><span class="pill on">Equilibrado</span><span class="pill">Alta</span></div>
+        <div class="chips"><span class="chip">Leve</span><span class="chip on">Equilibrado</span><span class="chip">Alta</span></div>
       </div>
     </div>
   </div>
@@ -147,146 +59,184 @@ kbd{display:inline-block;font:600 .85rem/1 ui-monospace,SFMono-Regular,Consolas,
 
 <section id="recursos">
   <div class="wrap">
-    <h2><span class="pt">Tudo o que você precisa, nada além</span><span class="en">Everything you need, nothing more</span></h2>
-    <p class="lead"><span class="pt">Feito para explicar um fluxo ou registrar um bug rapidamente.</span><span class="en">Built to explain a flow or report a bug quickly.</span></p>
-    <div class="grid">
-      <div class="card"><div class="ico">◎</div><h3><span class="pt">Gravação flexível</span><span class="en">Flexible capture</span></h3><p><span class="pt">Área recortada, janela específica ou monitor inteiro, com contagem regressiva.</span><span class="en">Custom area, a specific window or a whole monitor, with countdown.</span></p></div>
-      <div class="card"><div class="ico">✂</div><h3><span class="pt">Cortes sem medo</span><span class="en">Fearless trimming</span></h3><p><span class="pt">Ajuste início e fim, remova trechos do meio e desfaça quando quiser.</span><span class="en">Adjust start and end, remove middle segments and undo anytime.</span></p></div>
-      <div class="card"><div class="ico">➚</div><h3><span class="pt">Anotações simples</span><span class="en">Simple annotations</span></h3><p><span class="pt">Texto, seta e retângulo de destaque, com intervalo de tempo.</span><span class="en">Text, arrow and highlight box, each with its own time range.</span></p></div>
-      <div class="card"><div class="ico">⚡</div><h3><span class="pt">GIFs realmente leves</span><span class="en">Truly light GIFs</span></h3><p><span class="pt">Perfis Leve, Equilibrado e Alta, com estimativa de tamanho antes de gerar.</span><span class="en">Light, Balanced and High profiles, with a size estimate before export.</span></p></div>
-      <div class="card"><div class="ico">⧉</div><h3><span class="pt">Salvar ou colar</span><span class="en">Save or paste</span></h3><p><span class="pt">Salve na pasta escolhida ou copie o arquivo .gif direto para a área de transferência.</span><span class="en">Save to a folder or copy the .gif file straight to the clipboard.</span></p></div>
-      <div class="card"><div class="ico">⌂</div><h3><span class="pt">Privado e portátil</span><span class="en">Private and portable</span></h3><p><span class="pt">100% offline, sem conta. Versão portátil roda de um pendrive.</span><span class="en">Fully offline, no account. The portable edition runs from a USB stick.</span></p></div>
+    <div class="head">
+      <div>
+        <p class="eyebrow"><span class="pt">Recursos</span><span class="en">Features</span></p>
+        <h2><span class="pt">Tudo o que você precisa, nada além.</span><span class="en">Everything you need, nothing more.</span></h2>
+      </div>
+      <p class="lead"><span class="pt">Feito para explicar um fluxo, mostrar um bug ou responder uma dúvida com um GIF que abre rápido em qualquer lugar.</span><span class="en">Made to explain a flow, show a bug or answer a question with a GIF that opens fast anywhere.</span></p>
+    </div>
+    <div class="features">
+      <div class="feature"><span class="n">01</span><h3><span class="pt">Captura flexível</span><span class="en">Flexible capture</span></h3><p><span class="pt">Área desenhada sobre a tela congelada, uma janela específica ou um monitor inteiro — com HiDPI e vários monitores.</span><span class="en">An area drawn over the frozen screen, a specific window or a full monitor — HiDPI and multi-monitor aware.</span></p></div>
+      <div class="feature"><span class="n">02</span><h3><span class="pt">Cortes sem medo</span><span class="en">Fearless cuts</span></h3><p><span class="pt">Ajuste início e fim, remova trechos do meio, desfaça ou restaure o original. Nada é destruído.</span><span class="en">Trim start and end, remove middle segments, undo or restore the original. Nothing is destroyed.</span></p></div>
+      <div class="feature"><span class="n">03</span><h3><span class="pt">Anotações simples</span><span class="en">Simple annotations</span></h3><p><span class="pt">Texto legível, seta e retângulo em seis cores, no GIF inteiro ou só por alguns segundos.</span><span class="en">Readable text, arrows and rectangles in six colors, for the whole GIF or just a few seconds.</span></p></div>
+      <div class="feature"><span class="n">04</span><h3><span class="pt">GIFs realmente leves</span><span class="en">Truly light GIFs</span></h3><p><span class="pt">Perfis Leve, Equilibrado e Alta com estimativa de tamanho antes de gerar.</span><span class="en">Light, Balanced and High profiles with a size estimate before you export.</span></p></div>
+      <div class="feature"><span class="n">05</span><h3><span class="pt">Salvar ou colar</span><span class="en">Save or paste</span></h3><p><span class="pt">Salve em disco ou copie o arquivo .gif direto para a área de transferência e cole no chat.</span><span class="en">Save to disk or copy the .gif file straight to the clipboard and paste it into chat.</span></p></div>
+      <div class="feature"><span class="n">06</span><h3><span class="pt">Privado e portátil</span><span class="en">Private and portable</span></h3><p><span class="pt">Sem conta, sem nuvem, sem telemetria. A versão portátil roda de um pendrive.</span><span class="en">No account, no cloud, no telemetry. The portable edition runs from a USB stick.</span></p></div>
     </div>
   </div>
 </section>
 
-<section id="atalhos">
+<section id="atalhos" class="ink">
   <div class="wrap">
-    <h2><span class="pt">Grave sem abrir a janela</span><span class="en">Record without opening the window</span></h2>
-    <p class="lead"><span class="pt">Deixe o LiteGif em segundo plano. Aperte o atalho uma vez para começar a gravar e de novo para parar — o editor abre com o GIF pronto para ajustar.</span><span class="en">Keep LiteGif in the background. Press a shortcut once to start recording and again to stop — the editor opens with your GIF ready to tweak.</span></p>
-    <table class="keys">
-      <thead><tr><th><span class="pt">Gravar</span><span class="en">Record</span></th><th>Windows · Linux (X11)</th><th>macOS</th></tr></thead>
-      <tbody>
-        <tr><td><strong><span class="pt">Área</span><span class="en">Area</span></strong><small><span class="pt">Selecione com o mouse; a gravação começa ao soltar.</span><span class="en">Drag to select; recording starts when you let go.</span></small></td>
-          <td><span class="combo"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd></span><span class="mac-inline small">macOS: <span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>1</kbd></span></span></td>
-          <td><span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>1</kbd></span></td></tr>
-        <tr><td><strong><span class="pt">Janela</span><span class="en">Window</span></strong><small><span class="pt">A janela que está em primeiro plano.</span><span class="en">The window in the foreground.</span></small></td>
-          <td><span class="combo"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd></span><span class="mac-inline small">macOS: <span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>2</kbd></span></span></td>
-          <td><span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>2</kbd></span></td></tr>
-        <tr><td><strong><span class="pt">Tela inteira</span><span class="en">Full screen</span></strong><small><span class="pt">O monitor onde está o cursor.</span><span class="en">The monitor under the cursor.</span></small></td>
-          <td><span class="combo"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>3</kbd></span><span class="mac-inline small">macOS: <span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>3</kbd></span></span></td>
-          <td><span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>3</kbd></span></td></tr>
-      </tbody>
-    </table>
-    <div class="notes">
-      <div class="card"><h3><span class="pt">Sem conflitos</span><span class="en">No clashes</span></h3><p><span class="pt">Escolhidos para não colidir com Win+Shift+S, AltGr do teclado ABNT2 nem com ⌘⇧3/4/5 do macOS.</span><span class="en">Chosen to avoid Win+Shift+S, AltGr on international keyboards and macOS ⌘⇧3/4/5.</span></p></div>
-      <div class="card"><h3><span class="pt">Segundo plano</span><span class="en">Background mode</span></h3><p><span class="pt">Fechar a janela mantém o LiteGif no ícone da bandeja / barra de menus. Use <code>--background</code> para iniciar minimizado.</span><span class="en">Closing the window keeps LiteGif in the tray / menu bar. Use <code>--background</code> to start minimized.</span></p></div>
-      <div class="card"><h3>Linux</h3><p><span class="pt">Funciona em sessões X11. O Wayland não permite atalhos globais para apps.</span><span class="en">Works on X11 sessions. Wayland does not allow global shortcuts for apps.</span></p></div>
+    <div class="head">
+      <div>
+        <p class="eyebrow"><span class="pt">Novo na v0.4.0</span><span class="en">New in v0.4.0</span></p>
+        <h2><span class="pt">Grave sem abrir a janela.</span><span class="en">Record without opening the window.</span></h2>
+      </div>
+      <p class="lead"><span class="pt">Deixe o LiteGif em segundo plano. Aperte o atalho uma vez para começar e de novo para parar — o editor abre com o GIF pronto para ajustar.</span><span class="en">Keep LiteGif in the background. Press a shortcut once to start and again to stop — the editor opens with your GIF ready to tweak.</span></p>
     </div>
-    <p class="small" style="margin-top:16px"><a href="https://github.com/emilianostack/litegif/blob/main/docs/atalhos.md"><span class="pt">Guia completo dos atalhos</span><span class="en">Full shortcuts guide</span></a></p>
+    <div class="keys">
+      <div class="keyrow">
+        <div><h3><span class="pt">Área</span><span class="en">Area</span></h3><p><span class="pt">Arraste para selecionar; a gravação começa ao soltar.</span><span class="en">Drag to select; recording starts when you let go.</span></p></div>
+        <div><div class="os">Windows · Linux (X11)</div><span class="combo"><kbd>Alt</kbd><span class="plus">+</span><kbd>Shift</kbd><span class="plus">+</span><kbd>1</kbd></span></div>
+        <div><div class="os">macOS</div><span class="combo"><kbd>⌃</kbd> <kbd>⇧</kbd> <kbd>1</kbd></span></div>
+      </div>
+      <div class="keyrow">
+        <div><h3><span class="pt">Janela</span><span class="en">Window</span></h3><p><span class="pt">A janela que está em primeiro plano.</span><span class="en">The window in the foreground.</span></p></div>
+        <div><div class="os">Windows · Linux (X11)</div><span class="combo"><kbd>Alt</kbd><span class="plus">+</span><kbd>Shift</kbd><span class="plus">+</span><kbd>2</kbd></span></div>
+        <div><div class="os">macOS</div><span class="combo"><kbd>⌃</kbd> <kbd>⇧</kbd> <kbd>2</kbd></span></div>
+      </div>
+      <div class="keyrow">
+        <div><h3><span class="pt">Tela inteira</span><span class="en">Full screen</span></h3><p><span class="pt">O monitor onde está o cursor.</span><span class="en">The monitor under the cursor.</span></p></div>
+        <div><div class="os">Windows · Linux (X11)</div><span class="combo"><kbd>Alt</kbd><span class="plus">+</span><kbd>Shift</kbd><span class="plus">+</span><kbd>3</kbd></span></div>
+        <div><div class="os">macOS</div><span class="combo"><kbd>⌃</kbd> <kbd>⇧</kbd> <kbd>3</kbd></span></div>
+      </div>
+    </div>
+    <div class="facts">
+      <div><h4><span class="pt">Sem conflitos</span><span class="en">No clashes</span></h4><p><span class="pt">Escolhidos para não colidir com Win+Shift+S, o AltGr do teclado ABNT2 nem com ⌘⇧3/4/5 do macOS.</span><span class="en">Chosen to avoid Win+Shift+S, AltGr on international layouts and macOS ⌘⇧3/4/5.</span></p></div>
+      <div><h4><span class="pt">Segundo plano</span><span class="en">Background mode</span></h4><p><span class="pt">Fechar a janela mantém o LiteGif no ícone da bandeja / barra de menus. <code>--background</code> inicia minimizado.</span><span class="en">Closing the window keeps LiteGif in the tray / menu bar. <code>--background</code> starts minimized.</span></p></div>
+      <div><h4>Linux</h4><p><span class="pt">Funciona em sessões X11. O Wayland não permite atalhos globais para aplicativos.</span><span class="en">Works on X11 sessions. Wayland does not allow global shortcuts for apps.</span> <a href="manual.html#atalhos"><span class="pt">Detalhes no manual</span><span class="en">Details in the manual</span></a></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ia" class="tint">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="eyebrow"><span class="pt">Integração com IA</span><span class="en">AI integration</span></p>
+        <h2><span class="pt">Peça ao seu assistente para gravar.</span><span class="en">Ask your assistant to record.</span></h2>
+      </div>
+      <p class="lead"><span class="pt">O LiteGif inclui um servidor MCP. Assistentes como o Claude podem ver a tela, gravar, cortar, anotar e entregar o GIF — tudo local, pelo próprio executável.</span><span class="en">LiteGif ships an MCP server. Assistants such as Claude can see the screen, record, trim, annotate and hand you the GIF — all local, through the same executable.</span></p>
+    </div>
+
+    <div class="ostabs" role="group" aria-label="Sistema / System">
+      <button type="button" data-os="windows">Windows</button>
+      <button type="button" data-os="macos">macOS</button>
+      <button type="button" data-os="linux">Linux</button>
+    </div>
+
+    <div class="mcp-grid">
+      <div class="panel">
+        <p class="eyebrow" style="margin:0"><span class="pt">Aplicativo de desktop</span><span class="en">Desktop app</span></p>
+        <h3>Claude Desktop</h3>
+        <p class="muted" style="margin:0"><span class="pt">Configurações › Desenvolvedor › Editar configuração. Adicione ao <code>claude_desktop_config.json</code> e reinicie o app:</span><span class="en">Settings › Developer › Edit config. Add to <code>claude_desktop_config.json</code> and restart the app:</span></p>
+        <div class="copyable" data-only="windows"><pre><code>{
+  "mcpServers": {
+    "litegif": {
+      "command": "C:\\Users\\VOCE\\AppData\\Local\\Programs\\LiteGif\\litegif.exe",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre></div>
+        <div class="copyable" data-only="macos"><pre><code>{
+  "mcpServers": {
+    "litegif": {
+      "command": "/Applications/LiteGif.app/Contents/MacOS/litegif",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre></div>
+        <div class="copyable" data-only="linux"><pre><code>{
+  "mcpServers": {
+    "litegif": {
+      "command": "/usr/bin/litegif",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre></div>
+        <p class="muted" style="margin:0;font-size:.92rem" data-only="windows"><span class="pt">Troque <code>VOCE</code> pelo seu usuário do Windows. Na versão portátil, use a pasta onde extraiu o <code>.zip</code>.</span><span class="en">Replace <code>VOCE</code> with your Windows user name. For the portable edition, use the folder where you extracted the <code>.zip</code>.</span></p>
+        <p class="muted" style="margin:0;font-size:.92rem" data-only="macos"><span class="pt">Dê a permissão <strong>Gravação de Tela</strong> ao Claude em Ajustes do Sistema › Privacidade e Segurança.</span><span class="en">Grant <strong>Screen Recording</strong> to Claude in System Settings › Privacy &amp; Security.</span></p>
+        <p class="muted" style="margin:0;font-size:.92rem" data-only="linux"><span class="pt">Com o AppImage, use o caminho do arquivo <code>.AppImage</code>. No Wayland o sistema pode pedir confirmação para capturar.</span><span class="en">With the AppImage, use the path of the <code>.AppImage</code> file. On Wayland the system may ask for capture confirmation.</span></p>
+      </div>
+
+      <div class="panel">
+        <p class="eyebrow" style="margin:0">Terminal</p>
+        <h3>Claude Code</h3>
+        <p class="muted" style="margin:0"><span class="pt">Registre o servidor uma vez com o comando abaixo e ele fica disponível nas próximas sessões:</span><span class="en">Register the server once with the command below and it's available in later sessions:</span></p>
+        <div class="copyable" data-only="windows"><pre><code>claude mcp add litegif -- "C:\Users\VOCE\AppData\Local\Programs\LiteGif\litegif.exe" mcp</code></pre></div>
+        <div class="copyable" data-only="macos"><pre><code>claude mcp add litegif -- /Applications/LiteGif.app/Contents/MacOS/litegif mcp</code></pre></div>
+        <div class="copyable" data-only="linux"><pre><code>claude mcp add litegif -- /usr/bin/litegif mcp</code></pre></div>
+        <p class="muted" style="margin:0"><span class="pt">Confira com:</span><span class="en">Check it with:</span></p>
+        <div class="copyable"><pre><code>claude mcp list</code></pre></div>
+        <p class="muted" style="margin:0;font-size:.92rem"><span class="pt">Outros clientes MCP: execute <code>litegif mcp</code> via stdio. Nada de rede — o servidor só conversa com o cliente que o iniciou.</span><span class="en">Other MCP clients: run <code>litegif mcp</code> over stdio. No network — the server only talks to the client that started it.</span></p>
+      </div>
+    </div>
+
+    <div class="prompts">
+      <p class="prompt"><span class="pt">“Tire um print e me diga quais janelas estão abertas.”</span><span class="en">“Take a screenshot and tell me which windows are open.”</span></p>
+      <p class="prompt"><span class="pt">“Grave o navegador por 6 segundos e salve um GIF leve na Área de Trabalho.”</span><span class="en">“Record the browser for 6 seconds and save a light GIF to my Desktop.”</span></p>
+      <p class="prompt"><span class="pt">“Coloque uma seta vermelha no botão Salvar e copie o GIF.”</span><span class="en">“Add a red arrow on the Save button and copy the GIF.”</span></p>
+    </div>
+    <p style="margin-top:36px"><a href="manual.html#ia"><span class="pt">Ferramentas, parâmetros e permissões no manual →</span><span class="en">Tools, parameters and permissions in the manual →</span></a></p>
   </div>
 </section>
 
 <section id="download">
   <div class="wrap">
-    <h2>Download</h2>
-    <p class="lead"><span class="pt">Instalador ou versão portátil. Confira a integridade com o <code>SHA256SUMS.txt</code> da release.</span><span class="en">Installer or portable edition. Verify integrity with the release's <code>SHA256SUMS.txt</code>.</span></p>
-    <div class="dl">
-      <div class="card"><h3>Windows</h3><p class="small">Windows 10/11 x64</p><ul id="dl-windows"></ul></div>
-      <div class="card"><h3>Linux</h3><p class="small">x64 · X11 / Wayland</p><ul id="dl-linux"></ul></div>
-      <div class="card"><h3>macOS</h3><p class="small">Apple Silicon · Intel · 11+</p><ul id="dl-macos"></ul></div>
+    <div class="head">
+      <div>
+        <p class="eyebrow">Download · <span data-version>v0.4.0</span></p>
+        <h2><span class="pt">Instalador ou portátil.</span><span class="en">Installer or portable.</span></h2>
+      </div>
+      <p class="lead"><span class="pt">Escolha seu sistema. Confira a integridade com o <code>SHA256SUMS.txt</code> da release.</span><span class="en">Pick your system. Verify integrity with the release's <code>SHA256SUMS.txt</code>.</span></p>
     </div>
-    <p class="small" style="margin-top:16px"><span class="pt">Sem certificado pago: o Windows (SmartScreen) e o macOS (Gatekeeper) avisam na primeira execução.</span><span class="en">No paid certificate: Windows (SmartScreen) and macOS (Gatekeeper) warn on first launch.</span>
-      <a href="https://github.com/emilianostack/litegif/blob/main/docs/instalacao.md"><span class="pt">Guia de instalação</span><span class="en">Install guide</span></a></p>
+    <div class="dl">
+      <div class="panel"><h3>Windows</h3><p class="muted" style="margin:0">Windows 10/11 x64</p>
+        <ul id="dl-windows"><li><a href="https://github.com/emilianostack/litegif/releases/latest"><b>GitHub Releases</b><span>→</span></a></li></ul></div>
+      <div class="panel"><h3>Linux</h3><p class="muted" style="margin:0">x64 · X11 / Wayland</p>
+        <ul id="dl-linux"><li><a href="https://github.com/emilianostack/litegif/releases/latest"><b>GitHub Releases</b><span>→</span></a></li></ul></div>
+      <div class="panel"><h3>macOS</h3><p class="muted" style="margin:0">Apple Silicon · Intel · 11+</p>
+        <ul id="dl-macos"><li><a href="https://github.com/emilianostack/litegif/releases/latest"><b>GitHub Releases</b><span>→</span></a></li></ul></div>
+    </div>
+    <p class="muted" style="margin-top:24px;font-size:.92rem"><span class="pt">Sem certificado pago: o Windows (SmartScreen) e o macOS (Gatekeeper) avisam na primeira execução —</span><span class="en">No paid certificate: Windows (SmartScreen) and macOS (Gatekeeper) warn on first launch —</span> <a href="manual.html#instalacao"><span class="pt">veja como abrir</span><span class="en">see how to open it</span></a>.</p>
   </div>
 </section>
 
-
-<section id="ia">
-  <div class="wrap">
-    <h2><span class="pt">Use com assistentes de IA</span><span class="en">Use it with AI assistants</span></h2>
-    <p class="lead"><span class="pt">O LiteGif inclui um servidor MCP: peça ao Claude ou a outro assistente para ver a tela, gravar e gerar o GIF — tudo local.</span><span class="en">LiteGif ships an MCP server: ask Claude or another assistant to look at the screen, record it and make the GIF — all local.</span></p>
-    <ol class="steps">
-      <li><span class="pt">Instale o LiteGif (ou use a versão portátil).</span><span class="en">Install LiteGif (or use the portable edition).</span></li>
-      <li><span class="pt">Adicione o servidor ao seu cliente MCP, com o caminho do executável:</span><span class="en">Add the server to your MCP client, using the executable path:</span>
-<pre>{ "mcpServers": { "litegif": { "command": "/usr/bin/litegif", "args": ["mcp"] } } }</pre>
-        <span class="small"><span class="pt">Caminhos para Windows e macOS e o uso no Claude Code:</span><span class="en">Windows/macOS paths and Claude Code usage:</span> <a href="https://github.com/emilianostack/litegif/blob/main/docs/mcp.md">docs/mcp.md</a></span></li>
-      <li><span class="pt">Peça: “grave a janela do navegador por 5 segundos, coloque uma seta no botão Salvar e copie o GIF”.</span><span class="en">Ask: “record the browser window for 5 seconds, add an arrow on the Save button and copy the GIF”.</span></li>
-    </ol>
+<section class="tint">
+  <div class="wrap callout">
+    <div>
+      <p class="eyebrow"><span class="pt">Manual do usuário</span><span class="en">User manual</span></p>
+      <h2><span class="pt">Do primeiro GIF à linha de comando.</span><span class="en">From your first GIF to the command line.</span></h2>
+      <p class="lead"><span class="pt">Instalação, gravação, editor, exportação, atalhos, comandos, IA e solução de problemas — passo a passo, em português e inglês.</span><span class="en">Installing, recording, editing, exporting, shortcuts, commands, AI and troubleshooting — step by step, in English and Portuguese.</span></p>
+      <p style="margin-top:28px"><a class="btn dark" href="manual.html"><span class="pt">Abrir o manual</span><span class="en">Open the manual</span></a></p>
+    </div>
+    <div class="cmdcard" aria-hidden="true">
+      <div><span class="c"># <span class="pt">inicia minimizado, atalhos ativos</span><span class="en">start minimized, shortcuts on</span></span></div>
+      <div>litegif --background</div>
+      <div><span class="c"># <span class="pt">configurações em ./data/config.json</span><span class="en">settings in ./data/config.json</span></span></div>
+      <div>litegif --portable</div>
+      <div><span class="c"># <span class="pt">servidor para assistentes de IA</span><span class="en">server for AI assistants</span></span></div>
+      <div>litegif mcp</div>
+      <div><span class="c"># <span class="pt">verificação rápida</span><span class="en">quick self-check</span></span></div>
+      <div>litegif --check</div>
+    </div>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="wrap">
     <span>LiteGif · <span class="pt">Licença MIT</span><span class="en">MIT License</span></span>
-    <span><a href="https://github.com/emilianostack/litegif/releases">Releases</a> · <a href="https://github.com/emilianostack/litegif/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/emilianostack/litegif/issues"><span class="pt">Reportar problema</span><span class="en">Report an issue</span></a></span>
+    <nav>
+      <a href="manual.html">Manual</a>
+      <a href="https://github.com/emilianostack/litegif/releases">Releases</a>
+      <a href="https://github.com/emilianostack/litegif/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/emilianostack/litegif/issues"><span class="pt">Reportar problema</span><span class="en">Report an issue</span></a>
+    </nav>
   </div>
 </footer>
-
-<script>
-(function () {
-  var REPO = "emilianostack/litegif";
-  var RELEASES = "https://github.com/" + REPO + "/releases/latest";
-  var body = document.body, btn = document.getElementById("lang");
-
-  function setLang(l) {
-    body.setAttribute("data-lang", l);
-    document.documentElement.lang = l === "pt" ? "pt-BR" : "en";
-    btn.textContent = l === "pt" ? "EN" : "PT";
-    try { localStorage.setItem("litegif-lang", l); } catch (e) {}
-  }
-  var saved = null;
-  try { saved = localStorage.getItem("litegif-lang"); } catch (e) {}
-  setLang(saved || ((navigator.language || "").toLowerCase().indexOf("pt") === 0 ? "pt" : "en"));
-  btn.addEventListener("click", function () { setLang(body.getAttribute("data-lang") === "pt" ? "en" : "pt"); });
-
-  var GROUPS = {
-    "dl-windows": [["-windows-x64-setup.exe", "Instalador .exe", "Installer .exe"],
-                   ["-windows-x64-portable.zip", "Portátil .zip", "Portable .zip"]],
-    "dl-linux":   [["-linux-x64.deb", "Debian/Ubuntu .deb", "Debian/Ubuntu .deb"],
-                   ["-linux-x64.rpm", "Fedora/openSUSE .rpm", "Fedora/openSUSE .rpm"],
-                   ["-linux-x64.AppImage", "AppImage", "AppImage"],
-                   ["-linux-x64-portable.tar.gz", "Portátil .tar.gz", "Portable .tar.gz"]],
-    "dl-macos":   [["-macos-arm64.dmg", "Apple Silicon .dmg", "Apple Silicon .dmg"],
-                   ["-macos-x64.dmg", "Intel .dmg", "Intel .dmg"],
-                   ["-macos-arm64-portable.zip", "Apple Silicon portátil", "Apple Silicon portable"],
-                   ["-macos-x64-portable.zip", "Intel portátil", "Intel portable"]]
-  };
-  function mb(n) { return (n / 1048576).toFixed(1) + " MB"; }
-  function item(href, pt, en, size) {
-    var li = document.createElement("li"), a = document.createElement("a");
-    a.href = href;
-    a.innerHTML = '<b><span class="pt"></span><span class="en"></span></b><span></span>';
-    a.querySelector(".pt").textContent = pt;
-    a.querySelector(".en").textContent = en;
-    a.lastChild.textContent = size || "";
-    li.appendChild(a);
-    return li;
-  }
-  function fill(assets) {
-    Object.keys(GROUPS).forEach(function (id) {
-      var ul = document.getElementById(id);
-      ul.textContent = "";
-      GROUPS[id].forEach(function (g) {
-        var hit = assets && assets.filter(function (x) { return x.name.slice(-g[0].length) === g[0]; })[0];
-        ul.appendChild(item(hit ? hit.browser_download_url : RELEASES, g[1], g[2], hit ? mb(hit.size) : ""));
-      });
-    });
-  }
-  fill(null);
-  fetch("https://api.github.com/repos/" + REPO + "/releases/latest")
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (rel) {
-      if (!rel || !rel.assets) return;
-      fill(rel.assets);
-      document.getElementById("ver").textContent = rel.tag_name + " · Windows · Linux · macOS (Apple Silicon & Intel)";
-      var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
-      var suffix = /win/i.test(p) ? "-windows-x64-setup.exe" : /mac/i.test(p) ? null : /linux/i.test(p) ? "-linux-x64.AppImage" : null;
-      var hit = suffix && rel.assets.filter(function (x) { return x.name.slice(-suffix.length) === suffix; })[0];
-      document.getElementById("cta-main").href = hit ? hit.browser_download_url : "#download";
-    })
-    .catch(function () {});
-})();
-</script>
+<script src="app.js"></script>
 </body>
 </html>

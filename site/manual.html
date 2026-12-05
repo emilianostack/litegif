@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual do LiteGif</title>
+<meta name="description" content="Manual do usuário do LiteGif: instalação, gravação, editor, exportação, atalhos globais, linha de comando, IA (MCP) e solução de problemas.">
+<link rel="icon" href="litegif.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lang="pt" data-os="windows">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="litegif.png" alt="" width="28" height="28">LiteGif</a>
+    <nav class="nav" aria-label="Principal">
+      <a href="./#recursos"><span class="pt">Recursos</span><span class="en">Features</span></a>
+      <a href="./#atalhos"><span class="pt">Atalhos</span><span class="en">Shortcuts</span></a>
+      <a href="./#ia"><span class="pt">IA (MCP)</span><span class="en">AI (MCP)</span></a>
+      <a href="manual.html" aria-current="page">Manual</a>
+      <a href="https://github.com/emilianostack/litegif">GitHub</a>
+    </nav>
+    <div class="tools">
+      <button class="pillbtn" id="lang" type="button" aria-label="Idioma / Language">EN</button>
+      <a class="btn dark sm" href="./#download"><span class="pt">Baixar</span><span class="en">Download</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <aside class="toc" aria-label="Sumário">
+    <p class="eyebrow"><span class="pt">Neste manual</span><span class="en">In this manual</span></p>
+    <ol>
+      <li><a href="#instalacao"><span class="pt">Instalação</span><span class="en">Installing</span></a></li>
+      <li><a href="#gravar"><span class="pt">Gravar</span><span class="en">Recording</span></a></li>
+      <li><a href="#editor"><span class="pt">Editor e cortes</span><span class="en">Editor and cuts</span></a></li>
+      <li><a href="#anotacoes"><span class="pt">Anotações</span><span class="en">Annotations</span></a></li>
+      <li><a href="#exportar"><span class="pt">Qualidade e exportação</span><span class="en">Quality and export</span></a></li>
+      <li><a href="#atalhos"><span class="pt">Atalhos e segundo plano</span><span class="en">Shortcuts and background</span></a></li>
+      <li><a href="#comandos"><span class="pt">Linha de comando</span><span class="en">Command line</span></a></li>
+      <li><a href="#ia"><span class="pt">IA (MCP)</span><span class="en">AI (MCP)</span></a></li>
+      <li><a href="#config"><span class="pt">Configurações e portátil</span><span class="en">Settings and portable</span></a></li>
+      <li><a href="#problemas"><span class="pt">Solução de problemas</span><span class="en">Troubleshooting</span></a></li>
+    </ol>
+  </aside>
+
+  <article>
+    <header>
+      <p class="eyebrow"><span class="pt">Manual do usuário</span><span class="en">User manual</span> · <span data-version>v0.4.0</span></p>
+      <h1><span class="pt">Como usar o LiteGif</span><span class="en">How to use LiteGif</span></h1>
+      <p class="lead"><span class="pt">Do primeiro GIF aos atalhos, comandos e integração com IA. Escolha seu sistema para ver os comandos certos:</span><span class="en">From your first GIF to shortcuts, commands and AI integration. Pick your system to see the right commands:</span></p>
+      <div class="ostabs" role="group" aria-label="Sistema / System" style="margin-top:20px">
+        <button type="button" data-os="windows">Windows</button>
+        <button type="button" data-os="macos">macOS</button>
+        <button type="button" data-os="linux">Linux</button>
+      </div>
+    </header>
+
+    <!-- 1. Instalação -->
+    <section id="instalacao">
+      <h2><span class="pt">1. Instalação</span><span class="en">1. Installing</span></h2>
+      <div class="pt">
+        <p>Baixe o pacote do seu sistema na <a href="./#download">página de download</a>. Há duas formas: <strong>instalador</strong> (cria atalho no menu e desinstalador) e <strong>portátil</strong> (nada é instalado; descompacte e use).</p>
+        <div data-only="windows">
+          <ol class="steps">
+            <li>Execute <code>LiteGif-0.4.0-windows-x64-setup.exe</code>. Não precisa de administrador: ele instala em <code>%LOCALAPPDATA%\Programs\LiteGif</code>.</li>
+            <li>Se o SmartScreen avisar “O Windows protegeu o computador”, clique em <strong>Mais informações › Executar assim mesmo</strong> (o LiteGif não tem certificado pago).</li>
+            <li>Abra pelo menu Iniciar. Portátil: extraia o <code>.zip</code> e rode <code>litegif.exe</code>.</li>
+          </ol>
+        </div>
+        <div data-only="macos">
+          <ol class="steps">
+            <li>Abra o <code>.dmg</code> da sua arquitetura (<strong>arm64</strong> para Apple Silicon M1–M4, <strong>x64</strong> para Intel) e arraste o LiteGif para <strong>Aplicativos</strong>.</li>
+            <li>Na primeira vez, clique com o botão direito no app › <strong>Abrir</strong> › <strong>Abrir</strong> (Gatekeeper). Se preferir o terminal:
+              <div class="copyable"><pre><code>xattr -dr com.apple.quarantine /Applications/LiteGif.app</code></pre></div></li>
+            <li>Ao gravar pela primeira vez, permita <strong>Gravação de Tela</strong> em Ajustes do Sistema › Privacidade e Segurança e reabra o app.</li>
+          </ol>
+        </div>
+        <div data-only="linux">
+          <ol class="steps">
+            <li>Debian/Ubuntu:
+              <div class="copyable"><pre><code>sudo apt install ./LiteGif-0.4.0-linux-x64.deb</code></pre></div></li>
+            <li>Fedora/openSUSE:
+              <div class="copyable"><pre><code>sudo dnf install ./LiteGif-0.4.0-linux-x64.rpm</code></pre></div></li>
+            <li>AppImage (qualquer distribuição):
+              <div class="copyable"><pre><code>chmod +x LiteGif-0.4.0-linux-x64.AppImage
+./LiteGif-0.4.0-linux-x64.AppImage</code></pre></div></li>
+          </ol>
+        </div>
+        <p>Confira a integridade do download com o <code>SHA256SUMS.txt</code> da release:</p>
+        <div class="copyable" data-only="windows"><pre><code>certutil -hashfile LiteGif-0.4.0-windows-x64-setup.exe SHA256</code></pre></div>
+        <div class="copyable" data-only="macos"><pre><code>shasum -a 256 -c SHA256SUMS.txt --ignore-missing</code></pre></div>
+        <div class="copyable" data-only="linux"><pre><code>sha256sum -c SHA256SUMS.txt --ignore-missing</code></pre></div>
+      </div>
+      <div class="en">
+        <p>Download the package for your system from the <a href="./#download">download section</a>. There is an <strong>installer</strong> (adds a menu shortcut and an uninstaller) and a <strong>portable</strong> edition (nothing is installed; unpack and run).</p>
+        <div data-only="windows">
+          <ol class="steps">
+            <li>Run <code>LiteGif-0.4.0-windows-x64-setup.exe</code>. No admin needed: it installs to <code>%LOCALAPPDATA%\Programs\LiteGif</code>.</li>
+            <li>If SmartScreen says “Windows protected your PC”, click <strong>More info › Run anyway</strong> (LiteGif has no paid certificate).</li>
+            <li>Open it from the Start menu. Portable: unzip and run <code>litegif.exe</code>.</li>
+          </ol>
+        </div>
+        <div data-only="macos">
+          <ol class="steps">
+            <li>Open the <code>.dmg</code> for your Mac (<strong>arm64</strong> for Apple Silicon M1–M4, <strong>x64</strong> for Intel) and drag LiteGif to <strong>Applications</strong>.</li>
+            <li>The first time, right-click the app › <strong>Open</strong> › <strong>Open</strong> (Gatekeeper). Or in Terminal:
+              <div class="copyable"><pre><code>xattr -dr com.apple.quarantine /Applications/LiteGif.app</code></pre></div></li>
+            <li>When you first record, allow <strong>Screen Recording</strong> in System Settings › Privacy &amp; Security and reopen the app.</li>
+          </ol>
+        </div>
+        <div data-only="linux">
+          <ol class="steps">
+            <li>Debian/Ubuntu:
+              <div class="copyable"><pre><code>sudo apt install ./LiteGif-0.4.0-linux-x64.deb</code></pre></div></li>
+            <li>Fedora/openSUSE:
+              <div class="copyable"><pre><code>sudo dnf install ./LiteGif-0.4.0-linux-x64.rpm</code></pre></div></li>
+            <li>AppImage (any distribution):
+              <div class="copyable"><pre><code>chmod +x LiteGif-0.4.0-linux-x64.AppImage
+./LiteGif-0.4.0-linux-x64.AppImage</code></pre></div></li>
+          </ol>
+        </div>
+        <p>Verify the download with the release's <code>SHA256SUMS.txt</code>:</p>
+        <div class="copyable" data-only="windows"><pre><code>certutil -hashfile LiteGif-0.4.0-windows-x64-setup.exe SHA256</code></pre></div>
+        <div class="copyable" data-only="macos"><pre><code>shasum -a 256 -c SHA256SUMS.txt --ignore-missing</code></pre></div>
+        <div class="copyable" data-only="linux"><pre><code>sha256sum -c SHA256SUMS.txt --ignore-missing</code></pre></div>
+      </div>
+    </section>
+
+    <!-- 2. Gravar -->
+    <section id="gravar">
+      <h2><span class="pt">2. Gravar</span><span class="en">2. Recording</span></h2>
+      <div class="pt">
+        <p>Na tela de captura, escolha o <strong>Modo de captura</strong> e clique em <strong>⏺ Gravar</strong>. A gravação começa após uma contagem regressiva de 3 segundos.</p>
+        <div class="tblwrap"><table class="tbl">
+          <thead><tr><th>Modo</th><th>Como escolher o alvo</th></tr></thead>
+          <tbody>
+            <tr><td>Área recortada</td><td>Clique em <strong>Selecionar área</strong>: a tela congela e você arrasta um retângulo. <kbd>Esc</kbd> ou o botão direito cancelam. A área mínima é 16 × 16 px.</td></tr>
+            <tr><td>Janela específica</td><td>Escolha a janela na lista. Use <strong>Atualizar</strong> se abriu uma janela nova. A janela não pode estar minimizada.</td></tr>
+            <tr><td>Tela inteira</td><td>Escolha o monitor (o principal vem marcado como “Principal”).</td></tr>
+          </tbody>
+        </table></div>
+        <p>Durante a gravação, a barra mostra <strong>● Gravando</strong> e o tempo. Use <strong>Parar</strong> para abrir o editor ou <strong>Cancelar</strong> para descartar. Os quadros ficam numa pasta temporária e são apagados ao descartar ou fechar o LiteGif.</p>
+        <p class="note"><strong>Mais rápido:</strong> com os <a href="#atalhos">atalhos globais</a> você grava sem abrir a janela e sem contagem regressiva.</p>
+      </div>
+      <div class="en">
+        <p>On the capture screen, choose the <strong>Capture mode</strong> and click <strong>⏺ Record</strong>. Recording starts after a 3-second countdown.</p>
+        <div class="tblwrap"><table class="tbl">
+          <thead><tr><th>Mode</th><th>How to pick the target</th></tr></thead>
+          <tbody>
+            <tr><td>Selected area</td><td>Click <strong>Select area</strong>: the screen freezes and you drag a rectangle. <kbd>Esc</kbd> or right-click cancels. Minimum area is 16 × 16 px.</td></tr>
+            <tr><td>Specific window</td><td>Pick the window from the list. Use <strong>Refresh</strong> after opening a new one. The window can't be minimized.</td></tr>
+            <tr><td>Full screen</td><td>Pick the monitor (the main one is labeled “Primary”).</td></tr>
+          </tbody>
+        </table></div>
+        <p>While recording, the bar shows <strong>● Recording</strong> and the elapsed time. Use <strong>Stop</strong> to open the editor or <strong>Cancel</strong> to throw it away. Frames live in a temporary folder that is deleted when you discard or quit.</p>
+        <p class="note"><strong>Faster:</strong> with the <a href="#atalhos">global shortcuts</a> you record without opening the window and without a countdown.</p>
+      </div>
+    </section>
+
+    <!-- 3. Editor -->
+    <section id="editor">
+      <h2><span class="pt">3. Editor e cortes</span><span class="en">3. Editor and cuts</span></h2>
+      <div class="pt">
+        <p>Ao parar, o editor abre com a pré-visualização em loop (<strong>Reproduzir</strong> / <strong>Pausar</strong>) e a linha do tempo. Nada é apagado de verdade até você exportar: dá para desfazer tudo.</p>
+        <div class="tblwrap"><table class="tbl">
+          <thead><tr><th>Para…</th><th>Faça</th></tr></thead>
+          <tbody>
+            <tr><td>Ir para um momento</td><td>Clique ou arraste na linha do tempo.</td></tr>
+            <tr><td>Cortar início e fim (trim)</td><td>Arraste as alças verdes nas pontas da linha do tempo.</td></tr>
+            <tr><td>Selecionar um trecho do meio</td><td><kbd>Shift</kbd> + arrastar na linha do tempo, ou posicione e use <strong>Início do trecho</strong> e <strong>Fim do trecho</strong>.</td></tr>
+            <tr><td>Remover o trecho</td><td><strong>Remover trecho</strong> (ele aparece hachurado em vermelho).</td></tr>
+            <tr><td>Voltar atrás</td><td><strong>Desfazer</strong> (um passo) ou <strong>Restaurar original</strong> (tudo).</td></tr>
+            <tr><td>Jogar fora e gravar de novo</td><td><strong>Descartar</strong> — confirma e apaga os arquivos temporários.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="en">
+        <p>When you stop, the editor opens with a looping preview (<strong>Play</strong> / <strong>Pause</strong>) and the timeline. Nothing is really deleted until you export: everything can be undone.</p>
+        <div class="tblwrap"><table class="tbl">
+          <thead><tr><th>To…</th><th>Do</th></tr></thead>
+          <tbody>
+            <tr><td>Jump to a moment</td><td>Click or drag on the timeline.</td></tr>
+            <tr><td>Trim start and end</td><td>Drag the green handles at the timeline ends.</td></tr>
+            <tr><td>Select a middle segment</td><td><kbd>Shift</kbd> + drag on the timeline, or seek and use <strong>Mark cut start</strong> and <strong>Mark cut end</strong>.</td></tr>
+            <tr><td>Remove the segment</td><td><strong>Remove segment</strong> (shown hatched in red).</td></tr>
+            <tr><td>Go back</td><td><strong>Undo</strong> (one step) or <strong>Restore original</strong> (everything).</td></tr>
+            <tr><td>Throw it away and record again</td><td><strong>Discard</strong> — asks first and deletes the temporary files.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- 4. Anotações -->
+    <section id="anotacoes">
+      <h2><span class="pt">4. Anotações</span><span class="en">4. Annotations</span></h2>
+      <div class="pt">
+        <ol class="steps">
+          <li>No painel <strong>Anotações</strong>, escolha a <strong>Cor</strong> (vermelho, amarelo, verde, azul, branco ou preto).</li>
+          <li>Clique em <strong>+ Texto</strong> (digite antes em <strong>Texto:</strong>), <strong>+ Seta</strong> ou <strong>+ Retângulo</strong>.</li>
+          <li>Arraste na pré-visualização para posicionar. Na seta, a ponta fica onde você solta o mouse.</li>
+          <li>Para mostrar só por um tempo, desmarque <strong>Exibir no GIF inteiro</strong>, preencha <strong>Início (s)</strong> e <strong>Fim (s)</strong> e clique em <strong>Aplicar</strong>.</li>
+          <li>Selecione uma anotação e use <strong>Remover</strong> para apagá-la.</li>
+        </ol>
+        <p>O texto ganha contorno automático para ficar legível sobre qualquer fundo.</p>
+      </div>
+      <div class="en">
+        <ol class="steps">
+          <li>In the <strong>Annotations</strong> panel, choose a <strong>Color</strong> (red, yellow, green, blue, white or black).</li>
+          <li>Click <strong>+ Text</strong> (type it first in <strong>Text:</strong>), <strong>+ Arrow</strong> or <strong>+ Rectangle</strong>.</li>
+          <li>Drag on the preview to place it. For arrows, the tip is where you release the mouse.</li>
+          <li>To show it only for a while, untick <strong>Show on full GIF</strong>, fill <strong>Start (s)</strong> and <strong>End (s)</strong> and click <strong>Apply</strong>.</li>
+          <li>Select an annotation and use <strong>Remove</strong> to delete it.</li>
+        </ol>
+        <p>Text gets an automatic outline so it stays readable on any background.</p>
+      </div>
+    </section>
+
+    <!-- 5. Exportar -->
+    <section id="exportar">
+      <h2><span class="pt">5. Qualidade e exportação</span><span class="en">5. Quality and export</span></h2>
+      <div class="pt">
+        <p>No painel <strong>Qualidade e leveza do GIF</strong>, o perfil define o equilíbrio entre tamanho e nitidez. O <strong>Tamanho estimado</strong> atualiza na hora.</p>
+        <div class="tblwrap"><table class="tbl">
+          <thead><tr><th>Perfil</th><th>Escala</th><th>Largura máx.</th><th>FPS</th><th>Cores</th><th>Bom para</th></tr></thead>
+          <tbody>
+            <tr><td>Leve</td><td>60%</td><td>800 px</td><td>8</td><td>64</td><td>Chats e e-mails</td></tr>
+            <tr><td>Equilibrado</td><td>80%</td><td>1080 px</td><td>12</td><td>128</td><td>Documentação, tickets</td></tr>
+            <tr><td>Alta</td><td>100%</td><td>—</td><td>15</td><td>256 + pontilhado</td><td>Interfaces com gradientes</td></tr>
+          </tbody>
+        </table></div>
+        <p>Ajuste fino: <strong>FPS</strong> (Padrão, 5, 8, 10, 12 ou 15) e <strong>Escala</strong> (Padrão, 50%, 75% ou 100%). Depois:</p>
+        <ul>
+          <li><strong>Gerar GIF</strong> — gera em segundo plano e mostra o <strong>Tamanho gerado</strong>; <strong>Cancelar geração</strong> interrompe.</li>
+          <li><strong>Salvar GIF</strong> — escolhe a pasta e salva (lembra a última pasta e o último perfil).</li>
+          <li><strong>Copiar GIF</strong> — coloca o arquivo <code>.gif</code> na área de transferência: cole com <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>⌘</kbd>+<kbd>V</kbd> no macOS) no chat, e-mail ou explorador de arquivos.</li>
+        </ul>
+      </div>
+      <div class="en">
+        <p>In the <strong>GIF quality and size</strong> panel, the profile sets the balance between size and sharpness. The <strong>Estimated size</strong> updates instantly.</p>
+        <div class="tblwrap"><table class="tbl">
+          <thead><tr><th>Profile</th><th>Scale</th><th>Max width</th><th>FPS</th><th>Colors</th><th>Good for</th></tr></thead>
+          <tbody>
+            <tr><td>Light</td><td>60%</td><td>800 px</td><td>8</td><td>64</td><td>Chats and e-mail</td></tr>
+            <tr><td>Balanced</td><td>80%</td><td>1080 px</td><td>12</td><td>128</td><td>Docs, tickets</td></tr>
+            <tr><td>High</td><td>100%</td><td>—</td><td>15</td><td>256 + dithering</td><td>UIs with gradients</td></tr>
+          </tbody>
+        </table></div>
+        <p>Fine-tune <strong>FPS</strong> (Auto, 5, 8, 10, 12 or 15) and <strong>Scale</strong> (Auto, 50%, 75% or 100%). Then:</p>
+        <ul>
+          <li><strong>Generate GIF</strong> — builds it in the background and shows the <strong>Generated size</strong>; <strong>Cancel generation</strong> stops it.</li>
+          <li><strong>Save GIF</strong> — pick a folder and save (remembers the last folder and profile).</li>
+          <li><strong>Copy GIF</strong> — puts the <code>.gif</code> file on the clipboard: paste with <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>⌘</kbd>+<kbd>V</kbd> on macOS) into chat, e-mail or a file manager.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. Atalhos -->
+    <section id="atalhos">
+      <h2><span class="pt">6. Atalhos globais e segundo plano</span><span class="en">6. Global shortcuts and background mode</span></h2>
+      <div class="pt">
+        <p>Com o LiteGif aberto (mesmo minimizado), use as teclas em qualquer programa. <strong>Aperte uma vez para gravar e de novo — qualquer um dos três — para parar.</strong> O LiteGif sai da frente antes do primeiro quadro, grava sem contagem regressiva e volta com o editor aberto.</p>
+      </div>
+      <div class="en">
+        <p>With LiteGif running (even minimized), use these keys in any app. <strong>Press once to record and again — any of the three — to stop.</strong> LiteGif gets out of the way before the first frame, records without a countdown and comes back with the editor open.</p>
+      </div>
+      <div class="tblwrap"><table class="tbl">
+        <thead><tr><th><span class="pt">Gravar</span><span class="en">Record</span></th><th>Windows · Linux (X11)</th><th>macOS</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pt">Área (selecione e solte)</span><span class="en">Area (select and release)</span></td><td><span class="combo"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd></span></td><td><span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>1</kbd></span></td></tr>
+          <tr><td><span class="pt">Janela em primeiro plano</span><span class="en">Foreground window</span></td><td><span class="combo"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>2</kbd></span></td><td><span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>2</kbd></span></td></tr>
+          <tr><td><span class="pt">Tela inteira</span><span class="en">Full screen</span></td><td><span class="combo"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>3</kbd></span></td><td><span class="combo"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>3</kbd></span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="pt">
+        <ul>
+          <li><strong>Tela inteira</strong> grava o monitor onde está o cursor (Windows) ou o principal (macOS/Linux).</li>
+          <li>Na seleção de área, apertar o atalho de novo ou <kbd>Esc</kbd> cancela sem gravar.</li>
+          <li>Se você estiver no editor, um novo atalho descarta a gravação aberta e começa outra.</li>
+          <li>Se outro programa já usa uma combinação, as demais continuam ativas e o painel <strong>Atalhos globais e segundo plano</strong> mostra qual falhou.</li>
+        </ul>
+        <h3>Segundo plano</h3>
+        <ul>
+          <li>No painel <strong>Atalhos globais e segundo plano</strong> (tela de captura): <strong>Ativar atalhos globais</strong> e <strong>Ao fechar a janela, continuar em segundo plano</strong>.</li>
+          <li><strong>Windows e macOS</strong> (ligado por padrão): fechar minimiza; o ícone na bandeja / barra de menus tem <strong>Abrir LiteGif</strong>, os três modos de gravação e <strong>Sair</strong>.</li>
+          <li><strong>Linux</strong> (desligado por padrão, sem ícone na bandeja): com a opção ligada a janela fica minimizada na barra de tarefas.</li>
+        </ul>
+        <p class="note"><strong>Wayland:</strong> o sistema não permite atalhos globais para aplicativos. Entre numa sessão X11 (ex.: “GNOME em Xorg” na tela de login) ou use os botões da janela.</p>
+      </div>
+      <div class="en">
+        <ul>
+          <li><strong>Full screen</strong> records the monitor under the cursor (Windows) or the primary one (macOS/Linux).</li>
+          <li>During area selection, pressing the shortcut again or <kbd>Esc</kbd> cancels without recording.</li>
+          <li>If you are in the editor, a new shortcut discards the open recording and starts another.</li>
+          <li>If another app already uses a combination, the others stay active and the <strong>Global shortcuts and background</strong> panel shows which one failed.</li>
+        </ul>
+        <h3>Background mode</h3>
+        <ul>
+          <li>In the <strong>Global shortcuts and background</strong> panel (capture screen): <strong>Enable global shortcuts</strong> and <strong>Keep running in the background when the window is closed</strong>.</li>
+          <li><strong>Windows and macOS</strong> (on by default): closing minimizes; the tray / menu bar icon has <strong>Open LiteGif</strong>, the three recording modes and <strong>Quit</strong>.</li>
+          <li><strong>Linux</strong> (off by default, no tray icon): with the option on, the window stays minimized in the taskbar.</li>
+        </ul>
+        <p class="note"><strong>Wayland:</strong> the system does not allow global shortcuts for apps. Log into an X11 session (e.g. “GNOME on Xorg” on the login screen) or use the window buttons.</p>
+      </div>
+    </section>
+
+    <!-- 7. Comandos -->
+    <section id="comandos">
+      <h2><span class="pt">7. Linha de comando</span><span class="en">7. Command line</span></h2>
+      <div class="pt"><p>O mesmo executável aceita estas opções:</p></div>
+      <div class="en"><p>The same executable accepts these options:</p></div>
+      <div class="tblwrap"><table class="tbl">
+        <thead><tr><th><span class="pt">Comando</span><span class="en">Command</span></th><th><span class="pt">O que faz</span><span class="en">What it does</span></th></tr></thead>
+        <tbody>
+          <tr><td><code>litegif</code></td><td><span class="pt">Abre a interface.</span><span class="en">Opens the app.</span></td></tr>
+          <tr><td><code>litegif --background</code></td><td><span class="pt">Abre minimizado, com os atalhos ativos — ideal para iniciar com o sistema.</span><span class="en">Starts minimized with shortcuts on — ideal for launching at login.</span></td></tr>
+          <tr><td><code>litegif --portable</code></td><td><span class="pt">Usa <code>./data/config.json</code> ao lado do executável, sem tocar nas pastas do usuário.</span><span class="en">Uses <code>./data/config.json</code> next to the executable, leaving user folders alone.</span></td></tr>
+          <tr><td><code>litegif --check [--portable]</code></td><td><span class="pt">Verificação sem janela (traduções, configurações, fontes e gerador de GIF). Imprime <code>LiteGif 0.4.0 check OK</code>.</span><span class="en">Headless self-check (translations, settings, fonts and GIF encoder). Prints <code>LiteGif 0.4.0 check OK</code>.</span></td></tr>
+          <tr><td><code>litegif --version</code></td><td><span class="pt">Mostra a versão (<code>-V</code> também funciona).</span><span class="en">Prints the version (<code>-V</code> also works).</span></td></tr>
+          <tr><td><code>litegif mcp</code></td><td><span class="pt">Inicia o servidor MCP via stdio para assistentes de IA (veja a <a href="#ia">seção 8</a>).</span><span class="en">Starts the MCP server over stdio for AI assistants (see <a href="#ia">section 8</a>).</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="pt"><h3>Exemplos</h3></div>
+      <div class="en"><h3>Examples</h3></div>
+      <div class="copyable" data-only="windows"><pre><code><span class="c"># PowerShell — verificar a instalação / check the install</span>
+&amp; "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe" --check
+
+<span class="c"># iniciar com o Windows, minimizado / start minimized at login</span>
+$s = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\LiteGif.lnk")
+$s.TargetPath = "$env:LOCALAPPDATA\Programs\LiteGif\litegif.exe"
+$s.Arguments = "--background"
+$s.Save()</code></pre></div>
+      <div class="copyable" data-only="macos"><pre><code><span class="c"># verificar a instalação / check the install</span>
+/Applications/LiteGif.app/Contents/MacOS/litegif --check
+
+<span class="c"># abrir minimizado / start minimized</span>
+open -a LiteGif --args --background</code></pre></div>
+      <div class="copyable" data-only="linux"><pre><code><span class="c"># verificar a instalação / check the install</span>
+litegif --check
+
+<span class="c"># iniciar com a sessão, minimizado / start minimized at login</span>
+mkdir -p ~/.config/autostart
+printf '[Desktop Entry]\nType=Application\nName=LiteGif\nExec=litegif --background\n' \
+  &gt; ~/.config/autostart/litegif.desktop</code></pre></div>
+      <p class="note"><span class="pt"><strong>Windows:</strong> o executável é um app de janela, então <code>--check</code> e <code>--version</code> escrevem no console de onde foram chamados (CMD/PowerShell).</span><span class="en"><strong>Windows:</strong> the executable is a GUI app, so <code>--check</code> and <code>--version</code> print to the console they were launched from (CMD/PowerShell).</span></p>
+    </section>
+
+    <!-- 8. IA -->
+    <section id="ia">
+      <h2><span class="pt">8. IA (MCP)</span><span class="en">8. AI (MCP)</span></h2>
+      <div class="pt"><p>O comando <code>litegif mcp</code> fala o Model Context Protocol via stdio. Assistentes como o Claude Desktop e o Claude Code passam a ver a tela, gravar e exportar GIFs pelo LiteGif — sem rede, só com o cliente que iniciou o servidor.</p></div>
+      <div class="en"><p><code>litegif mcp</code> speaks the Model Context Protocol over stdio. Assistants such as Claude Desktop and Claude Code can then see the screen, record and export GIFs through LiteGif — no network, only with the client that started the server.</p></div>
+
+      <h3>Claude Desktop</h3>
+      <div class="pt"><p>Configurações › Desenvolvedor › Editar configuração (<code>claude_desktop_config.json</code>). Adicione e reinicie o app:</p></div>
+      <div class="en"><p>Settings › Developer › Edit config (<code>claude_desktop_config.json</code>). Add this and restart the app:</p></div>
+      <div class="copyable" data-only="windows"><pre><code>{
+  "mcpServers": {
+    "litegif": {
+      "command": "C:\\Users\\VOCE\\AppData\\Local\\Programs\\LiteGif\\litegif.exe",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre></div>
+      <div class="copyable" data-only="macos"><pre><code>{
+  "mcpServers": {
+    "litegif": {
+      "command": "/Applications/LiteGif.app/Contents/MacOS/litegif",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre></div>
+      <div class="copyable" data-only="linux"><pre><code>{
+  "mcpServers": {
+    "litegif": {
+      "command": "/usr/bin/litegif",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre></div>
+
+      <h3>Claude Code</h3>
+      <div class="copyable" data-only="windows"><pre><code>claude mcp add litegif -- "C:\Users\VOCE\AppData\Local\Programs\LiteGif\litegif.exe" mcp
+claude mcp list</code></pre></div>
+      <div class="copyable" data-only="macos"><pre><code>claude mcp add litegif -- /Applications/LiteGif.app/Contents/MacOS/litegif mcp
+claude mcp list</code></pre></div>
+      <div class="copyable" data-only="linux"><pre><code>claude mcp add litegif -- /usr/bin/litegif mcp
+claude mcp list</code></pre></div>
+      <p class="muted" data-only="windows"><span class="pt">Troque <code>VOCE</code> pelo seu usuário. Portátil: use o caminho do <code>litegif.exe</code> extraído.</span><span class="en">Replace <code>VOCE</code> with your user name. Portable: use the path of the extracted <code>litegif.exe</code>.</span></p>
+      <p class="muted" data-only="macos"><span class="pt">O app que inicia o servidor (Claude Desktop ou o Terminal) precisa da permissão <strong>Gravação de Tela</strong>.</span><span class="en">The app that launches the server (Claude Desktop or Terminal) needs the <strong>Screen Recording</strong> permission.</span></p>
+      <p class="muted" data-only="linux"><span class="pt">AppImage: use o caminho do <code>.AppImage</code>. No Wayland o portal do sistema pode pedir confirmação.</span><span class="en">AppImage: use the path of the <code>.AppImage</code>. On Wayland the desktop portal may ask for confirmation.</span></p>
+
+      <h3><span class="pt">Ferramentas</span><span class="en">Tools</span></h3>
+      <div class="tblwrap"><table class="tbl">
+        <thead><tr><th><span class="pt">Ferramenta</span><span class="en">Tool</span></th><th><span class="pt">O que faz</span><span class="en">What it does</span></th></tr></thead>
+        <tbody>
+          <tr><td><code>list_capture_targets</code></td><td><span class="pt">Monitores e janelas, com ids e retângulos em pixels físicos.</span><span class="en">Monitors and windows with ids and physical-pixel rectangles.</span></td></tr>
+          <tr><td><code>screenshot</code></td><td><span class="pt">PNG reduzido (1280 px de largura por padrão) de monitor, janela ou área, mais a escala para converter coordenadas.</span><span class="en">Downscaled PNG (1280 px wide by default) of a monitor, window or area, plus the scale to map coordinates.</span></td></tr>
+          <tr><td><code>record</code></td><td><span class="pt">Grava <code>screen</code>, <code>window</code> ou <code>area</code> por 0,5–60 s (1–30 fps) e devolve um <code>session_id</code>.</span><span class="en">Records <code>screen</code>, <code>window</code> or <code>area</code> for 0.5–60 s (1–30 fps) and returns a <code>session_id</code>.</span></td></tr>
+          <tr><td><code>export_gif</code></td><td><span class="pt">Gera o GIF (<code>light</code>/<code>balanced</code>/<code>high</code>, fps, escala, cortes, anotações) num caminho absoluto.</span><span class="en">Builds the GIF (<code>light</code>/<code>balanced</code>/<code>high</code>, fps, scale, cuts, annotations) at an absolute path.</span></td></tr>
+          <tr><td><code>copy_gif_to_clipboard</code></td><td><span class="pt">Igual, mas coloca o <code>.gif</code> na área de transferência.</span><span class="en">Same, but puts the <code>.gif</code> on the clipboard.</span></td></tr>
+          <tr><td><code>list_sessions</code> · <code>discard_session</code></td><td><span class="pt">Lista e apaga as gravações temporárias.</span><span class="en">List and delete temporary recordings.</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="pt"><h3>Exemplos de pedidos</h3>
+        <ul><li>“Tire um print da tela e me diga quais janelas estão abertas.”</li>
+          <li>“Grave a janela do navegador por 6 segundos e salve um GIF leve na minha Área de Trabalho.”</li>
+          <li>“Grave a área 800×600 a partir de (200, 150) por 4 s, corte o primeiro segundo, coloque uma seta vermelha no botão Salvar e copie o GIF.”</li></ul></div>
+      <div class="en"><h3>Example prompts</h3>
+        <ul><li>“Take a screenshot and tell me which windows are open.”</li>
+          <li>“Record the browser window for 6 seconds and save a light GIF to my Desktop.”</li>
+          <li>“Record the 800×600 area at (200, 150) for 4 s, trim the first second, add a red arrow on the Save button and copy the GIF.”</li></ul></div>
+    </section>
+
+    <!-- 9. Config -->
+    <section id="config">
+      <h2><span class="pt">9. Configurações e modo portátil</span><span class="en">9. Settings and portable mode</span></h2>
+      <div class="pt"><p>O LiteGif lembra o idioma, a última pasta, o último perfil e as opções de atalhos/segundo plano em <code>config.json</code>:</p></div>
+      <div class="en"><p>LiteGif remembers the language, last folder, last profile and the shortcut/background options in <code>config.json</code>:</p></div>
+      <div class="tblwrap"><table class="tbl">
+        <thead><tr><th><span class="pt">Modo</span><span class="en">Mode</span></th><th><span class="pt">Pasta</span><span class="en">Folder</span></th></tr></thead>
+        <tbody>
+          <tr><td>Windows</td><td><code>%APPDATA%\LiteGif</code></td></tr>
+          <tr><td>macOS</td><td><code>~/Library/Application Support/LiteGif</code></td></tr>
+          <tr><td>Linux</td><td><code>~/.config/litegif</code></td></tr>
+          <tr><td><span class="pt">Portátil</span><span class="en">Portable</span></td><td><code>./data/config.json</code> <span class="pt">ao lado do executável</span><span class="en">next to the executable</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="pt"><p>O modo portátil liga com <code>--portable</code> ou com um arquivo vazio <code>portable.marker</code> na pasta do programa (já incluso nos pacotes portáteis). Apague o marcador para voltar ao modo normal. Usuários avançados podem apontar outra pasta com a variável <code>LITEGIF_CONFIG_DIR</code>.</p></div>
+      <div class="en"><p>Portable mode turns on with <code>--portable</code> or an empty <code>portable.marker</code> file in the program folder (already included in portable packages). Delete the marker to go back. Advanced users can point elsewhere with the <code>LITEGIF_CONFIG_DIR</code> variable.</p></div>
+    </section>
+
+    <!-- 10. Problemas -->
+    <section id="problemas">
+      <h2><span class="pt">10. Solução de problemas</span><span class="en">10. Troubleshooting</span></h2>
+      <div class="pt">
+        <h3>O GIF sai preto ou vazio no macOS</h3>
+        <p>Falta a permissão <strong>Gravação de Tela</strong>. Ative em Ajustes do Sistema › Privacidade e Segurança e reabra o LiteGif.</p>
+        <h3>“O Windows protegeu o computador” / “não pode ser aberto”</h3>
+        <p>Avisos do SmartScreen e do Gatekeeper para apps sem certificado pago. Veja a <a href="#instalacao">seção 1</a>.</p>
+        <h3>Os atalhos não funcionam</h3>
+        <ul><li>Confira no painel <strong>Atalhos globais e segundo plano</strong> se estão ativos ou se algum está “em uso por outro programa”.</li>
+          <li>No Linux, verifique se a sessão é X11: <code>echo $XDG_SESSION_TYPE</code>.</li>
+          <li>O LiteGif precisa estar aberto (pode estar minimizado ou na bandeja).</li></ul>
+        <h3>A janela não aparece na lista</h3>
+        <p>Janelas minimizadas não podem ser gravadas. Restaure a janela e clique em <strong>Atualizar</strong>.</p>
+        <h3>A janela do LiteGif não abre em computadores antigos</h3>
+        <p>O LiteGif tenta OpenGL 3.0 e 2.1 antes de desistir; atualize o driver de vídeo. Rode <code>litegif --check</code> para confirmar que o resto está OK.</p>
+        <h3>Ainda com problema?</h3>
+        <p>Abra um <a href="https://github.com/emilianostack/litegif/issues">issue no GitHub</a> com o sistema, a versão (<code>litegif --version</code>) e o que aconteceu.</p>
+      </div>
+      <div class="en">
+        <h3>The GIF is black or empty on macOS</h3>
+        <p>The <strong>Screen Recording</strong> permission is missing. Enable it in System Settings › Privacy &amp; Security and reopen LiteGif.</p>
+        <h3>“Windows protected your PC” / “can't be opened”</h3>
+        <p>SmartScreen and Gatekeeper warnings for apps without a paid certificate. See <a href="#instalacao">section 1</a>.</p>
+        <h3>Shortcuts do nothing</h3>
+        <ul><li>Check the <strong>Global shortcuts and background</strong> panel: are they active, or is one “already used by another app”?</li>
+          <li>On Linux, make sure the session is X11: <code>echo $XDG_SESSION_TYPE</code>.</li>
+          <li>LiteGif must be running (minimized or in the tray is fine).</li></ul>
+        <h3>A window is missing from the list</h3>
+        <p>Minimized windows can't be recorded. Restore it and click <strong>Refresh</strong>.</p>
+        <h3>LiteGif's window doesn't open on old computers</h3>
+        <p>LiteGif tries OpenGL 3.0 and 2.1 before giving up; update the graphics driver. Run <code>litegif --check</code> to confirm everything else is fine.</p>
+        <h3>Still stuck?</h3>
+        <p>Open a <a href="https://github.com/emilianostack/litegif/issues">GitHub issue</a> with your system, version (<code>litegif --version</code>) and what happened.</p>
+      </div>
+    </section>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>LiteGif · <span class="pt">Licença MIT</span><span class="en">MIT License</span></span>
+    <nav>
+      <a href="./"><span class="pt">Início</span><span class="en">Home</span></a>
+      <a href="https://github.com/emilianostack/litegif/releases">Releases</a>
+      <a href="https://github.com/emilianostack/litegif/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/emilianostack/litegif/issues"><span class="pt">Reportar problema</span><span class="en">Report an issue</span></a>
+    </nav>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
