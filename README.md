@@ -1,5 +1,7 @@
 # LiteGif
 
+**Site oficial: [emilianostack.github.io/litegif](https://emilianostack.github.io/litegif/)** · [Releases](https://github.com/emilianostack/litegif/releases)
+
 Aplicativo desktop nativo em **Rust**, ultraleve, gratuito e **100% offline** para gravar a tela (area recortada, janela ou monitor inteiro), fazer cortes nao destrutivos, adicionar anotacoes simples (texto, seta e retangulo) e exportar arquivos GIF realmente leves — com **instaladores nativos e versoes portateis** para **Linux (x64)**, **Windows (x64)**, **macOS Apple Silicon (ARM64)** e **macOS Intel (x86_64)**.
 
 > A implementacao legada em Python (`v0.2.0`) permanece preservada na branch `legacy/python-v0.2` (tag `v0.2.0-python`).
@@ -18,7 +20,7 @@ Aplicativo desktop nativo em **Rust**, ultraleve, gratuito e **100% offline** pa
 
 ## Download e instalacao
 
-Baixe na pagina de [Releases](https://github.com/emilianostack/litegif/releases) o instalador ou a versao portatil da sua plataforma (Windows x64, Linux x64, macOS Apple Silicon ou Intel) e confira o `SHA256SUMS.txt`. O passo a passo em PT-BR e EN, incluindo os avisos do SmartScreen/Gatekeeper e a permissao de Gravacao de Tela do macOS, esta em [docs/instalacao.md](docs/instalacao.md).
+Baixe pelo [site do LiteGif](https://emilianostack.github.io/litegif/) ou na pagina de [Releases](https://github.com/emilianostack/litegif/releases) o instalador ou a versao portatil da sua plataforma (Windows x64, Linux x64, macOS Apple Silicon ou Intel) e confira o `SHA256SUMS.txt`. O passo a passo em PT-BR e EN, incluindo os avisos do SmartScreen/Gatekeeper e a permissao de Gravacao de Tela do macOS, esta em [docs/instalacao.md](docs/instalacao.md).
 
 ## Estrutura do Workspace Rust
 
