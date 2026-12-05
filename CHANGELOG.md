@@ -2,6 +2,15 @@
 
 ## [Nao lancado]
 
+### Alterado
+- Editor mais intuitivo: anotacoes com ferramentas Texto, Seta e Retangulo desenhadas direto na imagem, cor e texto aplicados na hora, botoes "agora" para o tempo de exibicao, lista de anotacoes e teclas Espaco, Delete, Ctrl+Z e Esc. Remover trecho ficou direto: arraste na linha do tempo e use a barra que aparece logo abaixo (Remover trecho / Cancelar); trechos removidos ficam riscados em vermelho e voltam com um clique ou pela lista "Trechos removidos"; teclas I e O marcam pela agulha (H-019).
+
+### Corrigido
+- Desfazer depois de arrastar uma alca de corte voltava so um passo minusculo; agora cada arrasto e um passo (H-019).
+- Clicar na linha do tempo ou em Inicio/Fim do trecho com o video tocando marcava o ponto errado; a reproducao agora pausa (H-019).
+- Arrastar uma alca por cima da outra deixava piscando uma mensagem de erro (H-019).
+- "Fim do trecho" sem inicio marcado cortava a partir de 0:00 mesmo com o comeco aparado (H-019).
+
 ## [0.4.0] - 2026-12-05
 
 ### Adicionado

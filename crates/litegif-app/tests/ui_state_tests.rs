@@ -923,3 +923,303 @@ fn ct_h018_closing_keeps_running_in_background_and_tray_quit_really_closes() {
     assert!(!cmds.contains(&egui::ViewportCommand::CancelClose));
     assert!(app.background().unwrap().quit_requested());
 }
+
+// -----------------------------------------------------------------------------
+// H-019: editor mais intuitivo (cortes e anotacoes)
+// -----------------------------------------------------------------------------
+
+use litegif_app::state::AnnotationTool;
+use litegif_core::annotations::{AnnotationColor, AnnotationKind};
+
+fn editor_state(tag: &str, frames: usize) -> (UiSandbox, AppState) {
+    let sb = UiSandbox::new(tag);
+    let (mut state, _, _) = build_test_app(&sb, Language::PtBr);
+    let session = create_populated_session(&sb, frames, 100);
+    state.load_session(session);
+    (sb, state)
+}
+
+#[test]
+fn ct_h019_click_seeks_but_dragging_the_track_selects_a_segment_without_shift() {
+    let (_sb, mut state) = editor_state("h019-select", 10);
+    state.timeline_interaction.drag_threshold_ms = 20;
+
+    // Clique simples: posiciona e, sem arrastar, nao seleciona nada.
+    state.begin_timeline_drag();
+    assert!(!state.playback.is_playing(), "interagir pausa a reproducao");
+    let press = state.timeline_interaction.begin_track_press(300, false);
+    assert_eq!(press, TimelineMoveAction::SeekSource(300));
+    assert_eq!(
+        state.timeline_interaction.update_pointer_move(310, false),
+        TimelineMoveAction::None,
+        "tremida da mao abaixo do limite nao vira selecao"
+    );
+    state.finish_timeline_drag();
+    assert!(state.cut_selection.is_none());
+
+    // Arrastar sem Shift seleciona o trecho a partir do ponto clicado.
+    state.begin_timeline_drag();
+    state.timeline_interaction.begin_track_press(300, false);
+    assert_eq!(
+        state.timeline_interaction.update_pointer_move(620, false),
+        TimelineMoveAction::SelectRange(300, 620)
+    );
+    assert_eq!(
+        state.timeline_interaction.update_pointer_move(150, false),
+        TimelineMoveAction::SelectRange(150, 300)
+    );
+    state.finish_timeline_drag();
+
+    // Arrastar a agulha continua sendo scrub.
+    assert_eq!(
+        state.timeline_interaction.begin_scrub(400),
+        TimelineMoveAction::SeekSource(400)
+    );
+    assert_eq!(
+        state.timeline_interaction.update_pointer_move(700, false),
+        TimelineMoveAction::SeekSource(700)
+    );
+    state.finish_timeline_drag();
+}
+
+#[test]
+fn ct_h019_dragging_a_trim_handle_is_one_undo_step_and_never_flashes_errors() {
+    let (_sb, mut state) = editor_state("h019-trim", 10);
+    state.begin_timeline_drag();
+    state.timeline_interaction.begin_trim_start();
+    for ms in [20, 60, 110, 170, 230] {
+        state.drag_timeline_trim(Some(ms), None);
+    }
+    // Passar a alca por cima da outra e ignorado em silencio.
+    state.drag_timeline_trim(Some(5_000), None);
+    assert!(
+        state.rendered_error().is_none(),
+        "sem banner durante o arrasto"
+    );
+    state.finish_timeline_drag();
+    assert_eq!(state.timeline.trim_start_ms(), 230);
+    assert_eq!(state.timeline.undo_depth(), 1);
+
+    assert!(state.undo_cut());
+    assert_eq!(
+        state.timeline.trim_start_ms(),
+        0,
+        "um Desfazer desfaz o arrasto inteiro"
+    );
+    assert!(!state.timeline.can_undo());
+}
+
+#[test]
+fn ct_h019_marking_buttons_pause_and_end_mark_starts_at_the_kept_part() {
+    let (_sb, mut state) = editor_state("h019-marks", 10);
+    state.set_timeline_trim_start(200).unwrap();
+    assert!(state.playback.is_playing());
+    state.playback.seek_source_ms(&state.timeline, 600);
+    state.mark_cut_end_at_playhead();
+    assert!(
+        !state.playback.is_playing(),
+        "marcar pausa para a agulha nao fugir"
+    );
+    assert_eq!(
+        state.cut_selection,
+        Some((200, 600)),
+        "sem inicio marcado, o trecho comeca no inicio mantido (nao no 0:00 aparado)"
+    );
+    state.remove_selected_cut().unwrap();
+    assert_eq!(state.timeline.cut_ranges().len(), 1);
+}
+
+#[test]
+fn ct_h019_drawing_tools_create_annotations_where_the_person_clicks() {
+    let (_sb, mut state) = editor_state("h019-draw", 6);
+
+    // Seta: desenha do ponto clicado ate onde o mouse for solto (ponta no fim).
+    state.ann_tool = AnnotationTool::Arrow;
+    state.set_annotation_color(AnnotationColor::Yellow);
+    let arrow = state.create_annotation_at((20, 30), "Texto").unwrap();
+    assert_eq!(
+        state.ann_tool,
+        AnnotationTool::Select,
+        "volta para Selecionar"
+    );
+    assert_eq!(state.selected_annotation_id, Some(arrow.id));
+    assert!(!state.playback.is_playing());
+    let CanvasDragMode::Creating { id, origin } = state.canvas_drag else {
+        panic!("seta deve estar em modo de desenho");
+    };
+    assert_eq!((id, origin), (arrow.id, (20, 30)));
+    let drawn = state
+        .resize_annotation(id, (origin.0, origin.1, 100, 60))
+        .unwrap();
+    assert_eq!(drawn.arrow_points(), ((20, 30), (100, 60)));
+    assert_eq!(drawn.color, AnnotationColor::Yellow.hex());
+
+    // Texto: aparece com o canto no ponto clicado; vazio usa o texto padrao.
+    state.select_annotation(None);
+    state.ann_draft.text_input.clear();
+    state.ann_tool = AnnotationTool::Text;
+    let text = state.create_annotation_at((10, 12), "Texto").unwrap();
+    assert_eq!(text.kind, AnnotationKind::Text);
+    assert_eq!((text.x, text.y), (10, 12));
+    assert_eq!(text.text, "Texto");
+
+    // Sem ferramenta nao cria nada.
+    assert!(state.create_annotation_at((5, 5), "Texto").is_err());
+    assert_eq!(state.annotations.len(), 2);
+}
+
+#[test]
+fn ct_h019_color_text_and_time_apply_immediately_to_the_selected_annotation() {
+    let (_sb, mut state) = editor_state("h019-live", 10);
+    state.ann_tool = AnnotationTool::Text;
+    let ann = state.create_annotation_at((0, 0), "Texto").unwrap();
+
+    state.set_annotation_color(AnnotationColor::Blue);
+    assert_eq!(
+        state.annotations.get(ann.id).unwrap().color,
+        AnnotationColor::Blue.hex()
+    );
+
+    state.ann_draft.text_input = "Clique aqui".into();
+    state.sync_selected_text_from_draft();
+    assert_eq!(state.annotations.get(ann.id).unwrap().text, "Clique aqui");
+    state.ann_draft.text_input = "   ".into();
+    state.sync_selected_text_from_draft();
+    assert_eq!(
+        state.annotations.get(ann.id).unwrap().text,
+        "Clique aqui",
+        "vazio e ignorado"
+    );
+
+    // Botoes "agora": inicio e fim pela agulha.
+    state.playback.seek_source_ms(&state.timeline, 300);
+    state.set_annotation_time_bound_to_playhead(true);
+    state.playback.seek_source_ms(&state.timeline, 700);
+    state.set_annotation_time_bound_to_playhead(false);
+    let timed = state.annotations.get(ann.id).unwrap().clone();
+    assert!(!timed.full_gif);
+    assert_eq!((timed.start_ms, timed.end_ms), (300, 700));
+
+    // Valor invalido: anotacao intacta, aviso ao lado dos campos e sem banner.
+    state.ann_draft.start_secs = "abc".into();
+    state.sync_selected_time_from_draft();
+    assert!(state.ann_time_error);
+    assert!(state.rendered_error().is_none());
+    assert_eq!(state.annotations.get(ann.id).unwrap().start_ms, 300);
+
+    state.ann_draft.full_gif = true;
+    state.sync_selected_time_from_draft();
+    assert!(!state.ann_time_error);
+    assert!(state.annotations.get(ann.id).unwrap().full_gif);
+}
+
+#[test]
+fn ct_h019_keyboard_delete_escape_and_space_in_the_editor() {
+    let sb = UiSandbox::new("h019-keys");
+    let (state, _, _) = build_test_app(&sb, Language::PtBr);
+    let mut app = LiteGifApp::new(state);
+    app.state
+        .load_session(create_populated_session(&sb, 6, 100));
+    app.state.ann_tool = AnnotationTool::Rect;
+    app.state.create_annotation_at((4, 4), "Texto").unwrap();
+    app.state.canvas_drag = CanvasDragMode::None;
+    let ctx = egui::Context::default();
+    let key = |k: egui::Key| egui::RawInput {
+        events: vec![egui::Event::Key {
+            key: k,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        }],
+        ..Default::default()
+    };
+
+    let _ = ctx.run(key(egui::Key::Space), |ctx| app.render_ui(ctx));
+    assert!(app.state.playback.is_playing(), "Espaco volta a reproduzir");
+
+    let _ = ctx.run(key(egui::Key::Delete), |ctx| app.render_ui(ctx));
+    assert!(
+        app.state.annotations.is_empty(),
+        "Delete apaga a anotacao selecionada"
+    );
+
+    app.state.cut_selection = Some((100, 300));
+    let _ = ctx.run(key(egui::Key::Escape), |ctx| app.render_ui(ctx));
+    assert!(
+        app.state.cut_selection.is_none(),
+        "Esc limpa o trecho selecionado"
+    );
+
+    app.state.cut_selection = Some((100, 300));
+    let _ = ctx.run(key(egui::Key::Delete), |ctx| app.render_ui(ctx));
+    assert_eq!(
+        app.state.timeline.cut_ranges().len(),
+        1,
+        "Delete remove o trecho"
+    );
+}
+
+#[test]
+fn ct_h019_remove_flow_select_remove_and_click_red_segment_to_restore() {
+    let (_sb, mut state) = editor_state("h019-remove-flow", 10);
+    state.timeline_interaction.drag_threshold_ms = 20;
+
+    // 1. Arrastar no trilho seleciona; ao soltar, a previa vai para o inicio do trecho.
+    state.begin_timeline_drag();
+    state.timeline_interaction.begin_track_press(600, false);
+    let act = state.timeline_interaction.update_pointer_move(300, false);
+    assert_eq!(act, TimelineMoveAction::SelectRange(300, 600));
+    state.cut_selection = Some((300, 600));
+    state.finish_timeline_drag();
+    assert_eq!(state.playback.source_pos_ms(&state.timeline), 300);
+
+    // 2. Remover mostra confirmacao com a duracao e o desfazer.
+    state.remove_selected_cut().unwrap();
+    assert!(state.cut_selection.is_none());
+    let status = state.rendered_status();
+    assert!(
+        status.contains("0.3 s") && status.contains("Ctrl+Z"),
+        "{status}"
+    );
+
+    // 3. Clique (sem arrastar) sobre o trecho vermelho devolve o trecho.
+    state.begin_timeline_drag();
+    state.timeline_interaction.begin_track_press(450, false);
+    state.finish_timeline_drag();
+    assert!(
+        state.timeline.cut_ranges().is_empty(),
+        "clique no vermelho restaura"
+    );
+    assert_eq!(state.rendered_status(), "Trecho restaurado.");
+
+    // ... e o restauro tambem tem desfazer.
+    assert!(state.undo_cut());
+    assert_eq!(state.timeline.cut_ranges().len(), 1);
+}
+
+#[test]
+fn ct_h019_keys_i_and_o_mark_the_segment_at_the_playhead() {
+    let sb = UiSandbox::new("h019-io");
+    let (state, _, _) = build_test_app(&sb, Language::PtBr);
+    let mut app = LiteGifApp::new(state);
+    app.state
+        .load_session(create_populated_session(&sb, 10, 100));
+    let ctx = egui::Context::default();
+    let key = |k: egui::Key| egui::RawInput {
+        events: vec![egui::Event::Key {
+            key: k,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        }],
+        ..Default::default()
+    };
+    app.state.playback.pause();
+    app.state.playback.seek_source_ms(&app.state.timeline, 200);
+    let _ = ctx.run(key(egui::Key::I), |ctx| app.render_ui(ctx));
+    app.state.playback.seek_source_ms(&app.state.timeline, 500);
+    let _ = ctx.run(key(egui::Key::O), |ctx| app.render_ui(ctx));
+    assert_eq!(app.state.cut_selection, Some((200, 500)));
+}

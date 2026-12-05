@@ -7,7 +7,9 @@ use egui::{
 use litegif_core::annotations::{Annotation, AnnotationColor, AnnotationKind};
 use litegif_core::renderer::FrameRenderer;
 
-use crate::state::{format_mm_ss_tenths, AppState, CanvasDragMode};
+use crate::state::{
+    default_range_inputs, format_mm_ss_tenths, AnnotationTool, AppState, CanvasDragMode,
+};
 use crate::ui::draw_rect_outline;
 use crate::ui::export_panel::show_quality_export_panel;
 use crate::ui::timeline_widget::show_timeline_widget;
@@ -60,6 +62,8 @@ pub fn show_editor_view(
         cache.last_tick_instant = None;
     }
 
+    handle_editor_shortcuts(ctx, state);
+
     egui::ScrollArea::vertical()
         .auto_shrink([false, false])
         .show(ui, |ui| {
@@ -71,6 +75,7 @@ pub fn show_editor_view(
 
             // 2. Custom TimelineWidget (~52 px)
             show_timeline_widget(ui, state);
+            show_cut_action_bar(ui, state);
             ui.add_space(8.0);
 
             // 3. Cuts & Annotations side-by-side (or stacked on narrower widths)
@@ -87,6 +92,53 @@ pub fn show_editor_view(
 
     if state.confirm_discard_open {
         show_discard_confirmation_modal(ctx, state, cache);
+    }
+}
+
+/// H-019: atalhos do editor (so quando nenhum campo de texto esta em foco):
+/// Espaco reproduz/pausa, Delete/Backspace apaga a anotacao ou o trecho selecionado, Ctrl+Z
+/// desfaz o ultimo corte e Esc sai da ferramenta / limpa a selecao.
+fn handle_editor_shortcuts(ctx: &egui::Context, state: &mut AppState) {
+    if state.confirm_discard_open || ctx.memory(|m| m.focused().is_some()) {
+        return;
+    }
+    let (space, delete, undo, escape, mark_in, mark_out) = ctx.input(|i| {
+        (
+            i.key_pressed(egui::Key::Space),
+            i.key_pressed(egui::Key::Delete) || i.key_pressed(egui::Key::Backspace),
+            i.modifiers.command && i.key_pressed(egui::Key::Z),
+            i.key_pressed(egui::Key::Escape),
+            !i.modifiers.command && i.key_pressed(egui::Key::I),
+            !i.modifiers.command && i.key_pressed(egui::Key::O),
+        )
+    });
+    if mark_in {
+        state.mark_cut_start_at_playhead();
+    }
+    if mark_out {
+        state.mark_cut_end_at_playhead();
+    }
+    if space && state.timeline.active_frame_count() > 0 {
+        state.playback.toggle_play(&state.timeline);
+    }
+    if delete && !state.is_exporting() {
+        if state.selected_annotation_id.is_some() {
+            state.remove_selected_annotation();
+        } else if state.cut_selection.is_some() {
+            let _ = state.remove_selected_cut();
+        }
+    }
+    if undo {
+        state.undo_cut();
+    }
+    if escape {
+        if state.ann_tool != AnnotationTool::Select {
+            state.ann_tool = AnnotationTool::Select;
+        } else if state.selected_annotation_id.is_some() {
+            state.select_annotation(None);
+        } else {
+            state.clear_cut_selection();
+        }
     }
 }
 
@@ -302,8 +354,25 @@ fn handle_canvas_pointer_interaction(
     let primary_down = ui.input(|i| i.pointer.primary_down());
     let primary_released = ui.input(|i| i.pointer.primary_released());
 
+    // H-019: com uma ferramenta de desenho ativa, clicar/arrastar na imagem cria a anotacao ali.
+    if state.ann_tool != AnnotationTool::Select {
+        if canvas_resp.hovered() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Crosshair);
+        }
+        if primary_pressed && canvas_resp.hovered() {
+            if let Some(pos) = canvas_resp.interact_pointer_pos() {
+                if img_rect.contains(pos) {
+                    let default_text = state.catalog.t("editor.ann.text_default").to_owned();
+                    let _ = state.create_annotation_at(screen_to_frame(pos), &default_text);
+                }
+            }
+            return;
+        }
+    }
+
     if primary_pressed && canvas_resp.hovered() {
         if let Some(pos) = canvas_resp.interact_pointer_pos() {
+            state.playback.pause();
             let hit_radius = HANDLE_HALF_PX + 4.0;
 
             // 1. Check if user grabbed either resize handle of the currently selected annotation
@@ -358,6 +427,9 @@ fn handle_canvas_pointer_interaction(
             let (fx, fy) = screen_to_frame(pos);
             match state.canvas_drag {
                 CanvasDragMode::None => {}
+                CanvasDragMode::Creating { id, origin } => {
+                    let _ = state.resize_annotation(id, (origin.0, origin.1, fx, fy));
+                }
                 CanvasDragMode::Moving { id, last_px } => {
                     let dx = fx - last_px.0;
                     let dy = fy - last_px.1;
@@ -432,40 +504,87 @@ fn show_transport_bar(ui: &mut egui::Ui, state: &mut AppState) {
     });
 }
 
+/// H-019: barra logo abaixo da linha do tempo. Sem selecao, ensina o gesto; com selecao, mostra o
+/// trecho e a acao principal (Remover) no lugar onde a pessoa esta olhando.
+fn show_cut_action_bar(ui: &mut egui::Ui, state: &mut AppState) {
+    if !state.can_edit_cuts() {
+        return;
+    }
+    ui.add_space(4.0);
+    let Some((s, e)) = state.cut_selection else {
+        ui.horizontal_wrapped(|ui| {
+            ui.small(format!(
+                "✂ {}",
+                state.catalog.t("editor.cut.selection_none")
+            ));
+        });
+        return;
+    };
+    let (lo, hi) = if s <= e { (s, e) } else { (e, s) };
+    let frame = egui::Frame::NONE
+        .fill(Color32::from_rgb(0x3B, 0x2A, 0x0A))
+        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(0xA8, 0x6C, 0x08)))
+        .corner_radius(6.0)
+        .inner_margin(egui::Margin::symmetric(10, 6));
+    frame.show(ui, |ui| {
+        ui.set_min_width(ui.available_width());
+        ui.horizontal_wrapped(|ui| {
+            let start = format_mm_ss_tenths(lo);
+            let end = format_mm_ss_tenths(hi);
+            let duration = format!("{:.1} s", (hi - lo) as f64 / 1000.0);
+            ui.label(
+                egui::RichText::new(state.catalog.tf(
+                    "editor.cut.selection_range",
+                    &[("start", &start), ("end", &end), ("duration", &duration)],
+                ))
+                .color(Color32::from_rgb(0xFD, 0xE6, 0x8A)),
+            );
+            let remove = egui::Button::new(
+                egui::RichText::new(format!(
+                    "✂ {}",
+                    state.catalog.t("editor.action.remove_segment")
+                ))
+                .color(Color32::WHITE)
+                .strong(),
+            )
+            .fill(Color32::from_rgb(0xB9, 0x1C, 0x1C));
+            if ui
+                .add_enabled(!state.is_exporting(), remove)
+                .on_hover_text("Delete")
+                .clicked()
+            {
+                let _ = state.remove_selected_cut();
+            }
+            if ui
+                .button(state.catalog.t("editor.cut.clear"))
+                .on_hover_text("Esc")
+                .clicked()
+            {
+                state.clear_cut_selection();
+            }
+        });
+    });
+}
+
 fn show_cuts_panel(ui: &mut egui::Ui, state: &mut AppState) {
     ui.group(|ui| {
         ui.set_min_width(ui.available_width());
         ui.strong(state.catalog.t("editor.cut.section"));
-        ui.add_space(4.0);
+        ui.add_space(2.0);
+        ui.small(state.catalog.t("editor.cut.hint"));
+        ui.add_space(6.0);
 
-        // Ref. B-006: disable cut buttons when `frame_count == 0`
+        // Ref. B-006: tudo desabilitado quando `frame_count == 0`
         let can_cut = state.can_edit_cuts();
         ui.add_enabled_ui(can_cut, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                if ui
-                    .button(state.catalog.t("editor.cut.mark_start"))
-                    .clicked()
-                {
-                    state.mark_cut_start_at_playhead();
-                }
-                if ui.button(state.catalog.t("editor.cut.mark_end")).clicked() {
-                    state.mark_cut_end_at_playhead();
-                }
-                if ui
-                    .button(state.catalog.t("editor.action.remove_segment"))
-                    .clicked()
-                {
-                    let _ = state.remove_selected_cut();
-                }
-            });
-
             ui.horizontal_wrapped(|ui| {
                 let can_undo = can_cut && state.timeline.can_undo();
                 if ui
                     .add_enabled(
                         can_undo,
-                        egui::Button::new(state.catalog.t("editor.action.undo")),
+                        egui::Button::new(format!("⟲ {}", state.catalog.t("editor.action.undo"))),
                     )
+                    .on_hover_text("Ctrl+Z")
                     .clicked()
                 {
                     state.undo_cut();
@@ -481,30 +600,92 @@ fn show_cuts_panel(ui: &mut egui::Ui, state: &mut AppState) {
                     state.restore_original_cuts();
                 }
             });
+
+            ui.add_space(4.0);
+            let cuts: Vec<(u64, u64)> = state
+                .timeline
+                .cut_ranges()
+                .iter()
+                .map(|c| (c.start_ms, c.end_ms))
+                .collect();
+            if cuts.is_empty() {
+                ui.small(state.catalog.t("editor.cut.none_removed"));
+            } else {
+                ui.label(state.catalog.t("editor.cut.removed_list"));
+                let mut restore = None;
+                for (idx, (start, end)) in cuts.into_iter().enumerate() {
+                    ui.horizontal(|ui| {
+                        let s_lbl = format_mm_ss_tenths(start);
+                        let e_lbl = format_mm_ss_tenths(end);
+                        ui.monospace(state.catalog.tf(
+                            "editor.cut.removed_item",
+                            &[("start", &s_lbl), ("end", &e_lbl)],
+                        ));
+                        if ui
+                            .small_button(format!(
+                                "↺ {}",
+                                state.catalog.t("editor.cut.restore_one")
+                            ))
+                            .clicked()
+                        {
+                            restore = Some(idx);
+                        }
+                    });
+                }
+                if let Some(idx) = restore {
+                    state.restore_cut(idx);
+                }
+            }
         });
 
         ui.add_space(4.0);
-
-        let selection_text = if let Some((s, e)) = state.cut_selection {
-            let (lo, hi) = if s <= e { (s, e) } else { (e, s) };
-            let s_lbl = format_mm_ss_tenths(lo);
-            let e_lbl = format_mm_ss_tenths(hi);
-            state.catalog.tf(
-                "editor.cut.selection_range",
-                &[("start", &s_lbl), ("end", &e_lbl)],
-            )
-        } else {
-            state.catalog.t("editor.cut.selection_none").to_owned()
-        };
-        ui.label(selection_text);
-
         let trim_s = format_mm_ss_tenths(state.timeline.trim_start_ms());
         let trim_e = format_mm_ss_tenths(state.timeline.trim_end_ms());
-        ui.label(state.catalog.tf(
+        ui.small(state.catalog.tf(
             "editor.cut.trim_info",
             &[("start", &trim_s), ("end", &trim_e)],
         ));
+        ui.add(egui::Label::new(
+            egui::RichText::new(state.catalog.t("editor.cut.mark_hint"))
+                .small()
+                .weak(),
+        ));
     });
+}
+
+fn tool_label(state: &AppState, tool: AnnotationTool) -> String {
+    match tool {
+        AnnotationTool::Select => format!("⬉ {}", state.catalog.t("editor.ann.tool.select")),
+        AnnotationTool::Text => format!("T {}", state.catalog.t("editor.ann.add_text")),
+        AnnotationTool::Arrow => format!("↗ {}", state.catalog.t("editor.ann.add_arrow")),
+        AnnotationTool::Rect => format!("◻ {}", state.catalog.t("editor.ann.add_rect")),
+    }
+}
+
+fn kind_label(state: &AppState, ann: &Annotation) -> String {
+    match ann.kind {
+        AnnotationKind::Text => {
+            let mut text: String = ann.text.chars().take(18).collect();
+            if ann.text.chars().count() > 18 {
+                text.push('…');
+            }
+            format!("T “{text}”")
+        }
+        AnnotationKind::Arrow => format!("↗ {}", state.catalog.t("editor.ann.add_arrow")),
+        AnnotationKind::Rect => format!("◻ {}", state.catalog.t("editor.ann.add_rect")),
+    }
+}
+
+fn time_label(state: &AppState, ann: &Annotation) -> String {
+    if ann.full_gif {
+        state.catalog.t("editor.ann.time_full").to_owned()
+    } else {
+        format!(
+            "{:.1}–{:.1} s",
+            ann.start_ms as f64 / 1000.0,
+            ann.end_ms as f64 / 1000.0
+        )
+    }
 }
 
 fn show_annotations_panel(ui: &mut egui::Ui, state: &mut AppState) {
@@ -513,29 +694,47 @@ fn show_annotations_panel(ui: &mut egui::Ui, state: &mut AppState) {
         ui.strong(state.catalog.t("editor.ann.section"));
         ui.add_space(4.0);
 
-        // Ref. B-011: disable `+ Texto`, `+ Seta`, `+ Retângulo` when `frame_count == 0`
+        // Ref. B-011: tudo desabilitado quando `frame_count == 0`
         let can_annotate = state.can_add_annotations();
         ui.add_enabled_ui(can_annotate, |ui| {
+            // 1. Ferramentas: escolha e desenhe direto na imagem
+            ui.horizontal_wrapped(|ui| {
+                for tool in [
+                    AnnotationTool::Select,
+                    AnnotationTool::Text,
+                    AnnotationTool::Arrow,
+                    AnnotationTool::Rect,
+                ] {
+                    let label = tool_label(state, tool);
+                    if ui.selectable_label(state.ann_tool == tool, label).clicked() {
+                        state.ann_tool = tool;
+                        if tool != AnnotationTool::Select {
+                            state.playback.pause();
+                        }
+                    }
+                }
+            });
+            let hint_key = match state.ann_tool {
+                AnnotationTool::Select => "editor.ann.hint.select",
+                AnnotationTool::Text => "editor.ann.hint.text",
+                AnnotationTool::Arrow => "editor.ann.hint.arrow",
+                AnnotationTool::Rect => "editor.ann.hint.rect",
+            };
+            ui.small(state.catalog.t(hint_key));
+            ui.add_space(4.0);
+
+            // 2. Texto e cor (valem para a anotacao selecionada e para as proximas)
             ui.horizontal_wrapped(|ui| {
                 ui.label(state.catalog.t("editor.ann.text_label"));
-                ui.add(
+                let resp = ui.add(
                     egui::TextEdit::singleline(&mut state.ann_draft.text_input)
-                        .desired_width(150.0),
+                        .hint_text(state.catalog.t("editor.ann.text_default"))
+                        .desired_width(160.0),
                 );
-            });
-
-            ui.horizontal_wrapped(|ui| {
-                if ui.button(state.catalog.t("editor.ann.add_text")).clicked() {
-                    let _ = state.add_text_annotation();
-                }
-                if ui.button(state.catalog.t("editor.ann.add_arrow")).clicked() {
-                    let _ = state.add_arrow_annotation();
-                }
-                if ui.button(state.catalog.t("editor.ann.add_rect")).clicked() {
-                    let _ = state.add_rect_annotation();
+                if resp.changed() {
+                    state.sync_selected_text_from_draft();
                 }
             });
-
             ui.horizontal_wrapped(|ui| {
                 ui.label(state.catalog.t("editor.ann.color_label"));
                 for color_opt in AnnotationColor::ALL {
@@ -543,47 +742,151 @@ fn show_annotations_panel(ui: &mut egui::Ui, state: &mut AppState) {
                     let swatch = Color32::from_rgb(r, g, b);
                     let color_name = state.catalog.t(color_opt.i18n_key()).to_owned();
                     let is_selected = state.ann_draft.color == color_opt;
-                    let btn = egui::Button::new(if is_selected { "●" } else { " " })
+                    let mark = if is_selected { "✔" } else { " " };
+                    let text_color = if (u32::from(r) + u32::from(g) + u32::from(b)) > 450 {
+                        Color32::BLACK
+                    } else {
+                        Color32::WHITE
+                    };
+                    let btn = egui::Button::new(egui::RichText::new(mark).color(text_color))
                         .fill(swatch)
-                        .min_size(Vec2::new(22.0, 20.0));
+                        .stroke(if is_selected {
+                            Stroke::new(2.0_f32, HANDLE_SKY_BLUE)
+                        } else {
+                            Stroke::new(1.0_f32, Color32::from_gray(90))
+                        })
+                        .min_size(Vec2::new(24.0, 22.0));
                     if ui.add(btn).on_hover_text(color_name).clicked() {
-                        state.ann_draft.color = color_opt;
+                        state.set_annotation_color(color_opt);
                     }
                 }
             });
 
-            let has_selection = state.selected_annotation_id.is_some();
-            ui.add_enabled_ui(has_selection, |ui| {
-                ui.checkbox(
-                    &mut state.ann_draft.full_gif,
-                    state.catalog.t("editor.ann.full_gif"),
-                );
-
-                // Ref. B-008: time inputs stay enabled when `!ann_draft.full_gif` and keep user text on error
-                ui.add_enabled_ui(!state.ann_draft.full_gif, |ui| {
+            // 3. Anotacao selecionada: quando aparece e remover
+            if state.selected_annotation_id.is_some() {
+                ui.separator();
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(state.catalog.t("editor.ann.visible_label"));
+                    let full_label = state.catalog.t("editor.ann.time_full").to_owned();
+                    let range_label = state.catalog.t("editor.ann.visible.range").to_owned();
+                    let mut full = state.ann_draft.full_gif;
+                    let r1 = ui.radio_value(&mut full, true, full_label);
+                    let r2 = ui.radio_value(&mut full, false, range_label);
+                    if r1.changed() || r2.changed() {
+                        state.ann_draft.full_gif = full;
+                        if !full {
+                            let (start, end) = default_range_inputs(
+                                state.playback.source_pos_ms(&state.timeline),
+                                state.timeline.raw_duration_ms(),
+                            );
+                            state.ann_draft.start_secs = start;
+                            state.ann_draft.end_secs = end;
+                        }
+                        state.sync_selected_time_from_draft();
+                    }
+                });
+                if !state.ann_draft.full_gif {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(state.catalog.t("editor.ann.start_label"));
-                        ui.add(
+                        let a = ui.add(
                             egui::TextEdit::singleline(&mut state.ann_draft.start_secs)
-                                .desired_width(58.0),
+                                .desired_width(52.0),
                         );
+                        if ui
+                            .small_button(state.catalog.t("editor.ann.set_now"))
+                            .on_hover_text(state.catalog.t("editor.ann.set_now_hint"))
+                            .clicked()
+                        {
+                            state.set_annotation_time_bound_to_playhead(true);
+                        }
                         ui.label(state.catalog.t("editor.ann.end_label"));
-                        ui.add(
+                        let b = ui.add(
                             egui::TextEdit::singleline(&mut state.ann_draft.end_secs)
-                                .desired_width(58.0),
+                                .desired_width(52.0),
                         );
+                        if ui
+                            .small_button(state.catalog.t("editor.ann.set_now"))
+                            .on_hover_text(state.catalog.t("editor.ann.set_now_hint"))
+                            .clicked()
+                        {
+                            state.set_annotation_time_bound_to_playhead(false);
+                        }
+                        if a.changed() || b.changed() {
+                            state.sync_selected_time_from_draft();
+                        }
                     });
-                });
+                    if state.ann_time_error {
+                        ui.colored_label(
+                            Color32::from_rgb(0xF8, 0x71, 0x71),
+                            state.catalog.t("editor.ann.time_invalid"),
+                        );
+                    }
+                }
+                if ui
+                    .button(format!("🗑 {}", state.catalog.t("editor.ann.remove")))
+                    .on_hover_text("Delete")
+                    .clicked()
+                {
+                    state.remove_selected_annotation();
+                }
+            }
 
-                ui.horizontal_wrapped(|ui| {
-                    if ui.button(state.catalog.t("editor.ann.apply")).clicked() {
-                        let _ = state.apply_selected_annotation();
-                    }
-                    if ui.button(state.catalog.t("editor.ann.remove")).clicked() {
-                        state.remove_selected_annotation();
-                    }
-                });
-            });
+            // 4. Lista de anotacoes
+            ui.separator();
+            if state.annotations.is_empty() {
+                ui.small(state.catalog.t("editor.ann.list_empty"));
+            } else {
+                let rows: Vec<(u64, String)> = state
+                    .annotations
+                    .items()
+                    .iter()
+                    .map(|ann| {
+                        let color = AnnotationColor::ALL
+                            .into_iter()
+                            .find(|c| c.hex().eq_ignore_ascii_case(&ann.color))
+                            .map(|c| state.catalog.t(c.i18n_key()).to_owned())
+                            .unwrap_or_default();
+                        (
+                            ann.id,
+                            format!(
+                                "{} · {} · {}",
+                                kind_label(state, ann),
+                                color,
+                                time_label(state, ann)
+                            ),
+                        )
+                    })
+                    .collect();
+                let mut remove_id = None;
+                for (id, label) in rows {
+                    ui.horizontal(|ui| {
+                        let selected = state.selected_annotation_id == Some(id);
+                        if ui.selectable_label(selected, label).clicked() {
+                            state.playback.pause();
+                            state.ann_tool = AnnotationTool::Select;
+                            state.select_annotation(Some(id));
+                            // Mostra a anotacao: leva a agulha ate quando ela aparece.
+                            if let Some(ann) = state.annotations.get(id).cloned() {
+                                let src = state.playback.source_pos_ms(&state.timeline);
+                                if !ann.is_visible_at_ms(src) {
+                                    state.playback.seek_source_ms(&state.timeline, ann.start_ms);
+                                }
+                            }
+                        }
+                        if ui
+                            .small_button("✖")
+                            .on_hover_text(state.catalog.t("editor.ann.remove"))
+                            .clicked()
+                        {
+                            remove_id = Some(id);
+                        }
+                    });
+                }
+                if let Some(id) = remove_id {
+                    state.select_annotation(Some(id));
+                    state.remove_selected_annotation();
+                }
+            }
         });
     });
 }

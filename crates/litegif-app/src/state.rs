@@ -218,6 +218,11 @@ pub enum TimelineDragKind {
     TrimStart,
     TrimEnd,
     Seeking,
+    /// H-019: botao pressionado no trilho; vira selecao se o mouse andar mais que o limite,
+    /// senao foi so um clique para posicionar.
+    PendingSelect {
+        anchor_ms: u64,
+    },
     SelectingRange {
         anchor_ms: u64,
     },
@@ -240,6 +245,10 @@ pub enum TimelineMoveAction {
 #[derive(Debug, Clone, Default)]
 pub struct TimelineInteractionState {
     pub drag: TimelineDragKind,
+    /// Distancia (ms de gravacao) que o mouse precisa andar para um clique virar selecao.
+    pub drag_threshold_ms: u64,
+    /// Profundidade do desfazer quando o arrasto comecou (junta o arrasto num passo so).
+    pub undo_depth_at_press: Option<usize>,
 }
 
 impl TimelineInteractionState {
@@ -259,6 +268,8 @@ impl TimelineInteractionState {
         self.drag = TimelineDragKind::TrimEnd;
     }
 
+    /// Clique no trilho: posiciona a agulha. Com `Shift` comeca uma selecao na hora; sem `Shift`,
+    /// arrastar alem de `drag_threshold_ms` tambem seleciona o trecho (H-019).
     pub fn begin_track_press(&mut self, source_ms: u64, shift_held: bool) -> TimelineMoveAction {
         if shift_held {
             self.drag = TimelineDragKind::SelectingRange {
@@ -266,9 +277,17 @@ impl TimelineInteractionState {
             };
             TimelineMoveAction::SelectRange(source_ms, source_ms)
         } else {
-            self.drag = TimelineDragKind::Seeking;
+            self.drag = TimelineDragKind::PendingSelect {
+                anchor_ms: source_ms,
+            };
             TimelineMoveAction::SeekSource(source_ms)
         }
+    }
+
+    /// Clique sobre a agulha: arrastar move a agulha (scrub) em vez de selecionar.
+    pub fn begin_scrub(&mut self, source_ms: u64) -> TimelineMoveAction {
+        self.drag = TimelineDragKind::Seeking;
+        TimelineMoveAction::SeekSource(source_ms)
     }
 
     pub fn update_pointer_move(
@@ -281,6 +300,13 @@ impl TimelineInteractionState {
             TimelineDragKind::TrimStart => TimelineMoveAction::TrimStart(source_ms),
             TimelineDragKind::TrimEnd => TimelineMoveAction::TrimEnd(source_ms),
             TimelineDragKind::Seeking => TimelineMoveAction::SeekSource(source_ms),
+            TimelineDragKind::PendingSelect { anchor_ms } => {
+                if source_ms.abs_diff(anchor_ms) <= self.drag_threshold_ms {
+                    return TimelineMoveAction::None;
+                }
+                self.drag = TimelineDragKind::SelectingRange { anchor_ms };
+                TimelineMoveAction::SelectRange(anchor_ms.min(source_ms), anchor_ms.max(source_ms))
+            }
             TimelineDragKind::SelectingRange { anchor_ms } => {
                 // Ref. B-005: ignore `_shift_held_now`; preserve anchor until mouse release!
                 let start = anchor_ms.min(source_ms);
@@ -340,10 +366,25 @@ impl AnnotationDraftState {
     }
 }
 
+/// H-019: ferramenta ativa no painel de anotacoes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum AnnotationTool {
+    #[default]
+    Select,
+    Text,
+    Arrow,
+    Rect,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum CanvasDragMode {
     #[default]
     None,
+    /// H-019: desenhando uma seta/retangulo recem-criado a partir de `origin`.
+    Creating {
+        id: u64,
+        origin: (i32, i32),
+    },
     Moving {
         id: u64,
         last_px: (i32, i32),
@@ -446,6 +487,10 @@ pub struct AppState {
     pub selected_annotation_id: Option<u64>,
     pub ann_draft: AnnotationDraftState,
     pub canvas_drag: CanvasDragMode,
+    /// H-019: ferramenta de desenho escolhida (Selecionar, Texto, Seta, Retangulo).
+    pub ann_tool: AnnotationTool,
+    /// H-019: erro de tempo da anotacao mostrado ao lado dos campos (sem banner).
+    pub ann_time_error: bool,
     pub annotations_revision: u64,
 
     // Quality & export state
@@ -531,6 +576,8 @@ impl AppState {
             selected_annotation_id: None,
             ann_draft: AnnotationDraftState::default(),
             canvas_drag: CanvasDragMode::default(),
+            ann_tool: AnnotationTool::Select,
+            ann_time_error: false,
             annotations_revision: 0,
             export_options,
             last_generated_size_bytes: None,
@@ -965,6 +1012,8 @@ impl AppState {
         self.annotations.clear();
         self.selected_annotation_id = None;
         self.ann_draft.reset();
+        self.ann_tool = AnnotationTool::Select;
+        self.ann_time_error = false;
         self.canvas_drag = CanvasDragMode::None;
         self.annotations_revision = self.annotations_revision.wrapping_add(1);
 
@@ -1056,6 +1105,7 @@ impl AppState {
         if !self.can_edit_cuts() {
             return;
         }
+        self.playback.pause();
         let src = self.playback.source_pos_ms(&self.timeline);
         let end = self.cut_selection.map_or(src, |(_, e)| e.max(src));
         self.cut_selection = Some((src, end));
@@ -1065,9 +1115,83 @@ impl AppState {
         if !self.can_edit_cuts() {
             return;
         }
+        self.playback.pause();
         let src = self.playback.source_pos_ms(&self.timeline);
-        let start = self.cut_selection.map_or(0, |(s, _)| s.min(src));
+        let trim_start = self.timeline.trim_start_ms();
+        let start = self.cut_selection.map_or(trim_start, |(s, _)| s.min(src));
         self.cut_selection = Some((start, src));
+    }
+
+    /// H-019: inicio de um arrasto na linha do tempo — pausa a reproducao (a agulha para onde a
+    /// pessoa clicou) e guarda a profundidade do desfazer.
+    pub fn begin_timeline_drag(&mut self) {
+        self.playback.pause();
+        self.timeline_interaction.undo_depth_at_press = Some(self.timeline.undo_depth());
+    }
+
+    /// H-019: fim do arrasto — todas as mudancas de alca viram um unico passo de desfazer.
+    /// Um clique (sem arrastar) sobre um trecho removido (vermelho) o restaura; ao terminar de
+    /// selecionar, a pre-visualizacao vai para o inicio do trecho, mostrando o que sera removido.
+    pub fn finish_timeline_drag(&mut self) {
+        if let Some(depth) = self.timeline_interaction.undo_depth_at_press.take() {
+            self.timeline.squash_undo_since(depth);
+        }
+        match self.timeline_interaction.drag {
+            TimelineDragKind::PendingSelect { anchor_ms } => {
+                if let Some(index) = self.timeline.cut_index_at(anchor_ms) {
+                    self.restore_cut(index);
+                }
+            }
+            TimelineDragKind::SelectingRange { .. } => {
+                if let Some((s, e)) = self.cut_selection {
+                    if s == e {
+                        self.cut_selection = None;
+                    } else {
+                        self.playback.seek_source_ms(&self.timeline, s.min(e));
+                    }
+                }
+            }
+            _ => {}
+        }
+        self.timeline_interaction.end_pointer_up();
+    }
+
+    /// H-019: devolve ao GIF o trecho removido de indice `index` (com desfazer).
+    pub fn restore_cut(&mut self, index: usize) {
+        if !self.can_edit_cuts() {
+            return;
+        }
+        if self.timeline.restore_cut_at(index).is_ok() {
+            self.clear_error();
+            self.playback.clamp_to_timeline(&self.timeline);
+            self.invalidate_generated_gif();
+            self.status = StatusMessage::simple("editor.cut.restored_status");
+        }
+    }
+
+    /// H-019: aparar arrastando a alca. Posicoes invalidas (alca passando da outra, tudo cortado)
+    /// sao ignoradas em silencio para nao piscar o banner de erro a cada quadro.
+    pub fn drag_timeline_trim(&mut self, start: Option<u64>, end: Option<u64>) {
+        if !self.can_edit_cuts() {
+            return;
+        }
+        let before = (self.timeline.trim_start_ms(), self.timeline.trim_end_ms());
+        let result = match (start, end) {
+            (Some(ms), _) => self.timeline.set_trim_start(ms),
+            (_, Some(ms)) => self.timeline.set_trim_end(ms),
+            _ => return,
+        };
+        if result.is_ok() {
+            self.playback.clamp_to_timeline(&self.timeline);
+            if (self.timeline.trim_start_ms(), self.timeline.trim_end_ms()) != before {
+                self.invalidate_generated_gif();
+            }
+        }
+    }
+
+    /// H-019: limpa o trecho selecionado (Esc).
+    pub fn clear_cut_selection(&mut self) {
+        self.cut_selection = None;
     }
 
     pub fn remove_selected_cut(&mut self) -> Result<()> {
@@ -1088,6 +1212,13 @@ impl AppState {
             Ok(()) => {
                 self.cut_selection = None;
                 self.clear_error();
+                self.status = StatusMessage::with_params(
+                    "editor.cut.removed_status",
+                    vec![(
+                        "duration",
+                        format!("{:.1} s", start_ms.abs_diff(end_ms) as f64 / 1000.0),
+                    )],
+                );
                 self.playback.clamp_to_timeline(&self.timeline);
                 if self.timeline.cut_ranges() != prev_cuts.as_slice() {
                     self.invalidate_generated_gif();
@@ -1138,11 +1269,139 @@ impl AppState {
         }
         self.selected_annotation_id = id;
         self.canvas_drag = CanvasDragMode::None;
+        self.ann_time_error = false;
         if let Some(ann_id) = id {
             if let Some(ann) = self.annotations.get(ann_id).cloned() {
                 self.ann_draft.load_from_annotation(&ann);
             }
         }
+    }
+
+    /// H-019: cria a anotacao da ferramenta ativa no ponto clicado da imagem (pixels do quadro).
+    /// Seta e retangulo comecam pequenos e crescem enquanto o mouse e arrastado
+    /// ([`CanvasDragMode::Creating`]); texto aparece com o canto no ponto clicado. A ferramenta
+    /// volta para Selecionar e a nova anotacao fica selecionada.
+    pub fn create_annotation_at(
+        &mut self,
+        point: (i32, i32),
+        default_text: &str,
+    ) -> Result<Annotation> {
+        let tool = self.ann_tool;
+        if tool == AnnotationTool::Select {
+            return Err(LiteGifError::new(
+                "error.annotation.not_found",
+                "no drawing tool",
+            ));
+        }
+        self.playback.pause();
+        if tool == AnnotationTool::Text && self.ann_draft.text_input.trim().is_empty() {
+            self.ann_draft.text_input = default_text.to_owned();
+        }
+        let created = match tool {
+            AnnotationTool::Text => self.add_text_annotation(),
+            AnnotationTool::Arrow => self.add_arrow_annotation(),
+            AnnotationTool::Rect => self.add_rect_annotation(),
+            AnnotationTool::Select => unreachable!(),
+        }?;
+        let (px, py) = point;
+        let placed = if tool == AnnotationTool::Text {
+            self.move_annotation_by(created.id, px - created.x, py - created.y)?
+        } else {
+            self.canvas_drag = CanvasDragMode::Creating {
+                id: created.id,
+                origin: point,
+            };
+            self.resize_annotation(created.id, (px, py, px + 1, py + 1))?
+        };
+        self.ann_tool = AnnotationTool::Select;
+        self.ann_draft.load_from_annotation(&placed);
+        Ok(placed)
+    }
+
+    /// H-019: muda a cor padrao e, se houver anotacao selecionada, aplica nela na hora.
+    pub fn set_annotation_color(&mut self, color: AnnotationColor) {
+        self.ann_draft.color = color;
+        let Some(id) = self.selected_annotation_id else {
+            return;
+        };
+        let before = self.annotations.get(id).cloned();
+        if let Ok(updated) = self.annotations.set_color(id, color.hex()) {
+            if before.as_ref() != Some(&updated) {
+                self.bump_annotations_and_invalidate();
+            }
+        }
+    }
+
+    /// H-019: o texto digitado atualiza a anotacao de texto selecionada na hora (texto vazio e
+    /// ignorado ate a pessoa digitar algo).
+    pub fn sync_selected_text_from_draft(&mut self) {
+        let Some(id) = self.selected_annotation_id else {
+            return;
+        };
+        let Some(before) = self.annotations.get(id).cloned() else {
+            return;
+        };
+        if before.kind != AnnotationKind::Text {
+            return;
+        }
+        let Ok(text) = validate_non_empty_text(&self.ann_draft.text_input) else {
+            return;
+        };
+        if text != before.text {
+            if let Ok(updated) = self.annotations.set_text(id, &text) {
+                if updated != before {
+                    self.bump_annotations_and_invalidate();
+                }
+            }
+        }
+    }
+
+    /// H-019: aplica na hora o intervalo de exibicao do rascunho (GIF inteiro ou inicio/fim em
+    /// segundos). Valor invalido nao mexe na anotacao e marca `ann_time_error` (sem banner).
+    pub fn sync_selected_time_from_draft(&mut self) {
+        let Some(id) = self.selected_annotation_id else {
+            return;
+        };
+        let Some(before) = self.annotations.get(id).cloned() else {
+            return;
+        };
+        let range = if self.ann_draft.full_gif {
+            Ok((0, 0))
+        } else {
+            parse_time_range_seconds(&self.ann_draft.start_secs, &self.ann_draft.end_secs)
+        };
+        match range {
+            Ok((start_ms, end_ms)) => {
+                self.ann_time_error = false;
+                if let Ok(updated) =
+                    self.annotations
+                        .set_time_range(id, self.ann_draft.full_gif, start_ms, end_ms)
+                {
+                    if updated != before {
+                        self.bump_annotations_and_invalidate();
+                    }
+                }
+            }
+            Err(_) => self.ann_time_error = true,
+        }
+    }
+
+    /// H-019: botao "agora" — usa a posicao da agulha como inicio ou fim da anotacao selecionada.
+    pub fn set_annotation_time_bound_to_playhead(&mut self, is_start: bool) {
+        self.playback.pause();
+        let secs = format_ms_to_seconds_input(self.playback.source_pos_ms(&self.timeline));
+        if self.ann_draft.full_gif {
+            self.ann_draft.full_gif = false;
+            let total = format_ms_to_seconds_input(self.timeline.raw_duration_ms());
+            self.ann_draft.start_secs = "0.00".to_owned();
+            self.ann_draft.end_secs = total;
+        }
+        if is_start {
+            self.ann_draft.start_secs = secs;
+        } else {
+            self.ann_draft.end_secs = secs;
+        }
+        self.sync_selected_time_from_draft();
     }
 
     pub fn add_text_annotation(&mut self) -> Result<Annotation> {
@@ -1694,6 +1953,14 @@ pub fn format_mm_ss_tenths(ms: u64) -> String {
     let mins = total_secs / 60;
     let secs = total_secs % 60;
     format!("{mins:02}:{secs:02}.{tenths}")
+}
+
+/// H-019: ao desmarcar "GIF inteiro", preenche um intervalo util (inicio da agulha ate o fim).
+pub fn default_range_inputs(playhead_ms: u64, duration_ms: u64) -> (String, String) {
+    (
+        format_ms_to_seconds_input(playhead_ms.min(duration_ms)),
+        format_ms_to_seconds_input(duration_ms),
+    )
 }
 
 pub fn format_ms_to_seconds_input(ms: u64) -> String {

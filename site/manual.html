@@ -169,11 +169,12 @@
         <div class="tblwrap"><table class="tbl">
           <thead><tr><th>Para…</th><th>Faça</th></tr></thead>
           <tbody>
-            <tr><td>Ir para um momento</td><td>Clique ou arraste na linha do tempo.</td></tr>
+            <tr><td>Ir para um momento</td><td>Clique na linha do tempo (ou arraste a agulha branca). A reprodução pausa onde você clicou.</td></tr>
             <tr><td>Cortar início e fim (trim)</td><td>Arraste as alças verdes nas pontas da linha do tempo.</td></tr>
-            <tr><td>Selecionar um trecho do meio</td><td><kbd>Shift</kbd> + arrastar na linha do tempo, ou posicione e use <strong>Início do trecho</strong> e <strong>Fim do trecho</strong>.</td></tr>
-            <tr><td>Remover o trecho</td><td><strong>Remover trecho</strong> (ele aparece hachurado em vermelho).</td></tr>
-            <tr><td>Voltar atrás</td><td><strong>Desfazer</strong> (um passo) ou <strong>Restaurar original</strong> (tudo).</td></tr>
+            <tr><td>Tirar um pedaço do meio</td><td>Arraste sobre a linha do tempo: o trecho fica amarelo e, logo abaixo, aparece a barra <strong>Trecho selecionado</strong> com <strong>✂ Remover trecho</strong> (ou <kbd>Delete</kbd>). <strong>Cancelar</strong> ou <kbd>Esc</kbd> desiste. Preferindo marcar pela agulha, use <kbd>I</kbd> (início) e <kbd>O</kbd> (fim).</td></tr>
+            <tr><td>Devolver um pedaço removido</td><td>Clique no trecho vermelho riscado (ou em <strong>↺ Restaurar</strong> na lista de <strong>Trechos removidos</strong>).</td></tr>
+            <tr><td>Voltar atrás</td><td><strong>Desfazer</strong> ou <kbd>Ctrl</kbd>+<kbd>Z</kbd> (cada arrasto conta como um passo) ou <strong>Restaurar original</strong> (tudo).</td></tr>
+            <tr><td>Reproduzir / pausar</td><td><kbd>Espaço</kbd></td></tr>
             <tr><td>Jogar fora e gravar de novo</td><td><strong>Descartar</strong> — confirma e apaga os arquivos temporários.</td></tr>
           </tbody>
         </table></div>
@@ -183,11 +184,12 @@
         <div class="tblwrap"><table class="tbl">
           <thead><tr><th>To…</th><th>Do</th></tr></thead>
           <tbody>
-            <tr><td>Jump to a moment</td><td>Click or drag on the timeline.</td></tr>
+            <tr><td>Jump to a moment</td><td>Click the timeline (or drag the white playhead). Playback pauses where you click.</td></tr>
             <tr><td>Trim start and end</td><td>Drag the green handles at the timeline ends.</td></tr>
-            <tr><td>Select a middle segment</td><td><kbd>Shift</kbd> + drag on the timeline, or seek and use <strong>Mark cut start</strong> and <strong>Mark cut end</strong>.</td></tr>
-            <tr><td>Remove the segment</td><td><strong>Remove segment</strong> (shown hatched in red).</td></tr>
-            <tr><td>Go back</td><td><strong>Undo</strong> (one step) or <strong>Restore original</strong> (everything).</td></tr>
+            <tr><td>Take out a middle part</td><td>Drag across the timeline: the segment turns yellow and the <strong>Selected segment</strong> bar appears right below with <strong>✂ Remove segment</strong> (or <kbd>Delete</kbd>). <strong>Cancel</strong> or <kbd>Esc</kbd> backs out. To mark at the playhead instead, use <kbd>I</kbd> (in) and <kbd>O</kbd> (out).</td></tr>
+            <tr><td>Bring a removed part back</td><td>Click the hatched red segment (or <strong>↺ Restore</strong> in the <strong>Removed segments</strong> list).</td></tr>
+            <tr><td>Go back</td><td><strong>Undo</strong> or <kbd>Ctrl</kbd>+<kbd>Z</kbd> (each drag is one step) or <strong>Restore original</strong> (everything).</td></tr>
+            <tr><td>Play / pause</td><td><kbd>Space</kbd></td></tr>
             <tr><td>Throw it away and record again</td><td><strong>Discard</strong> — asks first and deletes the temporary files.</td></tr>
           </tbody>
         </table></div>
@@ -199,21 +201,23 @@
       <h2><span class="pt">4. Anotações</span><span class="en">4. Annotations</span></h2>
       <div class="pt">
         <ol class="steps">
-          <li>No painel <strong>Anotações</strong>, escolha a <strong>Cor</strong> (vermelho, amarelo, verde, azul, branco ou preto).</li>
-          <li>Clique em <strong>+ Texto</strong> (digite antes em <strong>Texto:</strong>), <strong>+ Seta</strong> ou <strong>+ Retângulo</strong>.</li>
-          <li>Arraste na pré-visualização para posicionar. Na seta, a ponta fica onde você solta o mouse.</li>
-          <li>Para mostrar só por um tempo, desmarque <strong>Exibir no GIF inteiro</strong>, preencha <strong>Início (s)</strong> e <strong>Fim (s)</strong> e clique em <strong>Aplicar</strong>.</li>
-          <li>Selecione uma anotação e use <strong>Remover</strong> para apagá-la.</li>
+          <li>No painel <strong>Anotações</strong>, escolha a ferramenta: <strong>T Texto</strong>, <strong>↗ Seta</strong> ou <strong>▭ Retângulo</strong>. A reprodução pausa para você desenhar no quadro certo.</li>
+          <li><strong>Seta e retângulo:</strong> arraste sobre a imagem. Na seta, a ponta fica onde você solta o mouse. <strong>Texto:</strong> digite no campo <strong>Texto</strong> e clique onde ele deve aparecer.</li>
+          <li>A ferramenta volta para <strong>⬉ Selecionar</strong> e a anotação nova fica selecionada: arraste-a para mover e use os quadradinhos azuis para redimensionar.</li>
+          <li>Com uma anotação selecionada, a <strong>Cor</strong> e o <strong>Texto</strong> mudam na hora — não há botão de aplicar.</li>
+          <li>Para mostrar só por um tempo, escolha <strong>Só em um trecho</strong> e use os botões <strong>agora</strong> para pegar o início e o fim pela agulha (ou digite em segundos).</li>
+          <li>A lista no fim do painel mostra todas as anotações; clique para selecionar (a agulha vai até quando ela aparece) e <strong>✕</strong> para apagar. <kbd>Delete</kbd> apaga a selecionada e <kbd>Esc</kbd> sai da ferramenta.</li>
         </ol>
         <p>O texto ganha contorno automático para ficar legível sobre qualquer fundo.</p>
       </div>
       <div class="en">
         <ol class="steps">
-          <li>In the <strong>Annotations</strong> panel, choose a <strong>Color</strong> (red, yellow, green, blue, white or black).</li>
-          <li>Click <strong>+ Text</strong> (type it first in <strong>Text:</strong>), <strong>+ Arrow</strong> or <strong>+ Rectangle</strong>.</li>
-          <li>Drag on the preview to place it. For arrows, the tip is where you release the mouse.</li>
-          <li>To show it only for a while, untick <strong>Show on full GIF</strong>, fill <strong>Start (s)</strong> and <strong>End (s)</strong> and click <strong>Apply</strong>.</li>
-          <li>Select an annotation and use <strong>Remove</strong> to delete it.</li>
+          <li>In the <strong>Annotations</strong> panel, pick a tool: <strong>T Text</strong>, <strong>↗ Arrow</strong> or <strong>▭ Rectangle</strong>. Playback pauses so you draw on the right frame.</li>
+          <li><strong>Arrow and rectangle:</strong> drag on the image; the arrow tip is where you release the mouse. <strong>Text:</strong> type in the <strong>Text</strong> field and click where it should appear.</li>
+          <li>The tool switches back to <strong>⬉ Select</strong> and the new annotation stays selected: drag it to move and use the blue squares to resize.</li>
+          <li>With an annotation selected, <strong>Color</strong> and <strong>Text</strong> change instantly — there is no apply button.</li>
+          <li>To show it only for a while, choose <strong>Only for a while</strong> and use the <strong>now</strong> buttons to take the start and end from the playhead (or type seconds).</li>
+          <li>The list at the bottom shows every annotation; click to select it (the playhead jumps to when it shows) and <strong>✕</strong> to delete. <kbd>Delete</kbd> removes the selected one and <kbd>Esc</kbd> leaves the tool.</li>
         </ol>
         <p>Text gets an automatic outline so it stays readable on any background.</p>
       </div>
