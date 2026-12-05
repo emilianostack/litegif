@@ -3,12 +3,14 @@
 ## [Nao lancado]
 
 ### Adicionado
+- Instaladores nativos e versoes portateis para Windows x64 (`setup.exe` sem admin e `portable.zip`), Linux x64 (`.deb`, `.rpm`, `.AppImage` e `portable.tar.gz`) e macOS Apple Silicon e Intel (`.dmg` e `portable.zip`), com `SHA256SUMS.txt`, guia de instalacao bilingue e CI/CD no GitHub Actions validando e empacotando nos 3 sistemas (H-015).
 - Interface grafica desktop nativa em Rust (`egui`/`eframe`) bilingue PT-BR/EN: tela de captura (area recortada com selecao sobre a tela congelada, janela especifica ou tela inteira), barra de gravacao, editor com pre-visualizacao em loop, linha do tempo com cortes, anotacoes no canvas e painel de qualidade com geracao em segundo plano, salvar e copiar GIF; verificacao headless `litegif --check [--portable]` (H-014).
 - Adaptadores nativos de captura de tela, enumeracao de janelas/monitores, verificacao de permissoes e copia de arquivo `.gif` na area de transferencia para Windows x64, Linux (X11 e Wayland via XDG Desktop Portal + PipeWire) e macOS (ARM64 e Intel), acompanhados de `RecordingController` em thread dedicada com gravacao deterministica e descarte seguro de sessoes (H-013).
 - Renderizador grafico de anotacoes (`FrameRenderer`) com fonte TrueType embutida, perfis de qualidade (`Leve`, `Equilibrado` e `Alta`), motor GIF89a em streaming com deduplicacao temporal e cancelamento cooperativo, e servico de exportacao (`ExportService`) com cache deterministico e salvamento atomico (H-012).
 - Nucleo de dominio em Rust (`litegif-core`) com configuracoes persistentes e modo portatil (`portable.marker` / `--portable`), internacionalizacao imediata PT-BR/EN com fallback seguro, sessoes temporarias isoladas em disco com protecao contra path traversal, linha do tempo nao-destrutiva com historico de desfazer/restaurar e anotacoes visuais (texto, seta e retangulo) com validacao estrita de intervalos finitos (H-011).
 
 ### Corrigido
+- O LiteGif volta a compilar no Linux com Rust 1.100 ou superior (H-015).
 - A janela do aplicativo passa a abrir em placas de video e drivers com OpenGL abaixo de 3.3 (ex.: Intel HD Graphics 3000 no Windows 10 e maquinas virtuais) (B-016).
 - A selecao de area volta a aparecer e a registrar as coordenadas corretas em telas com escala diferente de 100% (125%, 150%, Retina) e em placas de video antigas (B-017).
 
