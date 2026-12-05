@@ -2,6 +2,8 @@
 
 ## [Nao lancado]
 
+## [0.3.0] - 2026-12-05
+
 ### Adicionado
 - Instaladores nativos e versoes portateis para Windows x64 (`setup.exe` sem admin e `portable.zip`), Linux x64 (`.deb`, `.rpm`, `.AppImage` e `portable.tar.gz`) e macOS Apple Silicon e Intel (`.dmg` e `portable.zip`), com `SHA256SUMS.txt`, guia de instalacao bilingue e CI/CD no GitHub Actions validando e empacotando nos 3 sistemas (H-015).
 - Interface grafica desktop nativa em Rust (`egui`/`eframe`) bilingue PT-BR/EN: tela de captura (area recortada com selecao sobre a tela congelada, janela especifica ou tela inteira), barra de gravacao, editor com pre-visualizacao em loop, linha do tempo com cortes, anotacoes no canvas e painel de qualidade com geracao em segundo plano, salvar e copiar GIF; verificacao headless `litegif --check [--portable]` (H-014).
