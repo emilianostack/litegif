@@ -2205,7 +2205,7 @@
       "depende_de": [
         "H-014"
       ],
-      "status": "em_dev",
+      "status": "em_revisao",
       "tarefas": [
         {
           "id": "T1",
@@ -2249,6 +2249,13 @@
           "para": "em_dev",
           "agente": "Desenvolvedor",
           "nota": ""
+        },
+        {
+          "quando": "2026-12-05 09:08",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": "Testes 13/13; validado com a tela real (lista, screenshot, gravacao e export)"
         }
       ]
     }
