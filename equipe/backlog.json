@@ -2711,7 +2711,7 @@
       "depende_de": [
         "H-020"
       ],
-      "status": "em_dev",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
@@ -2755,6 +2755,27 @@
           "para": "em_dev",
           "agente": "Desenvolvedor",
           "nota": ""
+        },
+        {
+          "quando": "2026-12-05 16:54",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": "CI 47560081169 verde"
+        },
+        {
+          "quando": "2026-12-05 16:54",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-05 16:54",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "sem teste visual em Mac/Linux"
         }
       ]
     }
