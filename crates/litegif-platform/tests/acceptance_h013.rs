@@ -176,6 +176,7 @@ struct ProgrammableCapturer {
     signal: Arc<CaptureSignal>,
     calls: Arc<AtomicUsize>,
     behavior: CaptureBehavior,
+    disk_sabotaged: bool,
 }
 
 impl ProgrammableCapturer {
@@ -186,6 +187,7 @@ impl ProgrammableCapturer {
                 signal,
                 calls: Arc::clone(&calls),
                 behavior,
+                disk_sabotaged: false,
             },
             calls,
         )
@@ -236,8 +238,10 @@ impl ScreenCapturer for ProgrammableCapturer {
                 Ok(frame)
             }
             CaptureBehavior::SabotageDiskAfterFirstFrame { base_temp } => {
-                if call_idx == 1 {
-                    sabotage_second_frame_paths(base_temp);
+                // Desde a H-017 o PNG e gravado numa thread separada: o 1o quadro pode ainda nao
+                // estar no disco na 2a captura, entao tenta a cada captura ate conseguir.
+                if call_idx >= 1 && !self.disk_sabotaged {
+                    self.disk_sabotaged = sabotage_next_frame_paths(base_temp);
                 }
                 let frame = synthesize_ui_scene(rect.width, rect.height, call_idx);
                 self.signal.notify_tick();
@@ -284,27 +288,25 @@ fn synthesize_ui_scene(width: u32, height: u32, frame_idx: usize) -> RgbaImage {
     img
 }
 
-fn sabotage_second_frame_paths(base_temp: &Path) {
+/// Bloqueia (com diretorios no lugar dos arquivos) os nomes dos proximos quadros nas pastas de
+/// sessao que ja tem PNG. Devolve `true` se bloqueou alguma pasta.
+fn sabotage_next_frame_paths(base_temp: &Path) -> bool {
     let mut png_dirs = Vec::new();
     for session_dir in list_session_dirs(base_temp) {
         collect_dirs_containing_pngs(&session_dir, &mut png_dirs);
     }
-    for dir in png_dirs {
-        for candidate in [
-            "000002.png",
-            "000002.png.tmp",
-            "000001.png.tmp",
-            "frame_000001.png",
-            "frame_000001.png.tmp",
-            "frame_000002.png",
-            "frame_000002.png.tmp",
-        ] {
-            let blocker = dir.join(candidate);
-            if !blocker.exists() {
-                let _ = fs::create_dir_all(&blocker);
+    let pid = std::process::id();
+    for dir in &png_dirs {
+        for idx in 2..=400 {
+            for candidate in [format!("{idx:06}.png"), format!("{idx:06}.png.{pid}.tmp")] {
+                let blocker = dir.join(candidate);
+                if !blocker.exists() {
+                    let _ = fs::create_dir_all(&blocker);
+                }
             }
         }
     }
+    !png_dirs.is_empty()
 }
 
 fn collect_dirs_containing_pngs(dir: &Path, out: &mut Vec<PathBuf>) {
