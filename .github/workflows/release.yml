@@ -77,7 +77,7 @@ jobs:
 
   macos:
     name: macOS ${{ matrix.arch }}
-    runs-on: macos-14 # Apple Silicon; o alvo Intel e compilado cruzado e testado via Rosetta 2
+    runs-on: macos-15 # Apple Silicon; o alvo Intel e compilado cruzado e testado via Rosetta 2
     strategy:
       fail-fast: false
       matrix:

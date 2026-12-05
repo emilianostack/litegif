@@ -179,7 +179,7 @@ fn ci_workflow_validates_fmt_clippy_tests_and_check_on_three_oses() {
             "pull_request",
             "ubuntu-22.04",
             "windows-latest",
-            "macos-14",
+            "macos-15",
             "cargo fmt --all -- --check",
             "-D warnings",
             "cargo test --workspace",
