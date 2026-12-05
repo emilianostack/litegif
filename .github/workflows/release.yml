@@ -1,0 +1,133 @@
+# Release do LiteGif (H-015 T4): instaladores + portables dos 4 alvos e SHA256SUMS.txt.
+# Dispara em tags v* (publica a GitHub Release) ou manualmente (so artefatos do workflow).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Inno Setup 6
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ISCC -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+      - name: Empacotar e verificar (instalacao silenciosa + --check + desinstalacao)
+        run: python scripts/package_windows.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows-x64
+          path: dist/release/*
+          if-no-files-found: error
+
+  linux:
+    name: Linux x64
+    runs-on: ubuntu-22.04 # glibc 2.35: compativel com distros a partir de 2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencias de sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev \
+            libxcb1-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-xfixes0-dev libxcb-render0-dev \
+            libxcb-shape0-dev libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libgl1-mesa-dev \
+            libegl1-mesa-dev libwayland-dev rpm file
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: appimagetool
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          echo "APPIMAGETOOL=$RUNNER_TEMP/appimagetool" >> "$GITHUB_ENV"
+      - name: Empacotar (.deb, .rpm, .AppImage, portable.tar.gz)
+        run: python3 scripts/package_linux.py --require-all
+      - name: Verificar pacotes instalando de verdade
+        run: |
+          ver=$(python3 -c "import sys; sys.path.insert(0,'scripts'); import release_common as r; print(r.read_app_version())")
+          dpkg-deb --info "dist/release/LiteGif-$ver-linux-x64.deb"
+          sudo apt-get install -y "./dist/release/LiteGif-$ver-linux-x64.deb"
+          litegif --check
+          test -f /usr/share/applications/litegif.desktop
+          sudo apt-get remove -y litegif
+          rpm -qpi "dist/release/LiteGif-$ver-linux-x64.rpm"
+          rpm -qpl "dist/release/LiteGif-$ver-linux-x64.rpm" | grep -q /usr/bin/litegif
+          "dist/release/LiteGif-$ver-linux-x64.AppImage" --appimage-extract-and-run --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-x64
+          path: dist/release/*
+          if-no-files-found: error
+
+  macos:
+    name: macOS ${{ matrix.arch }}
+    runs-on: macos-14 # Apple Silicon; o alvo Intel e compilado cruzado e testado via Rosetta 2
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.arch }}
+      - name: Rosetta 2 (para verificar o binario Intel)
+        if: matrix.arch == 'x64'
+        run: softwareupdate --install-rosetta --agree-to-license || true
+      - name: Empacotar (.dmg + portable.zip) e verificar
+        run: python3 scripts/package_macos.py --arch ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos-${{ matrix.arch }}
+          path: dist/release/*
+          if-no-files-found: error
+
+  publish:
+    name: SHA256SUMS + GitHub Release
+    needs: [windows, linux, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist/release
+          merge-multiple: true
+      - name: SHA256SUMS.txt consolidado
+        run: |
+          rm -f dist/release/SHA256SUMS-*.txt
+          python3 scripts/checksums.py --output dist/release/SHA256SUMS.txt $(find dist/release -maxdepth 1 -type f -name 'LiteGif-*' | sort)
+          python3 scripts/checksums.py --verify dist/release/SHA256SUMS.txt
+          cat dist/release/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiteGif-release-all
+          path: dist/release/*
+      - name: Publicar GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/release/*
+          generate_release_notes: true
+          draft: false

@@ -14,6 +14,10 @@ Aplicativo desktop nativo em **Rust**, ultraleve, gratuito e **100% offline** pa
 - **Bilingue em tempo real**: Portugues (Brasil) e English embutidos no binario unico.
 - **Modo instalado ou portatil**: instaladores nativos (`.exe`, `.deb`, `.rpm`, `.dmg`) e pacotes portateis (`.zip`, `.AppImage`, `.tar.gz` com `portable.marker` gravando configuracoes em `./data/config.json`).
 
+## Download e instalacao
+
+Baixe na pagina de [Releases](https://github.com/emilianostack/litegif/releases) o instalador ou a versao portatil da sua plataforma (Windows x64, Linux x64, macOS Apple Silicon ou Intel) e confira o `SHA256SUMS.txt`. O passo a passo em PT-BR e EN, incluindo os avisos do SmartScreen/Gatekeeper e a permissao de Gravacao de Tela do macOS, esta em [docs/instalacao.md](docs/instalacao.md).
+
 ## Estrutura do Workspace Rust
 
 - `crates/litegif-core`: nucleo de dominio puro (configuracoes, modo portatil, i18n PT-BR/EN, sessoes em disco, timeline, anotacoes, renderizador e codificador GIF89a).
@@ -39,9 +43,20 @@ python scripts/cargo_gate.py build
 python scripts/cargo_gate.py aceitacao
 ```
 
+## Empacotamento (instaladores + portateis)
+
+```powershell
+python scripts/package_windows.py          # Windows: setup.exe (Inno Setup 6) + portable.zip, com verificacao silenciosa
+python3 scripts/package_linux.py           # Linux: .deb, .rpm, .AppImage e portable.tar.gz
+python3 scripts/package_macos.py --arch arm64   # macOS: .dmg + portable.zip (use --arch x64 para Intel)
+```
+
+Os artefatos ficam em `dist/release/`. No GitHub Actions, `.github/workflows/ci.yml` valida cada push/PR em Linux, Windows e macOS, e `.github/workflows/release.yml` gera e publica todos os pacotes ao criar uma tag `v*`.
+
 ## Documentacao
 
 - [Visao do produto](docs/visao.md)
 - [Requisitos](docs/requisitos.md)
 - [Arquitetura](docs/arquitetura.md)
+- [Instalacao (PT-BR/EN)](docs/instalacao.md)
 - [Decisoes de arquitetura (ADRs)](docs/decisoes/README.md)

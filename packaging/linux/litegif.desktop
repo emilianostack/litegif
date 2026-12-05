@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=LiteGif
+GenericName=GIF Screen Recorder
+GenericName[pt_BR]=Gravador de tela em GIF
+Comment=Record your screen, edit quickly and export lightweight GIFs - 100% offline
+Comment[pt_BR]=Grave a tela, edite rapido e gere GIFs leves - 100% offline
+Exec=litegif
+Icon=litegif
+Terminal=false
+Categories=Utility;Graphics;AudioVideo;Recorder;
+Keywords=gif;screen;recorder;capture;screencast;gravador;tela;
+StartupNotify=true

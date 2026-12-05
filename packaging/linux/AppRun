@@ -1,0 +1,5 @@
+#!/bin/sh
+# AppImage entry point: runs the bundled binary. LiteGif detects portable.marker next to
+# the .AppImage file itself through $APPIMAGE (set by the AppImage runtime).
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/usr/bin/litegif" "$@"

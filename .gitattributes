@@ -1,0 +1,5 @@
+# Arquivos executados/lidos em Linux e macOS precisam de LF mesmo quando o checkout e no Windows.
+packaging/linux/* text eol=lf
+packaging/macos/* text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
