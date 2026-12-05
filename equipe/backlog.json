@@ -2489,6 +2489,82 @@
           "nota": "release v0.4.0"
         }
       ]
+    },
+    {
+      "id": "H-019",
+      "tipo": "historia",
+      "titulo": "Editor mais intuitivo: anotacoes desenhadas na imagem e cortes confiaveis na linha do tempo",
+      "como": "pessoa que edita a gravacao antes de exportar",
+      "quero": "anotar e cortar sem precisar adivinhar como a ferramenta funciona",
+      "para": "chegar rapido ao GIF certo",
+      "criterios": [
+        "Dado o editor, quando escolho Seta ou Retangulo e arrasto na imagem, entao a anotacao e criada ali (ponta da seta onde soltei) e fica selecionada",
+        "Dado a ferramenta Texto, quando clico na imagem, entao o texto aparece no ponto clicado (texto padrao se o campo estiver vazio)",
+        "Dado uma anotacao selecionada, quando mudo cor ou texto, entao a mudanca aparece na hora, sem botao Aplicar",
+        "Dado uma anotacao selecionada, quando uso 'So em um trecho' e os botoes 'agora', entao inicio e fim vem da agulha; tempo invalido mostra aviso ao lado sem mexer na anotacao",
+        "Dado a linha do tempo, quando clico, entao a agulha vai ao ponto e a reproducao pausa; quando arrasto, entao seleciono o trecho (sem Shift) e vejo sua duracao",
+        "Dado que arrastei uma alca verde, quando clico Desfazer, entao volta o estado anterior ao arrasto inteiro",
+        "Dado que arrasto uma alca por cima da outra, entao nenhuma mensagem de erro pisca",
+        "Dado 'Fim do trecho' sem inicio marcado, entao o trecho comeca no inicio mantido (apos o trim)",
+        "Dado o editor sem campo de texto em foco, entao Espaco reproduz/pausa, Delete apaga anotacao/trecho, Ctrl+Z desfaz e Esc sai da ferramenta/limpa a selecao"
+      ],
+      "requisitos": [
+        "RF-04",
+        "RF-05",
+        "RF-06",
+        "RNF-04"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-014"
+      ],
+      "status": "em_dev",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Diagnostico: desfazer por pixel no arrasto, reproducao seguindo durante marcacao, selecao so com Shift, banner piscando, fim do trecho a partir de 0",
+          "feita": true
+        },
+        {
+          "id": "T2",
+          "descricao": "TimelineState::squash_undo_since + estado de arrasto (PendingSelect, scrub, pausa, trim silencioso)",
+          "feita": true
+        },
+        {
+          "id": "T3",
+          "descricao": "Ferramentas de anotacao (Selecionar/Texto/Seta/Retangulo) com desenho na imagem, cor/texto/tempo ao vivo, botoes 'agora', lista e atalhos de teclado",
+          "feita": true
+        },
+        {
+          "id": "T4",
+          "descricao": "Textos PT/EN (+14 chaves), manual do site e CHANGELOG; testes ct_h019_*",
+          "feita": true
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-05 16:00",
+          "de": "",
+          "para": "definida",
+          "agente": "Analista de Produto",
+          "nota": "Pedido da pessoa: anotacoes mais intuitivas e cortes que funcionem direito"
+        },
+        {
+          "quando": "2026-12-05 14:23",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": "diagnostico do editor"
+        },
+        {
+          "quando": "2026-12-05 14:23",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        }
+      ]
     }
   ]
 }

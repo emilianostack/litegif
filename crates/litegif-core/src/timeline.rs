@@ -217,6 +217,15 @@ impl TimelineState {
         self.validate_and_commit(candidate)
     }
 
+    /// Junta num unico passo de desfazer todas as alteracoes feitas desde `depth` (valor de
+    /// [`Self::undo_depth`] antes de um arrasto). Sem isso, arrastar uma alca de corte criava um
+    /// passo por quadro desenhado e "Desfazer" parecia nao fazer nada (H-019).
+    pub fn squash_undo_since(&mut self, depth: usize) {
+        if self.undo_stack.len() > depth + 1 {
+            self.undo_stack.truncate(depth + 1);
+        }
+    }
+
     /// Pops the last snapshot from the unlimited undo stack.
     pub fn undo(&mut self) -> bool {
         let Some(prev) = self.undo_stack.pop() else {
