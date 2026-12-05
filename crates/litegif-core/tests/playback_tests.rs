@@ -183,6 +183,9 @@ fn b004_playback_pauses_immediately_on_frame_disk_read_failure() {
 fn self_check_report_formats_cli_line_with_lang_and_portable_status() {
     let report = run_self_check_report(true, Language::PtBr).expect("self check report");
     let line = report.summary_line();
-    assert!(line.starts_with("LiteGif 0.3.0 check OK (lang="));
+    assert!(line.starts_with(&format!(
+        "LiteGif {} check OK (lang=",
+        litegif_core::VERSION
+    )));
     assert!(line.contains("portable=true)"));
 }
