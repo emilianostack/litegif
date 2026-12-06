@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-06
+
 ### Changed
 - New default global shortcuts on Windows and Linux: `Ctrl+Shift+F1` (area), `Ctrl+Shift+F2` (window) and `Ctrl+Shift+F3` (full screen). `Alt+Shift+1/2/3` clashed with the Windows input-language switch (`Alt+Shift`). macOS keeps `⌃⇧1/2/3` (H-023).
 - The window shortcut (`Ctrl+Shift+F2`, `⌃⇧2` on macOS) no longer guesses the window: the screen freezes, the window under the mouse lights up with its title and size, and a click picks it (`Esc` cancels). The same picker is on the capture screen as **Pick on screen** in Window mode (H-023).
