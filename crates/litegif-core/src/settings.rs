@@ -18,7 +18,7 @@ pub struct AppSettings {
     pub language: Language,
     pub last_save_dir: String,
     pub last_profile: QualityProfileId,
-    /// H-018: atalhos globais (Alt+Shift+1/2/3; macOS Ctrl+Shift+1/2/3) ligados.
+    /// H-018: atalhos globais (Ctrl+Shift+F1/F2/F3; macOS Ctrl+Shift+1/2/3) ligados.
     #[serde(default = "default_true")]
     pub hotkeys_enabled: bool,
     /// H-018: fechar a janela mantem o LiteGif em segundo plano (minimizado, atalhos ativos).

@@ -176,10 +176,10 @@ pub fn is_ignored_window_title(title: &str) -> bool {
 
 /// Filters out invalid/system windows (`< 16x16`, empty/`Program Manager` titles, duplicate IDs)
 /// and returns a deterministically sorted list.
-pub fn normalize_windows(candidates: Vec<WindowInfo>) -> Vec<WindowInfo> {
+/// H-023: same filters as [`normalize_windows`] but keeps the input order (e.g. front to back).
+pub fn filter_windows(candidates: Vec<WindowInfo>) -> Vec<WindowInfo> {
     let mut seen_ids = HashSet::with_capacity(candidates.len());
     let mut out = Vec::with_capacity(candidates.len());
-
     for mut win in candidates {
         if is_ignored_window_title(&win.title) || !win.rect.is_valid() {
             continue;
@@ -190,7 +190,36 @@ pub fn normalize_windows(candidates: Vec<WindowInfo>) -> Vec<WindowInfo> {
         win.title = win.title.trim().to_string();
         out.push(win);
     }
+    out
+}
 
+/// H-023: the window under a point. `windows` must be ordered front to back, so the first hit is
+/// the visible one.
+pub fn window_at(windows: &[WindowInfo], x: i32, y: i32) -> Option<usize> {
+    windows.iter().position(|w| {
+        let r = w.rect;
+        x >= r.x
+            && y >= r.y
+            && i64::from(x) < i64::from(r.x) + i64::from(r.width)
+            && i64::from(y) < i64::from(r.y) + i64::from(r.height)
+    })
+}
+
+/// H-023: orders windows front to back from a bottom-to-top stacking list (X11
+/// `_NET_CLIENT_LIST_STACKING`); windows missing from the list go last, in their original order.
+pub fn order_front_to_back(mut windows: Vec<WindowInfo>, bottom_to_top: &[u32]) -> Vec<WindowInfo> {
+    let rank = |w: &WindowInfo| {
+        bottom_to_top
+            .iter()
+            .position(|&id| u64::from(id) == w.id)
+            .map_or(usize::MAX, |pos| bottom_to_top.len() - pos)
+    };
+    windows.sort_by_key(rank);
+    windows
+}
+
+pub fn normalize_windows(candidates: Vec<WindowInfo>) -> Vec<WindowInfo> {
+    let mut out = filter_windows(candidates);
     out.sort_by(|a, b| {
         a.title
             .to_lowercase()
@@ -542,6 +571,53 @@ mod tests {
             height: 16,
         })
         .is_ok());
+    }
+
+    #[test]
+    fn front_to_back_helpers_keep_z_order_and_find_the_window_under_a_point() {
+        let w = |id: u64, x: i32, title: &str| WindowInfo {
+            id,
+            title: title.into(),
+            rect: CaptureRect {
+                x,
+                y: 0,
+                width: 400,
+                height: 300,
+            },
+        };
+        let filtered = filter_windows(vec![
+            w(9, 0, "Zeta"),
+            w(1, 100, "Alpha"),
+            w(9, 0, "dup"),
+            w(5, 0, "Program Manager"),
+        ]);
+        let ids: Vec<u64> = filtered.iter().map(|x| x.id).collect();
+        assert_eq!(
+            ids,
+            vec![9, 1],
+            "keeps input order, drops duplicates and shell windows"
+        );
+
+        // 9 is on top of 1; both cover x=150.
+        assert_eq!(window_at(&filtered, 150, 10), Some(0));
+        assert_eq!(window_at(&filtered, 450, 10), Some(1));
+        assert_eq!(window_at(&filtered, 500, 10), None);
+        assert_eq!(
+            window_at(&filtered, 150, 300),
+            None,
+            "bottom edge is exclusive"
+        );
+
+        let ordered = order_front_to_back(
+            vec![w(1, 0, "a"), w(2, 0, "b"), w(3, 0, "c"), w(4, 0, "d")],
+            &[3, 1, 2],
+        );
+        let ids: Vec<u64> = ordered.iter().map(|x| x.id).collect();
+        assert_eq!(
+            ids,
+            vec![2, 1, 3, 4],
+            "top of the stack first, unknown last"
+        );
     }
 
     #[test]

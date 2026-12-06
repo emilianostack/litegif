@@ -1,6 +1,6 @@
-# ADR-012: Background mode and global shortcuts (`Alt+Shift+1/2/3`)
+# ADR-012: Background mode and global shortcuts (`Ctrl+Shift+F1/F2/F3`)
 
-Date: 2026-12-05 · Status: accepted · Story: H-018
+Date: 2026-12-05 · Status: accepted · Story: H-018 · Revised 2026-12-06 (H-023): keys and window target
 
 ## Context
 The user wants to keep LiteGif running in the background and record with global key
@@ -9,19 +9,20 @@ the full screen; pressing once starts and pressing again stops. The keys must ex
 systems, must not clash with operating-system shortcuts and must be easy to use.
 
 ## Decision
-1. **Default keys**
+1. **Default keys** (revised in H-023; H-018 used `Alt+Shift+1/2/3`)
 
    | Action | Windows / Linux (X11) | macOS |
    | --- | --- | --- |
-   | Area (select, then it records) | `Alt+Shift+1` | `⌃⇧1` (Ctrl+Shift+1) |
-   | Foreground window | `Alt+Shift+2` | `⌃⇧2` |
-   | Full screen | `Alt+Shift+3` | `⌃⇧3` |
+   | Area (select, then it records) | `Ctrl+Shift+F1` | `⌃⇧1` (Ctrl+Shift+1) |
+   | Window (picked on screen) | `Ctrl+Shift+F2` | `⌃⇧2` |
+   | Full screen | `Ctrl+Shift+F3` | `⌃⇧3` |
 
    Avoided: `Ctrl+Alt+…` (it is AltGr on the Brazilian ABNT2 layout and types ¹²³), `Win+Shift+S`,
-   `Win+Alt+R`, `Alt+PrtScn`, `Win+Shift+number` (taskbar), `Ctrl+Shift+7/8` (lists in Gmail/Docs)
-   and `⌘⇧3/4/5/6` (macOS screenshots). `Alt+Shift` alone switches the keyboard layout on Windows
-   when more than one layout is installed, but only when no other key is pressed with it, so
-   `Alt+Shift+digit` does not trigger the switch.
+   `Win+Alt+R`, `Alt+PrtScn`, `Win+Shift+number` (taskbar), `Ctrl+Shift+7/8` (lists in Gmail/Docs),
+   `Ctrl+Shift+1..6` (number formats in Excel) and `⌘⇧3/4/5/6` (macOS screenshots).
+   H-023 dropped `Alt+Shift+digit`: in real use on Windows, pressing it showed the
+   input-language switch notification (`Alt+Shift` is the default layout-switch hotkey), so
+   Windows/Linux moved to `Ctrl+Shift+F1/F2/F3`. macOS keeps `⌃⇧1/2/3`.
 2. **Crates**: `global-hotkey 0.9.0` (Windows `RegisterHotKey`, macOS Carbon, Linux X11 via
    `x11rb`, no GTK) and `tray-icon 0.26.1` on Windows/macOS only, without default features. On
    Linux the tray would require GTK/libappindicator, so there is no icon.
@@ -36,7 +37,7 @@ systems, must not clash with operating-system shortcuts and must be easy to use.
 5. **Wayland**: the protocol offers no global shortcuts for apps; we detect it
    (`XDG_SESSION_TYPE`/`WAYLAND_DISPLAY`) and explain the limitation instead of registering through
    XWayland.
-6. Targets: the foreground window (`GetForegroundWindow` on Windows; elsewhere the first listed
+6. Targets (H-023: the window shortcut now opens an on-screen picker instead of guessing): the foreground window (`GetForegroundWindow` on Windows; elsewhere the first listed
    window that is not LiteGif) and the monitor under the cursor (`GetCursorPos` on Windows;
    elsewhere the primary monitor). If a shortcut is already taken, the others keep working and the
    capture screen says so.

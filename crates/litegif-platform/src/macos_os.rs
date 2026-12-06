@@ -7,8 +7,8 @@ use litegif_core::errors::{LiteGifError, Result};
 use litegif_core::models::CaptureRect;
 
 use crate::payloads::{
-    build_osascript_clipboard_args, normalize_monitors, normalize_windows, rect_intersection,
-    stitch_monitors_region, validate_capture_rect,
+    build_osascript_clipboard_args, filter_windows, normalize_monitors, normalize_windows,
+    rect_intersection, stitch_monitors_region, validate_capture_rect,
 };
 use crate::{
     ClipboardAdapter, MonitorInfo, PermissionChecker, ScreenCapturer, WindowInfo, WindowProvider,
@@ -103,8 +103,9 @@ impl MacOsWindowProvider {
     }
 }
 
-impl WindowProvider for MacOsWindowProvider {
-    fn list_windows(&self) -> Result<Vec<WindowInfo>> {
+impl MacOsWindowProvider {
+    /// `CGWindowListCopyWindowInfo` (used by xcap) reports windows front to back.
+    fn enumerate(&self) -> Result<Vec<WindowInfo>> {
         let raw = xcap::Window::all()
             .map_err(|err| LiteGifError::new("error.capture.failed", err.to_string()))?;
 
@@ -123,7 +124,17 @@ impl WindowProvider for MacOsWindowProvider {
             })
             .collect();
 
-        Ok(normalize_windows(candidates))
+        Ok(candidates)
+    }
+}
+
+impl WindowProvider for MacOsWindowProvider {
+    fn list_windows(&self) -> Result<Vec<WindowInfo>> {
+        Ok(normalize_windows(self.enumerate()?))
+    }
+
+    fn list_windows_front_to_back(&self) -> Result<Vec<WindowInfo>> {
+        Ok(filter_windows(self.enumerate()?))
     }
 
     fn window_rect(&self, window_id: u64) -> Result<CaptureRect> {

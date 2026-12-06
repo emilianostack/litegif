@@ -11,18 +11,19 @@ frame.
 
 | Record | Windows / Linux (X11) | macOS |
 | --- | --- | --- |
-| Area: opens the selection and records as soon as you release the mouse | `Alt+Shift+1` | `⌃⇧1` (Control+Shift+1) |
-| Foreground window | `Alt+Shift+2` | `⌃⇧2` |
-| Full screen (monitor under the cursor on Windows; primary monitor elsewhere) | `Alt+Shift+3` | `⌃⇧3` |
+| Area: opens the selection and records as soon as you release the mouse | `Ctrl+Shift+F1` | `⌃⇧1` (Control+Shift+1) |
+| Window: the screen freezes, the window under the mouse lights up and a click picks it | `Ctrl+Shift+F2` | `⌃⇧2` |
+| Full screen (monitor under the cursor on Windows; primary monitor elsewhere) | `Ctrl+Shift+F3` | `⌃⇧3` |
 
 - Chosen to avoid system shortcuts: `Ctrl+Alt` is AltGr on many international layouts (e.g.
   Brazilian ABNT2), the Windows key has its own shortcuts, and `⌘⇧3/4/5` are macOS screenshots.
-- During area selection, pressing the shortcut again (or `Esc`) cancels without recording.
+- While picking an area or a window, pressing the shortcut again (or `Esc`) cancels without
+  recording.
 - If you are in the editor, a new shortcut discards the open recording and starts another.
 - If another app already uses one of the combinations, the others stay active and the capture
   screen shows which one failed.
-- When recording an area, a red "● REC" frame marks it on screen and never shows up in the GIF
-  (Windows).
+- When recording an area or a window, a red "● REC" frame marks it on screen and never shows up
+  in the GIF (Windows, macOS, Linux X11).
 
 ### Background mode
 - **Global shortcuts and background** panel on the capture screen: turn the shortcuts on/off and
@@ -48,18 +49,18 @@ frente antes do primeiro quadro.
 
 | Gravar | Windows / Linux (X11) | macOS |
 | --- | --- | --- |
-| Area: abre a selecao e grava assim que voce solta o mouse | `Alt+Shift+1` | `⌃⇧1` (Control+Shift+1) |
-| Janela em primeiro plano | `Alt+Shift+2` | `⌃⇧2` |
-| Tela inteira (monitor do cursor no Windows; principal nos demais) | `Alt+Shift+3` | `⌃⇧3` |
+| Area: abre a selecao e grava assim que voce solta o mouse | `Ctrl+Shift+F1` | `⌃⇧1` (Control+Shift+1) |
+| Janela: a tela congela, a janela sob o mouse fica destacada e um clique a escolhe | `Ctrl+Shift+F2` | `⌃⇧2` |
+| Tela inteira (monitor do cursor no Windows; principal nos demais) | `Ctrl+Shift+F3` | `⌃⇧3` |
 
 - Escolhidas para nao conflitar com o sistema: `Ctrl+Alt` vira AltGr no teclado ABNT2, a tecla
   Windows tem atalhos proprios e `⌘⇧3/4/5` sao as capturas do macOS.
-- Na selecao de area, apertar o atalho de novo (ou `Esc`) cancela sem gravar.
+- Escolhendo a area ou a janela, apertar o atalho de novo (ou `Esc`) cancela sem gravar.
 - Se voce estiver no editor, um novo atalho descarta a gravacao aberta e comeca outra.
 - Se outro programa ja usa uma das combinacoes, as demais continuam ativas e a tela de captura
   mostra qual nao funcionou.
-- Na gravacao de area, uma moldura vermelha "● REC" marca a area na tela, sem aparecer no GIF
-  (Windows).
+- Na gravacao de area ou de janela, uma moldura vermelha "● REC" marca o que esta sendo gravado,
+  sem aparecer no GIF (Windows, macOS, Linux X11).
 
 ### Segundo plano
 - Painel **Atalhos globais e segundo plano** na tela de captura: ligar/desligar os atalhos e

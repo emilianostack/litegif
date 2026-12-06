@@ -9,8 +9,9 @@ use litegif_core::errors::{LiteGifError, Result};
 use litegif_core::models::CaptureRect;
 
 use crate::payloads::{
-    build_gnome_copied_files_payload, build_uri_list_payload, normalize_monitors,
-    normalize_windows, rect_intersection, stitch_monitors_region, validate_capture_rect,
+    build_gnome_copied_files_payload, build_uri_list_payload, filter_windows, normalize_monitors,
+    normalize_windows, order_front_to_back, rect_intersection, stitch_monitors_region,
+    validate_capture_rect,
 };
 use crate::{
     ClipboardAdapter, MonitorInfo, PermissionChecker, ScreenCapturer, WindowInfo, WindowProvider,
@@ -97,8 +98,34 @@ impl LinuxWindowProvider {
     }
 }
 
-impl WindowProvider for LinuxWindowProvider {
-    fn list_windows(&self) -> Result<Vec<WindowInfo>> {
+/// H-023: client windows from bottom to top (`_NET_CLIENT_LIST_STACKING`), if the window manager
+/// publishes it.
+fn x11_stacking_order() -> Option<Vec<u32>> {
+    use x11rb::connection::Connection;
+    use x11rb::protocol::xproto::{AtomEnum, ConnectionExt};
+
+    let (conn, screen_num) = x11rb::connect(None).ok()?;
+    let root = conn.setup().roots.get(screen_num)?.root;
+    let atom = conn
+        .intern_atom(true, b"_NET_CLIENT_LIST_STACKING")
+        .ok()?
+        .reply()
+        .ok()?
+        .atom;
+    if atom == 0 {
+        return None;
+    }
+    let reply = conn
+        .get_property(false, root, atom, AtomEnum::WINDOW, 0, u32::MAX / 4)
+        .ok()?
+        .reply()
+        .ok()?;
+    let order: Vec<u32> = reply.value32()?.collect();
+    Some(order)
+}
+
+impl LinuxWindowProvider {
+    fn enumerate(&self) -> Result<Vec<WindowInfo>> {
         let raw = xcap::Window::all()
             .map_err(|err| LiteGifError::new("error.capture.failed", err.to_string()))?;
 
@@ -117,7 +144,21 @@ impl WindowProvider for LinuxWindowProvider {
             })
             .collect();
 
-        Ok(normalize_windows(candidates))
+        Ok(candidates)
+    }
+}
+
+impl WindowProvider for LinuxWindowProvider {
+    fn list_windows(&self) -> Result<Vec<WindowInfo>> {
+        Ok(normalize_windows(self.enumerate()?))
+    }
+
+    fn list_windows_front_to_back(&self) -> Result<Vec<WindowInfo>> {
+        let windows = filter_windows(self.enumerate()?);
+        Ok(match x11_stacking_order() {
+            Some(order) => order_front_to_back(windows, &order),
+            None => windows,
+        })
     }
 
     fn window_rect(&self, window_id: u64) -> Result<CaptureRect> {

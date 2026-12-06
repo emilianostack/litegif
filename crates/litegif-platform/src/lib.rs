@@ -47,6 +47,12 @@ pub trait ScreenCapturer: Send {
 pub trait WindowProvider: Send {
     fn list_windows(&self) -> Result<Vec<WindowInfo>>;
     fn window_rect(&self, window_id: u64) -> Result<CaptureRect>;
+
+    /// H-023: open windows ordered front to back (the topmost first), so the window under the
+    /// mouse can be found. Default: the regular list (order not guaranteed).
+    fn list_windows_front_to_back(&self) -> Result<Vec<WindowInfo>> {
+        self.list_windows()
+    }
 }
 
 pub trait PermissionChecker: Send {

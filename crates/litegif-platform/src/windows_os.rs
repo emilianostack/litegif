@@ -15,8 +15,8 @@ use windows_sys::Win32::System::{DataExchange, Memory};
 use windows_sys::Win32::UI::{HiDpi, WindowsAndMessaging};
 
 use crate::payloads::{
-    build_dropfiles_utf16le, is_ignored_window_title, normalize_monitors, normalize_windows,
-    strip_windows_verbatim_prefix, validate_capture_rect,
+    build_dropfiles_utf16le, filter_windows, is_ignored_window_title, normalize_monitors,
+    normalize_windows, strip_windows_verbatim_prefix, validate_capture_rect,
 };
 use crate::{
     ClipboardAdapter, MonitorInfo, PermissionChecker, ScreenCapturer, WindowInfo, WindowProvider,
@@ -463,8 +463,9 @@ impl WindowsWindowProvider {
     }
 }
 
-impl WindowProvider for WindowsWindowProvider {
-    fn list_windows(&self) -> Result<Vec<WindowInfo>> {
+impl WindowsWindowProvider {
+    /// `EnumWindows` reports top-level windows in z-order, the topmost first.
+    fn enumerate(&self) -> Result<Vec<WindowInfo>> {
         let mut raw: Vec<WindowInfo> = Vec::new();
         // SAFETY: Synchronous callback writes into stack-allocated `Vec<WindowInfo>`.
         let ok = unsafe {
@@ -479,7 +480,17 @@ impl WindowProvider for WindowsWindowProvider {
                 "EnumWindows failed to inspect open windows",
             ));
         }
-        Ok(normalize_windows(raw))
+        Ok(raw)
+    }
+}
+
+impl WindowProvider for WindowsWindowProvider {
+    fn list_windows(&self) -> Result<Vec<WindowInfo>> {
+        Ok(normalize_windows(self.enumerate()?))
+    }
+
+    fn list_windows_front_to_back(&self) -> Result<Vec<WindowInfo>> {
+        Ok(filter_windows(self.enumerate()?))
     }
 
     fn window_rect(&self, window_id: u64) -> Result<CaptureRect> {
