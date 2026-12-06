@@ -7,8 +7,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use litegif_app::state::{
-    AppState, CanvasDragMode, CaptureModeChoice, OverlayPhase, SavePathPicker, ScreenMode,
-    TimelineMoveAction,
+    AppState, CanvasDragMode, CaptureModeChoice, OverlayPhase, OverlayPick, SavePathPicker,
+    ScreenMode, TimelineMoveAction,
 };
 use litegif_app::ui::LiteGifApp;
 use litegif_core::errors::Result;
@@ -825,9 +825,46 @@ fn ct_h018_screen_hotkey_minimizes_records_without_countdown_and_second_press_op
     );
 }
 
+fn pointer_frame(
+    app: &mut LiteGifApp,
+    ctx: &egui::Context,
+    events: Vec<egui::Event>,
+) -> egui::FullOutput {
+    let input = egui::RawInput {
+        events,
+        ..Default::default()
+    };
+    ctx.run(input, |ctx| app.render_ui(ctx))
+}
+
+/// Clica num ponto do desktop virtual dentro do seletor (mesma conversao da superficie).
+fn click_desktop_point(app: &mut LiteGifApp, ctx: &egui::Context, vx: i32, vy: i32) {
+    let bounds = app
+        .state
+        .area_overlay
+        .desktop_bounds
+        .expect("overlay bounds");
+    #[allow(deprecated)]
+    let full = ctx.screen_rect();
+    let scale = bounds.width as f32 / full.width();
+    let pos = egui::Pos2::new(
+        full.min.x + (vx - bounds.x) as f32 / scale,
+        full.min.y + (vy - bounds.y) as f32 / scale,
+    );
+    let button = |pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::default(),
+    };
+    pointer_frame(app, ctx, vec![egui::Event::PointerMoved(pos)]);
+    pointer_frame(app, ctx, vec![button(true)]);
+    pointer_frame(app, ctx, vec![button(false)]);
+}
+
 #[test]
-fn ct_h018_window_hotkey_records_a_window_other_than_litegif_and_replaces_open_editor_session() {
-    let (sb, mut app, tx) = hotkey_app("h018-window");
+fn ct_h023_window_hotkey_opens_picker_and_records_the_clicked_window() {
+    let (sb, mut app, tx) = hotkey_app("h023-window");
     let ctx = egui::Context::default();
     app.state
         .load_session(create_populated_session(&sb, 3, 100));
@@ -842,8 +879,41 @@ fn ct_h018_window_hotkey_records_a_window_other_than_litegif_and_replaces_open_e
         ScreenMode::Capture,
         "editor session discarded"
     );
+    assert!(
+        app.state.area_overlay.is_open,
+        "picker opens instead of guessing"
+    );
+    assert_eq!(app.state.area_overlay.pick, OverlayPick::Window);
+    for _ in 0..8 {
+        frame(&mut app, &ctx);
+    }
+    assert_eq!(app.state.area_overlay.phase, OverlayPhase::Selecting);
+    let ids: Vec<u64> = app
+        .state
+        .area_overlay
+        .windows
+        .iter()
+        .map(|w| w.id)
+        .collect();
+    assert_eq!(ids, vec![101]);
+
+    // Clicar fora de qualquer janela nao escolhe nada.
+    click_desktop_point(&mut app, &ctx, -1000, 900);
+    assert!(app.state.area_overlay.is_open);
+    assert!(matches!(
+        app.state.recording_controller.state(),
+        RecordingState::Idle
+    ));
+
+    // Clicar na janela a escolhe e a gravacao comeca sem contagem.
+    click_desktop_point(&mut app, &ctx, 500, 400);
+    assert!(!app.state.area_overlay.is_open);
     assert_eq!(app.state.capture_mode, CaptureModeChoice::Window);
-    assert_eq!(app.state.selected_window_idx, Some(0));
+    let idx = app.state.selected_window_idx.expect("window selected");
+    assert_eq!(app.state.windows[idx].id, 101);
+    let mut cmds = root_commands(&frame(&mut app, &ctx));
+    cmds.extend(root_commands(&frame(&mut app, &ctx)));
+    assert!(cmds.contains(&egui::ViewportCommand::Minimized(true)));
     wait_until_recording(&mut app, &ctx);
 
     tx.send(BackgroundEvent::Hotkey(HotkeyAction::Window))
@@ -851,6 +921,51 @@ fn ct_h018_window_hotkey_records_a_window_other_than_litegif_and_replaces_open_e
     frame(&mut app, &ctx);
     assert_eq!(app.state.screen, ScreenMode::Editor);
     assert!(app.state.session_frame_count() >= 1);
+}
+
+#[test]
+fn ct_h023_window_picker_cancels_with_escape_or_second_press() {
+    let (_sb, mut app, tx) = hotkey_app("h023-cancel");
+    let ctx = egui::Context::default();
+    frame(&mut app, &ctx);
+
+    // Esc no seletor (botao "Escolher na tela" ou atalho) cancela sem gravar.
+    app.state.open_window_picker().expect("picker");
+    for _ in 0..8 {
+        frame(&mut app, &ctx);
+    }
+    assert_eq!(app.state.area_overlay.phase, OverlayPhase::Selecting);
+    pointer_frame(
+        &mut app,
+        &ctx,
+        vec![egui::Event::Key {
+            key: egui::Key::Escape,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: egui::Modifiers::default(),
+        }],
+    );
+    assert!(!app.state.area_overlay.is_open);
+    assert_eq!(app.state.capture_mode, CaptureModeChoice::Area);
+
+    // Apertar o atalho de novo tambem cancela.
+    tx.send(BackgroundEvent::Hotkey(HotkeyAction::Window))
+        .unwrap();
+    frame(&mut app, &ctx);
+    assert!(app.state.area_overlay.is_open);
+    tx.send(BackgroundEvent::Hotkey(HotkeyAction::Window))
+        .unwrap();
+    for _ in 0..3 {
+        frame(&mut app, &ctx);
+    }
+    assert!(!app.state.area_overlay.is_open);
+    std::thread::sleep(MINIMIZE_SETTLE + Duration::from_millis(50));
+    frame(&mut app, &ctx);
+    assert!(matches!(
+        app.state.recording_controller.state(),
+        RecordingState::Idle
+    ));
 }
 
 #[test]

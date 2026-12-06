@@ -2,7 +2,7 @@
 //!
 //! Teclas padrao (ADR-012): `Alt+Shift+1/2/3` no Windows e Linux (X11) e `Ctrl+Shift+1/2/3`
 //! (⌃⇧1/2/3) no macOS. Apertar uma vez inicia a gravacao; apertar de novo (qualquer um dos tres)
-//! para e abre o editor.
+//! para e abre o editor. Area e janela (H-023) abrem antes um seletor na tela.
 //!
 //! A logica de decisao e pura (testavel sem janela); o registro no sistema fica em
 //! [`GlobalHotkeys`], que encaminha os eventos para um canal e acorda o eframe.
@@ -12,7 +12,7 @@ use std::sync::mpsc::Sender;
 use global_hotkey::hotkey::{Code, HotKey, Modifiers};
 use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
 use litegif_core::settings::TargetOsKind;
-use litegif_platform::{MonitorInfo, RecordingState, WindowInfo};
+use litegif_platform::{MonitorInfo, RecordingState};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum HotkeyAction {
@@ -120,22 +120,6 @@ pub fn decide(action: HotkeyAction, ctx: HotkeyContext) -> HotkeyDecision {
         HotkeyAction::Window => HotkeyDecision::StartWindow,
         HotkeyAction::Screen => HotkeyDecision::StartScreen,
     }
-}
-
-/// Janela a gravar: a que esta em primeiro plano, se o sistema informar e nao for o LiteGif;
-/// senao a primeira janela listada que nao seja o LiteGif.
-pub fn pick_window(
-    windows: &[WindowInfo],
-    foreground: Option<u64>,
-    own_title: &str,
-) -> Option<usize> {
-    let is_own = |w: &WindowInfo| w.title.trim() == own_title;
-    if let Some(fg) = foreground {
-        if let Some(idx) = windows.iter().position(|w| w.id == fg && !is_own(w)) {
-            return Some(idx);
-        }
-    }
-    windows.iter().position(|w| !is_own(w))
 }
 
 /// Monitor a gravar: o que contem o cursor; senao o principal; senao o primeiro.
@@ -389,30 +373,6 @@ mod tests {
             decide(HotkeyAction::Screen, exporting),
             HotkeyDecision::Ignore
         );
-    }
-
-    fn win(id: u64, title: &str) -> WindowInfo {
-        WindowInfo {
-            id,
-            title: title.into(),
-            rect: CaptureRect {
-                x: 0,
-                y: 0,
-                width: 400,
-                height: 300,
-            },
-        }
-    }
-
-    #[test]
-    fn picks_foreground_window_but_never_litegif_itself() {
-        let windows = vec![win(1, "LiteGif"), win(2, "Navegador"), win(3, "Editor")];
-        assert_eq!(pick_window(&windows, Some(3), "LiteGif"), Some(2));
-        assert_eq!(pick_window(&windows, Some(1), "LiteGif"), Some(1));
-        assert_eq!(pick_window(&windows, Some(99), "LiteGif"), Some(1));
-        assert_eq!(pick_window(&windows, None, "LiteGif"), Some(1));
-        assert_eq!(pick_window(&[win(1, "LiteGif")], None, "LiteGif"), None);
-        assert_eq!(pick_window(&[], Some(1), "LiteGif"), None);
     }
 
     fn mon(id: u32, x: i32, primary: bool) -> MonitorInfo {

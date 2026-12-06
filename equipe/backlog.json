@@ -2880,6 +2880,76 @@
           "nota": "release v0.4.2"
         }
       ]
+    },
+    {
+      "id": "H-023",
+      "tipo": "historia",
+      "titulo": "Escolher a janela na tela pelo atalho e moldura na gravacao de janela",
+      "como": "pessoa que grava pelo atalho de janela",
+      "quero": "ver as janelas e clicar na que quero gravar",
+      "para": "nao gravar a janela errada por adivinhacao",
+      "criterios": [
+        "Dado o LiteGif em segundo plano, quando aperto Alt+Shift+2 (Ctrl+Shift+2 no macOS), entao a tela congela e a janela sob o mouse fica destacada com titulo e tamanho",
+        "Dado o seletor de janela aberto, quando clico numa janela, entao ela vira o alvo e a gravacao comeca sem contagem; clicar fora de janelas nao faz nada",
+        "Dado o seletor aberto, quando aperto Esc, clique direito ou o atalho de novo, entao nada e gravado",
+        "Dado o modo Janela na tela de captura, quando clico em 'Escolher na tela', entao o mesmo seletor abre",
+        "Dada uma gravacao de janela (atalho ou botao), entao a moldura vermelha REC aparece em volta da janela, fora do GIF"
+      ],
+      "requisitos": [
+        "RF-01"
+      ],
+      "prioridade": "alta",
+      "estimativa": "M",
+      "depende_de": [
+        "H-018",
+        "H-020"
+      ],
+      "status": "em_dev",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "Plataforma: list_windows_front_to_back (Windows EnumWindows, macOS CGWindowList, X11 _NET_CLIENT_LIST_STACKING), filter_windows, window_at, order_front_to_back + testes",
+          "feita": true
+        },
+        {
+          "id": "T2",
+          "descricao": "Seletor de janela no overlay congelado (OverlayPick::Window), confirm_window_pick, botao 'Escolher na tela' (+3 chaves PT/EN)",
+          "feita": true
+        },
+        {
+          "id": "T3",
+          "descricao": "Atalho de janela abre o seletor (sai pick_window por primeiro plano); moldura tambem em gravacao de janela",
+          "feita": true
+        },
+        {
+          "id": "T4",
+          "descricao": "Testes ct_h023 (clique simulado e cancelamento), docs/atalhos.md, site, manual, CHANGELOG",
+          "feita": true
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-06 14:51",
+          "de": "",
+          "para": "definida",
+          "agente": "Analista de Produto",
+          "nota": "Pedido da pessoa: atalho de janela nao mostra qual janela selecionar; atalho de area sem moldura (versao 0.4.0 da pessoa nao tem moldura; conferido que 0.4.1+ mostra)"
+        },
+        {
+          "quando": "2026-12-06 14:51",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-06 14:51",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        }
+      ]
     }
   ]
 }

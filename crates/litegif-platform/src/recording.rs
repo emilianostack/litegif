@@ -298,6 +298,15 @@ impl RecordingController {
         guard.list_windows()
     }
 
+    /// H-023: windows ordered front to back, for the on-screen window picker.
+    pub fn list_windows_front_to_back(&self) -> Result<Vec<WindowInfo>> {
+        let guard = self
+            .window_provider
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        guard.list_windows_front_to_back()
+    }
+
     /// Starts a recording session for an optional `CaptureTarget`.
     /// Validates screen recording permission (`error.permission.screen_recording`),
     /// target presence (`error.capture.no_target`), and `>= 16x16` dimensions (`error.area.too_small`)

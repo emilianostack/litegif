@@ -23,7 +23,9 @@ use egui::{
 };
 use litegif_core::models::CaptureRect;
 
-use crate::state::{AppState, OverlayPhase, SavedWindow};
+use litegif_platform::payloads::window_at;
+
+use crate::state::{AppState, OverlayPhase, OverlayPick, SavedWindow};
 use crate::ui::draw_rect_outline;
 
 const COLOR_VALID_GREEN: Color32 = Color32::from_rgb(0x22, 0xC5, 0x5E);
@@ -117,7 +119,10 @@ pub fn show_area_overlay(ctx: &egui::Context, state: &mut AppState) -> bool {
             true
         }
         OverlayPhase::Selecting => {
-            show_selection_surface(ctx, state, bounds);
+            match state.area_overlay.pick {
+                OverlayPick::Area => show_selection_surface(ctx, state, bounds),
+                OverlayPick::Window => show_window_picker_surface(ctx, state, bounds),
+            }
             if !state.area_overlay.is_open {
                 restore_main_window_if_needed(ctx, state);
             }
@@ -250,6 +255,168 @@ fn show_selection_surface(ctx: &egui::Context, state: &mut AppState, bounds: Cap
 
     if let Some(rect) = finalized_rect {
         let _ = state.confirm_area_selection(rect);
+    }
+}
+
+/// Maps between the overlay surface (UI points) and the virtual desktop (physical pixels).
+/// Square pixels: the surface is one pixel taller than the desktop (see the module notes).
+#[derive(Clone, Copy)]
+struct SurfaceMap {
+    full_rect: Rect,
+    desktop_rect: Rect,
+    bounds: CaptureRect,
+    scale: f32,
+}
+
+impl SurfaceMap {
+    fn new(full_rect: Rect, bounds: CaptureRect) -> Self {
+        let scale = bounds.width as f32 / full_rect.width().max(1.0);
+        let desktop_rect = Rect::from_min_size(
+            full_rect.min,
+            Vec2::new(full_rect.width(), bounds.height as f32 / scale),
+        );
+        Self {
+            full_rect,
+            desktop_rect,
+            bounds,
+            scale,
+        }
+    }
+
+    fn to_virtual(self, p: Pos2) -> (i32, i32) {
+        let vx = self
+            .bounds
+            .x
+            .saturating_add(((p.x - self.full_rect.min.x) * self.scale).round() as i32);
+        let vy = self
+            .bounds
+            .y
+            .saturating_add(((p.y - self.full_rect.min.y) * self.scale).round() as i32);
+        (vx, vy)
+    }
+
+    fn to_surface(self, r: CaptureRect) -> Rect {
+        let min = Pos2::new(
+            self.full_rect.min.x + (r.x - self.bounds.x) as f32 / self.scale,
+            self.full_rect.min.y + (r.y - self.bounds.y) as f32 / self.scale,
+        );
+        let size = Vec2::new(r.width as f32 / self.scale, r.height as f32 / self.scale);
+        Rect::from_min_size(min, size).intersect(self.desktop_rect)
+    }
+
+    /// Texture coordinates of a surface rectangle inside the backdrop.
+    fn uv(self, r: Rect) -> Rect {
+        let d = self.desktop_rect;
+        Rect::from_min_max(
+            Pos2::new(
+                (r.min.x - d.min.x) / d.width(),
+                (r.min.y - d.min.y) / d.height(),
+            ),
+            Pos2::new(
+                (r.max.x - d.min.x) / d.width(),
+                (r.max.y - d.min.y) / d.height(),
+            ),
+        )
+    }
+}
+
+/// H-023: frozen desktop where the window under the mouse lights up; a click picks it.
+fn show_window_picker_surface(ctx: &egui::Context, state: &mut AppState, bounds: CaptureRect) {
+    ctx.set_cursor_icon(CursorIcon::PointingHand);
+    let hint_text = state.catalog.t("capture.overlay.window_hint").to_owned();
+    let empty_text = state.catalog.t("capture.overlay.window_none").to_owned();
+    let texture: Option<TextureHandle> = ctx.data(|d| d.get_temp(backdrop_texture_id()));
+
+    let cancel_requested = ctx.input(|i| {
+        i.key_pressed(Key::Escape) || i.pointer.button_pressed(PointerButton::Secondary)
+    });
+    if cancel_requested {
+        state.cancel_area_overlay();
+        return;
+    }
+
+    let mut picked: Option<usize> = None;
+    egui::CentralPanel::default()
+        .frame(egui::Frame::NONE.fill(Color32::BLACK))
+        .show(ctx, |ui| {
+            let full_rect = ui.max_rect();
+            let _resp = ui.allocate_rect(full_rect, Sense::click());
+            let painter = ui.painter();
+            let map = SurfaceMap::new(full_rect, bounds);
+
+            if let Some(tex) = &texture {
+                painter.image(
+                    tex.id(),
+                    map.desktop_rect,
+                    Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
+                    Color32::WHITE,
+                );
+            }
+            painter.rect_filled(full_rect, 0.0, Color32::from_black_alpha(110));
+
+            let (pos, clicked) = ctx.input(|i| {
+                (
+                    i.pointer.hover_pos(),
+                    i.pointer.button_released(PointerButton::Primary),
+                )
+            });
+            let hovered = pos.and_then(|p| {
+                let (vx, vy) = map.to_virtual(p);
+                window_at(&state.area_overlay.windows, vx, vy)
+            });
+
+            if let Some(idx) = hovered {
+                let win = &state.area_overlay.windows[idx];
+                let draw_rect = map.to_surface(win.rect);
+                if let Some(tex) = &texture {
+                    painter.image(tex.id(), draw_rect, map.uv(draw_rect), Color32::WHITE);
+                }
+                draw_rect_outline(
+                    painter,
+                    draw_rect.shrink(1.5),
+                    Stroke::new(3.0_f32, COLOR_VALID_GREEN),
+                );
+                let label = format!(
+                    "{}  —  {} x {} px",
+                    win.title, win.rect.width, win.rect.height
+                );
+                let galley =
+                    painter.layout_no_wrap(label, FontId::proportional(15.0), Color32::WHITE);
+                let label_min = Pos2::new(
+                    (draw_rect.min.x + 6.0)
+                        .min(full_rect.max.x - galley.size().x - 14.0)
+                        .max(full_rect.min.x + 6.0),
+                    (draw_rect.min.y + 6.0).max(full_rect.min.y + 60.0),
+                );
+                let bg = Rect::from_min_size(label_min, galley.size() + Vec2::new(12.0, 8.0));
+                painter.rect_filled(bg, 4.0, Color32::from_black_alpha(200));
+                painter.galley(label_min + Vec2::new(6.0, 4.0), galley, Color32::WHITE);
+                if clicked {
+                    picked = Some(idx);
+                }
+            }
+
+            let hint = if state.area_overlay.windows.is_empty() {
+                &empty_text
+            } else {
+                &hint_text
+            };
+            let hint_galley =
+                painter.layout_no_wrap(hint.clone(), FontId::proportional(18.0), Color32::WHITE);
+            let hint_min = Pos2::new(
+                full_rect.center().x - hint_galley.size().x / 2.0,
+                full_rect.min.y + 22.0,
+            );
+            let hint_bg = Rect::from_min_size(
+                hint_min - Vec2::new(10.0, 6.0),
+                hint_galley.size() + Vec2::new(20.0, 12.0),
+            );
+            painter.rect_filled(hint_bg, 6.0, Color32::from_black_alpha(190));
+            painter.galley(hint_min, hint_galley, Color32::WHITE);
+        });
+
+    if let Some(idx) = picked {
+        let _ = state.confirm_window_pick(idx);
     }
 }
 

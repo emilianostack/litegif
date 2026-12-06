@@ -116,6 +116,14 @@ pub enum OverlayPhase {
     Selecting,
 }
 
+/// H-023: what the overlay picks: an area dragged with the mouse or a window clicked on screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum OverlayPick {
+    #[default]
+    Area,
+    Window,
+}
+
 /// Main window placement saved before the area overlay takes over the window (logical points).
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct SavedWindow {
@@ -142,6 +150,10 @@ pub struct AreaOverlayState {
     pub saved_window: Option<SavedWindow>,
     /// Offset (logical points) from the window's outer corner to its client area corner.
     pub frame_inset: [f32; 2],
+    /// H-023: area drag or window pick.
+    pub pick: OverlayPick,
+    /// H-023: windows shown in the picker, front to back, read when the backdrop is captured.
+    pub windows: Vec<WindowInfo>,
 }
 
 impl AreaOverlayState {
@@ -154,6 +166,8 @@ impl AreaOverlayState {
         self.phase = OverlayPhase::Hiding;
         self.hide_frames = 0;
         self.backdrop = None;
+        self.pick = OverlayPick::Area;
+        self.windows.clear();
     }
 
     /// Releases overlay-only resources once the selection ends (confirm or cancel).
@@ -164,6 +178,7 @@ impl AreaOverlayState {
         self.phase = OverlayPhase::Hiding;
         self.hide_frames = 0;
         self.backdrop = None;
+        self.windows.clear();
     }
 
     pub fn begin_drag(&mut self, virtual_x: i32, virtual_y: i32) {
@@ -498,7 +513,7 @@ pub struct AppState {
     pub last_generated_size_bytes: Option<u64>,
 
     // H-018: atalhos globais e segundo plano
-    /// Quantas selecoes de area foram confirmadas (o fluxo do atalho de area compara antes/depois).
+    /// Quantas selecoes (area ou janela, H-023) foram confirmadas (o fluxo do atalho de area compara antes/depois).
     pub area_confirmations: u64,
     /// Estado do registro dos atalhos globais, mostrado na tela de captura.
     pub hotkey_status: crate::hotkeys::HotkeyStatus,
@@ -822,6 +837,52 @@ impl AppState {
         Ok(bounds)
     }
 
+    /// H-023: opens the on-screen window picker (same frozen overlay as the area selection).
+    pub fn open_window_picker(&mut self) -> Result<CaptureRect> {
+        let bounds = self.open_area_overlay()?;
+        self.area_overlay.pick = OverlayPick::Window;
+        Ok(bounds)
+    }
+
+    /// H-023: windows the picker offers, front to back: visible on the desktop and not LiteGif.
+    fn load_picker_windows(&mut self, bounds: CaptureRect) -> Result<()> {
+        let own_title = self.catalog.t("app.title").to_owned();
+        let windows = self.recording_controller.list_windows_front_to_back()?;
+        self.area_overlay.windows = windows
+            .into_iter()
+            .filter(|w| w.title.trim() != own_title)
+            .filter(|w| litegif_platform::payloads::rect_intersection(w.rect, bounds).is_some())
+            .collect();
+        Ok(())
+    }
+
+    /// H-023: the person clicked a window in the picker: it becomes the recording target.
+    pub fn confirm_window_pick(&mut self, index: usize) -> Result<()> {
+        let Some(picked) = self.area_overlay.windows.get(index).cloned() else {
+            self.cancel_area_overlay();
+            return Err(LiteGifError::new(
+                "error.hotkey.no_window",
+                "picked window index out of range",
+            ));
+        };
+        self.selected_area = self.area_overlay.previous_area;
+        self.area_overlay.close();
+        self.refresh_windows();
+        let idx = match self.windows.iter().position(|w| w.id == picked.id) {
+            Some(idx) => idx,
+            None => {
+                self.windows.push(picked);
+                self.windows.len() - 1
+            }
+        };
+        self.selected_window_idx = Some(idx);
+        self.capture_mode = CaptureModeChoice::Window;
+        self.area_confirmations += 1;
+        self.clear_error();
+        self.update_ready_status_for_target();
+        Ok(())
+    }
+
     pub fn confirm_area_selection(&mut self, rect: CaptureRect) -> Result<CaptureRect> {
         match validate_capture_rect(rect) {
             Ok(valid) => {
@@ -858,6 +919,13 @@ impl AppState {
         };
         match self.recording_controller.capture_still(bounds) {
             Ok(image) => {
+                if self.area_overlay.pick == OverlayPick::Window {
+                    if let Err(err) = self.load_picker_windows(bounds) {
+                        self.cancel_area_overlay();
+                        self.set_domain_error(&err);
+                        return Err(err);
+                    }
+                }
                 self.area_overlay.backdrop = Some(Arc::new(image));
                 self.area_overlay.phase = OverlayPhase::Selecting;
                 Ok(())

@@ -68,8 +68,8 @@ pub fn decode_png_rgba(png_bytes: &[u8]) -> Result<(Vec<u8>, u32, u32)> {
 }
 
 /// Numero de chaves de traducao embutidas (PT-BR e EN com paridade): 101 ate a v0.3.0, +17 na
-/// H-018 (atalhos e segundo plano), +19 na H-019 (editor mais intuitivo) e +6 na H-022 (MCP).
-pub const EXPECTED_I18N_KEYS: usize = 143;
+/// H-018 (atalhos e segundo plano), +19 na H-019 (editor mais intuitivo), +6 na H-022 (MCP) e +3 na H-023 (seletor de janela).
+pub const EXPECTED_I18N_KEYS: usize = 146;
 
 /// Runs comprehensive headless self-check validating `I18nService` (`EXPECTED_I18N_KEYS` + parity),
 /// `SettingsStore` (standard + portable isolation), `QualityProfile::ALL`, `SessionManager`,

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+- The window shortcut (`Alt+Shift+2`, `⌃⇧2` on macOS) no longer guesses the window: the screen freezes, the window under the mouse lights up with its title and size, and a click picks it (`Esc` cancels). The same picker is on the capture screen as **Pick on screen** in Window mode (H-023).
+- The red "● REC" frame now also surrounds a window being recorded, not only an area (H-023).
+
 ## [0.4.2] - 2026-12-05
 
 ### Added

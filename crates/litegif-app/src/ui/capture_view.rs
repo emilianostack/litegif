@@ -212,6 +212,13 @@ fn show_area_mode_controls(ui: &mut egui::Ui, state: &mut AppState) {
 
 fn show_window_mode_controls(ui: &mut egui::Ui, state: &mut AppState) {
     ui.horizontal_wrapped(|ui| {
+        // H-023: escolher a janela clicando nela na tela (mesmo seletor do atalho).
+        if ui
+            .button(state.catalog.t("capture.window.pick_btn"))
+            .clicked()
+        {
+            let _ = state.open_window_picker();
+        }
         ui.label(state.catalog.t("capture.window.label"));
 
         if state.windows.is_empty() {

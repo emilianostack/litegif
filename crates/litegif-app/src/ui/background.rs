@@ -8,10 +8,10 @@ use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
 use litegif_core::errors::LiteGifError;
-use litegif_platform::{cursor_position, foreground_window_id};
+use litegif_platform::cursor_position;
 
 use crate::hotkeys::{
-    decide, pick_monitor, pick_window, BackgroundEvent, GlobalHotkeys, HotkeyAction, HotkeyContext,
+    decide, pick_monitor, BackgroundEvent, GlobalHotkeys, HotkeyAction, HotkeyContext,
     HotkeyDecision, HotkeyStatus,
 };
 use crate::state::{AppState, CaptureModeChoice, StatusMessage};
@@ -25,8 +25,11 @@ pub const RESTORE_SETTLE: Duration = Duration::from_millis(250);
 
 #[derive(Debug, Default)]
 pub struct HotkeyFlow {
-    /// Atalho de area em andamento: numero de selecoes confirmadas antes de abrir a selecao.
+    /// Atalho de area ou janela (H-023) em andamento: numero de selecoes confirmadas antes de
+    /// abrir o seletor.
     pub area_baseline: Option<u64>,
+    /// H-023: o seletor agendado e o de janela (senao, o de area).
+    pub overlay_picks_window: bool,
     pub open_overlay_at: Option<Instant>,
     pub pending_start: Option<Instant>,
     /// Gravacao iniciada por atalho: ao terminar, a janela volta com o editor.
@@ -149,37 +152,9 @@ impl BackgroundRuntime {
                 state.update_ready_status_for_target();
             }
             HotkeyDecision::Ignore => {}
-            HotkeyDecision::StartArea => {
-                state.prepare_hotkey_capture();
-                self.flow.area_baseline = Some(state.area_confirmations);
-                if state.window_minimized {
-                    restore(ctx);
-                    self.flow.open_overlay_at = Some(Instant::now() + RESTORE_SETTLE);
-                } else if state.open_area_overlay().is_err() {
-                    self.flow.area_baseline = None;
-                }
-            }
-            HotkeyDecision::StartWindow => {
-                // Le a janela em primeiro plano antes de qualquer mudanca de foco.
-                let foreground = foreground_window_id();
-                state.prepare_hotkey_capture();
-                state.refresh_windows();
-                let own_title = state.catalog.t("app.title").to_owned();
-                match pick_window(&state.windows, foreground, &own_title) {
-                    Some(idx) => {
-                        state.capture_mode = CaptureModeChoice::Window;
-                        state.selected_window_idx = Some(idx);
-                        self.schedule_start(ctx, state);
-                    }
-                    None => {
-                        state.set_domain_error(&LiteGifError::new(
-                            "error.hotkey.no_window",
-                            "no window available for the window shortcut",
-                        ));
-                        restore(ctx);
-                    }
-                }
-            }
+            HotkeyDecision::StartArea => self.open_picker(ctx, state, false),
+            // H-023: o atalho de janela abre o seletor na tela; a pessoa clica na janela.
+            HotkeyDecision::StartWindow => self.open_picker(ctx, state, true),
             HotkeyDecision::StartScreen => {
                 let cursor = cursor_position();
                 state.prepare_hotkey_capture();
@@ -202,6 +177,20 @@ impl BackgroundRuntime {
         }
     }
 
+    /// Abre o seletor de area ou de janela (restaurando a janela antes, se minimizada). Quando a
+    /// selecao e confirmada, `drive_timers` inicia a gravacao.
+    fn open_picker(&mut self, ctx: &egui::Context, state: &mut AppState, window: bool) {
+        state.prepare_hotkey_capture();
+        self.flow.area_baseline = Some(state.area_confirmations);
+        self.flow.overlay_picks_window = window;
+        if state.window_minimized {
+            restore(ctx);
+            self.flow.open_overlay_at = Some(Instant::now() + RESTORE_SETTLE);
+        } else if open_overlay(state, window).is_err() {
+            self.flow.area_baseline = None;
+        }
+    }
+
     /// Minimiza o LiteGif (para nao aparecer na gravacao) e agenda o inicio sem contagem.
     fn schedule_start(&mut self, ctx: &egui::Context, state: &mut AppState) {
         state.update_ready_status_for_target();
@@ -221,7 +210,7 @@ impl BackgroundRuntime {
         if let Some(at) = self.flow.open_overlay_at {
             if now >= at {
                 self.flow.open_overlay_at = None;
-                if state.open_area_overlay().is_err() {
+                if open_overlay(state, self.flow.overlay_picks_window).is_err() {
                     self.flow.area_baseline = None;
                 }
             } else {
@@ -272,6 +261,14 @@ impl BackgroundRuntime {
             minimize(ctx);
             state.status = StatusMessage::simple("background.status.hidden");
         }
+    }
+}
+
+fn open_overlay(state: &mut AppState, window: bool) -> Result<(), LiteGifError> {
+    if window {
+        state.open_window_picker().map(|_| ())
+    } else {
+        state.open_area_overlay().map(|_| ())
     }
 }
 

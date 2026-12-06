@@ -47,18 +47,24 @@ impl LiteGifApp {
         self
     }
 
-    /// H-020: mostra a moldura durante a contagem e a gravacao de uma area; esconde no resto.
+    /// H-020: mostra a moldura durante a contagem e a gravacao de uma area (e de uma janela, H-023);
+    /// esconde no resto.
     fn update_recording_frame(&mut self) {
         let Some(frame) = &mut self.recording_frame else {
             return;
         };
         let snap = self.state.recording_controller.snapshot();
-        let area = snap.target_rect.or(self.state.selected_area);
-        let label = match (self.state.capture_mode, snap.state, area) {
-            (CaptureModeChoice::Area, RecordingState::Countdown { remaining_secs }, Some(_)) => {
+        // H-023: a janela gravada tambem ganha moldura (segue o retangulo atual da janela).
+        let area = match self.state.capture_mode {
+            CaptureModeChoice::Area => snap.target_rect.or(self.state.selected_area),
+            CaptureModeChoice::Window => snap.target_rect,
+            CaptureModeChoice::Screen => None,
+        };
+        let label = match (snap.state, area) {
+            (RecordingState::Countdown { remaining_secs }, Some(_)) => {
                 Some(format!("●  {remaining_secs}…"))
             }
-            (CaptureModeChoice::Area, RecordingState::Recording { elapsed_ms, .. }, Some(_)) => {
+            (RecordingState::Recording { elapsed_ms, .. }, Some(_)) => {
                 Some(format!("●  REC  {}", format_mm_ss(elapsed_ms)))
             }
             _ => None,
