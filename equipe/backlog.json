@@ -2884,16 +2884,17 @@
     {
       "id": "H-023",
       "tipo": "historia",
-      "titulo": "Escolher a janela na tela pelo atalho e moldura na gravacao de janela",
+      "titulo": "Escolher a janela na tela pelo atalho, moldura na gravacao de janela e atalhos sem conflito com o Windows",
       "como": "pessoa que grava pelo atalho de janela",
       "quero": "ver as janelas e clicar na que quero gravar",
       "para": "nao gravar a janela errada por adivinhacao",
       "criterios": [
-        "Dado o LiteGif em segundo plano, quando aperto Alt+Shift+2 (Ctrl+Shift+2 no macOS), entao a tela congela e a janela sob o mouse fica destacada com titulo e tamanho",
+        "Dado o LiteGif em segundo plano, quando aperto Ctrl+Shift+F2 (Ctrl+Shift+2 no macOS), entao a tela congela e a janela sob o mouse fica destacada com titulo e tamanho",
         "Dado o seletor de janela aberto, quando clico numa janela, entao ela vira o alvo e a gravacao comeca sem contagem; clicar fora de janelas nao faz nada",
         "Dado o seletor aberto, quando aperto Esc, clique direito ou o atalho de novo, entao nada e gravado",
         "Dado o modo Janela na tela de captura, quando clico em 'Escolher na tela', entao o mesmo seletor abre",
-        "Dada uma gravacao de janela (atalho ou botao), entao a moldura vermelha REC aparece em volta da janela, fora do GIF"
+        "Dada uma gravacao de janela (atalho ou botao), entao a moldura vermelha REC aparece em volta da janela, fora do GIF",
+        "Dado o Windows com mais de um idioma de entrada, quando uso os atalhos padrao Ctrl+Shift+F1/F2/F3, entao gravam area, janela e tela sem acionar a troca de idioma (macOS continua Ctrl+Shift+1/2/3)"
       ],
       "requisitos": [
         "RF-01"
@@ -2904,7 +2905,7 @@
         "H-018",
         "H-020"
       ],
-      "status": "em_dev",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
@@ -2924,6 +2925,11 @@
         {
           "id": "T4",
           "descricao": "Testes ct_h023 (clique simulado e cancelamento), docs/atalhos.md, site, manual, CHANGELOG",
+          "feita": true
+        },
+        {
+          "id": "T5",
+          "descricao": "Atalhos padrao Ctrl+Shift+F1/F2/F3 (Windows/Linux), ADR-012 revisada, docs/site/README; corrige compilacao X11 (E0597)",
           "feita": true
         }
       ],
@@ -2947,6 +2953,27 @@
           "de": "detalhada",
           "para": "em_dev",
           "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-06 15:06",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": "CI 47682356965 verde"
+        },
+        {
+          "quando": "2026-12-06 15:06",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-06 15:11",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
           "nota": ""
         }
       ]
