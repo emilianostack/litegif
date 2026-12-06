@@ -125,7 +125,7 @@ mod imp {
 
 pub use imp::Tray;
 
-/// Texto do item de menu: "Gravar — Tela inteira (Alt+Shift+3)".
+/// Texto do item de menu: "Gravar — Tela inteira (Ctrl+Shift+F3)".
 pub fn record_text(catalog: &I18nService, action: HotkeyAction) -> String {
     let shortcut = shortcut_label(action, TargetOsKind::current());
     catalog.tf(

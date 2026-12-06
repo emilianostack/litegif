@@ -1,7 +1,7 @@
 //! H-018: atalhos globais para gravar area, janela ou tela inteira com o LiteGif em segundo plano.
 //!
-//! Teclas padrao (ADR-012): `Alt+Shift+1/2/3` no Windows e Linux (X11) e `Ctrl+Shift+1/2/3`
-//! (⌃⇧1/2/3) no macOS. Apertar uma vez inicia a gravacao; apertar de novo (qualquer um dos tres)
+//! Teclas padrao (ADR-012, revisada na H-023): `Ctrl+Shift+F1/F2/F3` no Windows e Linux (X11) e
+//! `Ctrl+Shift+1/2/3` (⌃⇧1/2/3) no macOS. Apertar uma vez inicia a gravacao; apertar de novo (qualquer um dos tres)
 //! para e abre o editor. Area e janela (H-023) abrem antes um seletor na tela.
 //!
 //! A logica de decisao e pura (testavel sem janela); o registro no sistema fica em
@@ -24,11 +24,15 @@ pub enum HotkeyAction {
 impl HotkeyAction {
     pub const ALL: [Self; 3] = [Self::Area, Self::Window, Self::Screen];
 
-    fn digit(self) -> (Code, char) {
-        match self {
-            Self::Area => (Code::Digit1, '1'),
-            Self::Window => (Code::Digit2, '2'),
-            Self::Screen => (Code::Digit3, '3'),
+    /// Tecla principal por sistema: F1/F2/F3 no Windows e Linux, 1/2/3 no macOS.
+    fn key(self, os: TargetOsKind) -> (Code, &'static str) {
+        match (os, self) {
+            (TargetOsKind::MacOs, Self::Area) => (Code::Digit1, "1"),
+            (TargetOsKind::MacOs, Self::Window) => (Code::Digit2, "2"),
+            (TargetOsKind::MacOs, Self::Screen) => (Code::Digit3, "3"),
+            (_, Self::Area) => (Code::F1, "F1"),
+            (_, Self::Window) => (Code::F2, "F2"),
+            (_, Self::Screen) => (Code::F3, "F3"),
         }
     }
 
@@ -42,26 +46,24 @@ impl HotkeyAction {
     }
 }
 
-/// Modificadores padrao por sistema. `Alt+Shift` evita `Ctrl+Alt` (AltGr no teclado ABNT2) e os
-/// atalhos de sistema com a tecla Windows; no macOS `⌘⇧3/4/5` sao capturas de tela do sistema,
-/// entao usamos `⌃⇧`.
-pub fn modifiers_for(os: TargetOsKind) -> Modifiers {
-    match os {
-        TargetOsKind::MacOs => Modifiers::CONTROL | Modifiers::SHIFT,
-        TargetOsKind::Windows | TargetOsKind::Linux => Modifiers::ALT | Modifiers::SHIFT,
-    }
+/// Modificadores padrao: `Ctrl+Shift` em todos os sistemas. No Windows/Linux a tecla e F1/F2/F3:
+/// `Alt+Shift` troca o idioma de entrada do Windows, `Ctrl+Alt` e o AltGr do ABNT2 (¹²³),
+/// `Ctrl+Shift+1..6` formata celulas no Excel e `Win+numero` abre apps da barra de tarefas. No
+/// macOS `⌘⇧3/4/5` sao capturas de tela do sistema, entao ficam `⌃⇧1/2/3`.
+pub fn modifiers_for(_os: TargetOsKind) -> Modifiers {
+    Modifiers::CONTROL | Modifiers::SHIFT
 }
 
 pub fn hotkey_for(action: HotkeyAction, os: TargetOsKind) -> HotKey {
-    HotKey::new(Some(modifiers_for(os)), action.digit().0)
+    HotKey::new(Some(modifiers_for(os)), action.key(os).0)
 }
 
-/// Texto do atalho como a pessoa o ve no teclado (`Alt+Shift+1` ou `⌃⇧1`).
+/// Texto do atalho como a pessoa o ve no teclado (`Ctrl+Shift+F1` ou `⌃⇧1`).
 pub fn shortcut_label(action: HotkeyAction, os: TargetOsKind) -> String {
-    let digit = action.digit().1;
+    let key = action.key(os).1;
     match os {
-        TargetOsKind::MacOs => format!("⌃⇧{digit}"),
-        TargetOsKind::Windows | TargetOsKind::Linux => format!("Alt+Shift+{digit}"),
+        TargetOsKind::MacOs => format!("⌃⇧{key}"),
+        TargetOsKind::Windows | TargetOsKind::Linux => format!("Ctrl+Shift+{key}"),
     }
 }
 
@@ -277,16 +279,23 @@ mod tests {
     fn default_shortcuts_avoid_os_conflicts() {
         for os in [TargetOsKind::Windows, TargetOsKind::Linux] {
             let mods = modifiers_for(os);
-            assert_eq!(mods, Modifiers::ALT | Modifiers::SHIFT);
+            assert_eq!(mods, Modifiers::CONTROL | Modifiers::SHIFT);
             assert!(
-                !mods.contains(Modifiers::CONTROL),
-                "Ctrl+Alt = AltGr (ABNT2)"
+                !mods.contains(Modifiers::ALT),
+                "Alt+Shift troca o idioma no Windows; Ctrl+Alt = AltGr (ABNT2)"
             );
+            for action in HotkeyAction::ALL {
+                let key = hotkey_for(action, os).key;
+                assert!(
+                    matches!(key, Code::F1 | Code::F2 | Code::F3),
+                    "Ctrl+Shift+numero formata celulas no Excel"
+                );
+            }
             assert!(
                 !mods.contains(Modifiers::META),
                 "Win+... reservado pelo sistema"
             );
-            assert_eq!(shortcut_label(HotkeyAction::Window, os), "Alt+Shift+2");
+            assert_eq!(shortcut_label(HotkeyAction::Window, os), "Ctrl+Shift+F2");
         }
         let mac = modifiers_for(TargetOsKind::MacOs);
         assert!(

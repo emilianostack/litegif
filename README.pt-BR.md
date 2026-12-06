@@ -17,7 +17,7 @@ Aplicativo desktop nativo em **Rust**, ultraleve, gratuito e **100% offline** pa
 - **GIFs realmente leves**: perfis **Leve**, **Equilibrado** e **Alta** com quantizacao adaptativa, deduplicacao temporal e estimativa de tamanho.
 - **Salvar e Copiar arquivo GIF**: salva em disco ou copia o arquivo `.gif` direto para a area de transferencia do sistema (`Ctrl+V` / `Cmd+V`).
 - **Bilingue em tempo real**: Portugues (Brasil) e English embutidos no binario unico.
-- **Atalhos globais e segundo plano**: `Alt+Shift+1/2/3` (macOS `⌃⇧1/2/3`) gravam area, janela ou tela inteira com o LiteGif minimizado; aperte de novo para parar e abrir o editor ([docs/atalhos.md](docs/atalhos.md)).
+- **Atalhos globais e segundo plano**: `Ctrl+Shift+F1/F2/F3` (macOS `⌃⇧1/2/3`) gravam area, janela ou tela inteira com o LiteGif minimizado; aperte de novo para parar e abrir o editor ([docs/atalhos.md](docs/atalhos.md)).
 - **Integracao com IA (MCP)**: `litegif mcp` expoe ferramentas para o Claude Desktop, Claude Code e outros clientes MCP listarem janelas, verem a tela, gravarem e exportarem GIFs ([docs/mcp.md](docs/mcp.md)).
 - **Modo instalado ou portatil**: instaladores nativos (`.exe`, `.deb`, `.rpm`, `.dmg`) e pacotes portateis (`.zip`, `.AppImage`, `.tar.gz` com `portable.marker` gravando configuracoes em `./data/config.json`).
 

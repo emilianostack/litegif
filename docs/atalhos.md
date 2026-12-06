@@ -11,9 +11,9 @@ frame.
 
 | Record | Windows / Linux (X11) | macOS |
 | --- | --- | --- |
-| Area: opens the selection and records as soon as you release the mouse | `Alt+Shift+1` | `⌃⇧1` (Control+Shift+1) |
-| Window: the screen freezes, the window under the mouse lights up and a click picks it | `Alt+Shift+2` | `⌃⇧2` |
-| Full screen (monitor under the cursor on Windows; primary monitor elsewhere) | `Alt+Shift+3` | `⌃⇧3` |
+| Area: opens the selection and records as soon as you release the mouse | `Ctrl+Shift+F1` | `⌃⇧1` (Control+Shift+1) |
+| Window: the screen freezes, the window under the mouse lights up and a click picks it | `Ctrl+Shift+F2` | `⌃⇧2` |
+| Full screen (monitor under the cursor on Windows; primary monitor elsewhere) | `Ctrl+Shift+F3` | `⌃⇧3` |
 
 - Chosen to avoid system shortcuts: `Ctrl+Alt` is AltGr on many international layouts (e.g.
   Brazilian ABNT2), the Windows key has its own shortcuts, and `⌘⇧3/4/5` are macOS screenshots.
@@ -49,9 +49,9 @@ frente antes do primeiro quadro.
 
 | Gravar | Windows / Linux (X11) | macOS |
 | --- | --- | --- |
-| Area: abre a selecao e grava assim que voce solta o mouse | `Alt+Shift+1` | `⌃⇧1` (Control+Shift+1) |
-| Janela: a tela congela, a janela sob o mouse fica destacada e um clique a escolhe | `Alt+Shift+2` | `⌃⇧2` |
-| Tela inteira (monitor do cursor no Windows; principal nos demais) | `Alt+Shift+3` | `⌃⇧3` |
+| Area: abre a selecao e grava assim que voce solta o mouse | `Ctrl+Shift+F1` | `⌃⇧1` (Control+Shift+1) |
+| Janela: a tela congela, a janela sob o mouse fica destacada e um clique a escolhe | `Ctrl+Shift+F2` | `⌃⇧2` |
+| Tela inteira (monitor do cursor no Windows; principal nos demais) | `Ctrl+Shift+F3` | `⌃⇧3` |
 
 - Escolhidas para nao conflitar com o sistema: `Ctrl+Alt` vira AltGr no teclado ABNT2, a tecla
   Windows tem atalhos proprios e `⌘⇧3/4/5` sao as capturas do macOS.

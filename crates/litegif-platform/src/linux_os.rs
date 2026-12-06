@@ -120,7 +120,8 @@ fn x11_stacking_order() -> Option<Vec<u32>> {
         .ok()?
         .reply()
         .ok()?;
-    Some(reply.value32()?.collect())
+    let order: Vec<u32> = reply.value32()?.collect();
+    Some(order)
 }
 
 impl LinuxWindowProvider {
