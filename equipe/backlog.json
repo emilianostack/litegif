@@ -2905,7 +2905,7 @@
         "H-018",
         "H-020"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -2975,6 +2975,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": ""
+        },
+        {
+          "quando": "2026-12-06 15:34",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Analista de QA",
+          "nota": "release v0.4.3"
         }
       ]
     }
