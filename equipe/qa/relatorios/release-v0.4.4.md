@@ -11,7 +11,6 @@ atalhos do macOS sem caixas vazias). Bugs criticos/altos: 0.
 | CI da branch e da tag nos 3 SOs | PASSOU | run 47961402664 (H-024) + CI 47963939847, Release 47963959174, Pages 47963939893 verdes |
 | 10 artefatos + `SHA256SUMS.txt` | PASSOU | API da release (setup.exe 4,3 MB, .deb 6,2 MB, .dmg arm64 4,2 MB) |
 
-Pendente: notas da release so tem o link automatico (navegador sem login no GitHub); colar a secao
-0.4.4 do CHANGELOG. Atalhos do macOS sem teste em Mac real.
+Notas da release = secao 0.4.4 do CHANGELOG (coladas via Chrome). Atalhos do macOS sem teste em Mac real.
 
 VEREDITO: APROVADO
