@@ -3005,7 +3005,7 @@
       "depende_de": [
         "H-023"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -3060,6 +3060,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": "equipe/qa/relatorios/H-024.md APROVADO"
+        },
+        {
+          "quando": "2026-12-07 22:43",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "v0.4.4 publicada"
         }
       ]
     }
