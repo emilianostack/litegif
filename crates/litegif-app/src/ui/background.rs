@@ -294,7 +294,7 @@ pub fn hotkey_status_text(state: &AppState) -> String {
             let os = litegif_core::settings::TargetOsKind::current();
             let list = failed
                 .iter()
-                .map(|&a| crate::hotkeys::shortcut_label(a, os))
+                .map(|&a| crate::hotkeys::shortcut_text(a, os))
                 .collect::<Vec<_>>()
                 .join(", ");
             catalog.tf("hotkeys.status.failed", &[("shortcuts", &list)])

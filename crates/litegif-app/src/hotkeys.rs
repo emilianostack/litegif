@@ -71,6 +71,17 @@ pub fn shortcut_label(action: HotkeyAction, os: TargetOsKind) -> String {
     }
 }
 
+/// Mesmo atalho por extenso (`Control+Option+1` no macOS), para telas do egui: as fontes embutidas
+/// (Ubuntu-Light, Hack, emoji) nao tem `⌃` nem `⌥` e desenhariam caixas vazias. O menu da
+/// bandeja e nativo e usa [`shortcut_label`].
+pub fn shortcut_text(action: HotkeyAction, os: TargetOsKind) -> String {
+    let key = action.key(os).1;
+    match os {
+        TargetOsKind::MacOs => format!("Control+Option+{key}"),
+        TargetOsKind::Windows | TargetOsKind::Linux => format!("Ctrl+Shift+{key}"),
+    }
+}
+
 /// Eventos vindos de fora do ciclo de desenho (atalhos globais e icone da bandeja).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BackgroundEvent {
@@ -318,6 +329,14 @@ mod tests {
         assert_eq!(
             shortcut_label(HotkeyAction::Screen, TargetOsKind::MacOs),
             "⌃⌥3"
+        );
+        assert_eq!(
+            shortcut_text(HotkeyAction::Area, TargetOsKind::MacOs),
+            "Control+Option+1"
+        );
+        assert_eq!(
+            shortcut_text(HotkeyAction::Area, TargetOsKind::Windows),
+            "Ctrl+Shift+F1"
         );
 
         let ids: Vec<u32> = HotkeyAction::ALL

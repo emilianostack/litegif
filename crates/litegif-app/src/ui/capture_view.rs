@@ -5,7 +5,7 @@ use litegif_platform::RecordingState;
 
 use litegif_core::settings::TargetOsKind;
 
-use crate::hotkeys::{shortcut_label, HotkeyAction};
+use crate::hotkeys::{shortcut_text, HotkeyAction};
 use crate::state::{format_mm_ss, AppState, CaptureModeChoice, StatusMessage};
 use crate::ui::background::hotkey_status_text;
 
@@ -137,7 +137,7 @@ fn show_hotkeys_panel(ui: &mut egui::Ui, state: &mut AppState) {
             ui.label(state.catalog.t("hotkeys.hint"));
             ui.add_space(4.0);
             for action in HotkeyAction::ALL {
-                let shortcut = shortcut_label(action, os);
+                let shortcut = shortcut_text(action, os);
                 let line = state.catalog.tf(
                     "hotkeys.item",
                     &[
