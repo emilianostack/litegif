@@ -3005,7 +3005,7 @@
       "depende_de": [
         "H-023"
       ],
-      "status": "em_dev",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
@@ -3039,6 +3039,27 @@
           "para": "em_dev",
           "agente": "Desenvolvedor",
           "nota": ""
+        },
+        {
+          "quando": "2026-12-07 22:24",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": "CI 47961402664 verde"
+        },
+        {
+          "quando": "2026-12-07 22:24",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": "equipe/revisoes/H-024.md APROVADO"
+        },
+        {
+          "quando": "2026-12-07 22:28",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "equipe/qa/relatorios/H-024.md APROVADO"
         }
       ]
     }
