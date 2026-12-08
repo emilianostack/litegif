@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- New default global shortcuts on macOS: `⌃⌥1` (area), `⌃⌥2` (window) and `⌃⌥3` (full screen). `⌃⇧1/2/3` clashed with default macOS shortcuts. Windows and Linux keep `Ctrl+Shift+F1/F2/F3` (H-024).
+
 ## [0.4.3] - 2026-12-06
 
 ### Changed

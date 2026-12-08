@@ -86,7 +86,7 @@ The architecture is a lean **Cargo workspace** split into three decoupled crates
    - `ExportService`: cache keyed by a deterministic hash of the state (`timeline + annotations + profile/overrides`), atomic writes that keep intermediate dots in the file name (`demo.v1` -> `demo.v1.gif`, ref. `B-014`), any `create_dir_all`/write failure turned into `LiteGifError("error.save.failed", ...)` (ref. `B-015`), and `<session_dir>/clipboard.gif` kept alive until the session ends.
 
 6. **Background mode, global shortcuts and MCP (`litegif-app`)**:
-   - `Ctrl+Shift+F1/F2/F3` (macOS `⌃⇧1/2/3`) start/stop area, window and full-screen recordings; "background" means a minimized window, because eframe stops calling `update()` while the window is hidden (ADR-012).
+   - `Ctrl+Shift+F1/F2/F3` (macOS `⌃⌥1/2/3`) start/stop area, window and full-screen recordings; "background" means a minimized window, because eframe stops calling `update()` while the window is hidden (ADR-012).
    - `litegif mcp`: JSON-RPC 2.0 server over stdio with 7 tools reusing the GUI services (ADR-011).
 
 ## Folder structure
