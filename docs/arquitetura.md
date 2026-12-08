@@ -1,4 +1,4 @@
-# Architecture: LiteGif (Rust cross-platform edition — v0.4.3)
+# Architecture: LiteGif (Rust cross-platform edition — v0.4.4)
 
 ## Overview
 
