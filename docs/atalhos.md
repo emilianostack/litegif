@@ -11,12 +11,13 @@ frame.
 
 | Record | Windows / Linux (X11) | macOS |
 | --- | --- | --- |
-| Area: opens the selection and records as soon as you release the mouse | `Ctrl+Shift+F1` | `⌃⇧1` (Control+Shift+1) |
-| Window: the screen freezes, the window under the mouse lights up and a click picks it | `Ctrl+Shift+F2` | `⌃⇧2` |
-| Full screen (monitor under the cursor on Windows; primary monitor elsewhere) | `Ctrl+Shift+F3` | `⌃⇧3` |
+| Area: opens the selection and records as soon as you release the mouse | `Ctrl+Shift+F1` | `⌃⌥1` (Control+Option+1) |
+| Window: the screen freezes, the window under the mouse lights up and a click picks it | `Ctrl+Shift+F2` | `⌃⌥2` |
+| Full screen (monitor under the cursor on Windows; primary monitor elsewhere) | `Ctrl+Shift+F3` | `⌃⌥3` |
 
 - Chosen to avoid system shortcuts: `Ctrl+Alt` is AltGr on many international layouts (e.g.
-  Brazilian ABNT2), the Windows key has its own shortcuts, and `⌘⇧3/4/5` are macOS screenshots.
+  Brazilian ABNT2), the Windows key has its own shortcuts, `⌘⇧3/4/5` are macOS screenshots and `⌃⇧1/2/3` clashed with
+  macOS's own shortcuts.
 - While picking an area or a window, pressing the shortcut again (or `Esc`) cancels without
   recording.
 - If you are in the editor, a new shortcut discards the open recording and starts another.
@@ -49,12 +50,13 @@ frente antes do primeiro quadro.
 
 | Gravar | Windows / Linux (X11) | macOS |
 | --- | --- | --- |
-| Area: abre a selecao e grava assim que voce solta o mouse | `Ctrl+Shift+F1` | `⌃⇧1` (Control+Shift+1) |
-| Janela: a tela congela, a janela sob o mouse fica destacada e um clique a escolhe | `Ctrl+Shift+F2` | `⌃⇧2` |
-| Tela inteira (monitor do cursor no Windows; principal nos demais) | `Ctrl+Shift+F3` | `⌃⇧3` |
+| Area: abre a selecao e grava assim que voce solta o mouse | `Ctrl+Shift+F1` | `⌃⌥1` (Control+Option+1) |
+| Janela: a tela congela, a janela sob o mouse fica destacada e um clique a escolhe | `Ctrl+Shift+F2` | `⌃⌥2` |
+| Tela inteira (monitor do cursor no Windows; principal nos demais) | `Ctrl+Shift+F3` | `⌃⌥3` |
 
 - Escolhidas para nao conflitar com o sistema: `Ctrl+Alt` vira AltGr no teclado ABNT2, a tecla
-  Windows tem atalhos proprios e `⌘⇧3/4/5` sao as capturas do macOS.
+  Windows tem atalhos proprios, `⌘⇧3/4/5` sao as capturas do macOS e `⌃⇧1/2/3`
+  conflitava com atalhos do proprio macOS.
 - Escolhendo a area ou a janela, apertar o atalho de novo (ou `Esc`) cancela sem gravar.
 - Se voce estiver no editor, um novo atalho descarta a gravacao aberta e comeca outra.
 - Se outro programa ja usa uma das combinacoes, as demais continuam ativas e a tela de captura

@@ -2984,6 +2984,84 @@
           "nota": "release v0.4.3"
         }
       ]
+    },
+    {
+      "id": "H-024",
+      "tipo": "historia",
+      "titulo": "Atalhos globais do macOS sem conflito com os atalhos do sistema",
+      "como": "pessoa que usa o LiteGif no macOS",
+      "quero": "atalhos de gravacao que nao disparem atalhos do macOS",
+      "para": "gravar pelo atalho sem efeitos colaterais",
+      "criterios": [
+        "Dado o macOS, os atalhos padrao sao Control+Option+1/2/3 (⌃⌥1/2/3) para area, janela e tela inteira, sem Command (⌘⇧3/4/5 sao capturas do sistema) e sem Shift",
+        "Dado o Windows ou Linux, os atalhos continuam Ctrl+Shift+F1/F2/F3",
+        "Dados app, README, docs, ADR-012, site e manual, entao todos mostram ⌃⌥1/2/3 para macOS"
+      ],
+      "requisitos": [
+        "RF-01"
+      ],
+      "prioridade": "alta",
+      "estimativa": "P",
+      "depende_de": [
+        "H-023"
+      ],
+      "status": "pronta",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "hotkeys.rs: modificadores por sistema (macOS CONTROL|ALT), rotulo ⌃⌥, testes",
+          "feita": true
+        },
+        {
+          "id": "T2",
+          "descricao": "README(s), docs/atalhos.md, arquitetura, ADR-012, site, manual, CHANGELOG",
+          "feita": true
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-07 10:00",
+          "de": "",
+          "para": "definida",
+          "agente": "Analista de Produto",
+          "nota": "Pedido da pessoa: atalhos ⌃⇧1/2/3 conflitam com atalhos padrao do macOS; escolheu ⌃⌥1/2/3"
+        },
+        {
+          "quando": "2026-12-07 22:10",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-07 22:10",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-07 22:24",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": "CI 47961402664 verde"
+        },
+        {
+          "quando": "2026-12-07 22:24",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": "equipe/revisoes/H-024.md APROVADO"
+        },
+        {
+          "quando": "2026-12-07 22:28",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "equipe/qa/relatorios/H-024.md APROVADO"
+        }
+      ]
     }
   ]
 }

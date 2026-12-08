@@ -1,6 +1,6 @@
 # ADR-012: Background mode and global shortcuts (`Ctrl+Shift+F1/F2/F3`)
 
-Date: 2026-12-05 · Status: accepted · Story: H-018 · Revised 2026-12-06 (H-023): keys and window target
+Date: 2026-12-05 · Status: accepted · Story: H-018 · Revised 2026-12-06 (H-023): keys and window target · Revised 2026-12-07 (H-024): macOS keys
 
 ## Context
 The user wants to keep LiteGif running in the background and record with global key
@@ -9,20 +9,23 @@ the full screen; pressing once starts and pressing again stops. The keys must ex
 systems, must not clash with operating-system shortcuts and must be easy to use.
 
 ## Decision
-1. **Default keys** (revised in H-023; H-018 used `Alt+Shift+1/2/3`)
+1. **Default keys** (revised in H-023 and H-024; H-018 used `Alt+Shift+1/2/3`)
 
    | Action | Windows / Linux (X11) | macOS |
    | --- | --- | --- |
-   | Area (select, then it records) | `Ctrl+Shift+F1` | `⌃⇧1` (Ctrl+Shift+1) |
-   | Window (picked on screen) | `Ctrl+Shift+F2` | `⌃⇧2` |
-   | Full screen | `Ctrl+Shift+F3` | `⌃⇧3` |
+   | Area (select, then it records) | `Ctrl+Shift+F1` | `⌃⌥1` (Control+Option+1) |
+   | Window (picked on screen) | `Ctrl+Shift+F2` | `⌃⌥2` |
+   | Full screen | `Ctrl+Shift+F3` | `⌃⌥3` |
 
    Avoided: `Ctrl+Alt+…` (it is AltGr on the Brazilian ABNT2 layout and types ¹²³), `Win+Shift+S`,
    `Win+Alt+R`, `Alt+PrtScn`, `Win+Shift+number` (taskbar), `Ctrl+Shift+7/8` (lists in Gmail/Docs),
    `Ctrl+Shift+1..6` (number formats in Excel) and `⌘⇧3/4/5/6` (macOS screenshots).
    H-023 dropped `Alt+Shift+digit`: in real use on Windows, pressing it showed the
    input-language switch notification (`Alt+Shift` is the default layout-switch hotkey), so
-   Windows/Linux moved to `Ctrl+Shift+F1/F2/F3`. macOS keeps `⌃⇧1/2/3`.
+   Windows/Linux moved to `Ctrl+Shift+F1/F2/F3`.
+   H-024 moved macOS from `⌃⇧1/2/3` to `⌃⌥1/2/3`: the user reported that `⌃⇧1/2/3` clashed with
+   default macOS shortcuts. `⌃⌥digit` has no default macOS binding and, unlike `⌥⇧digit`, does not
+   type a special character.
 2. **Crates**: `global-hotkey 0.9.0` (Windows `RegisterHotKey`, macOS Carbon, Linux X11 via
    `x11rb`, no GTK) and `tray-icon 0.26.1` on Windows/macOS only, without default features. On
    Linux the tray would require GTK/libappindicator, so there is no icon.

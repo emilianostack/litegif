@@ -9,7 +9,7 @@ One file per decision: `NNN-title.md` with Context, Decision, Alternatives and C
 - [ADR-009: Native screen capture, window, permission and file-clipboard adapters (Windows, Linux and macOS)](009-captura-e-clipboard-nativos-windows-linux-macos.md)
 - [ADR-010: Native installers, portable builds and CI/CD on the four platforms](010-instaladores-e-portables-quatro-plataformas.md)
 - [ADR-011: Built-in MCP server (`litegif mcp`) for AI assistants](011-servidor-mcp.md)
-- [ADR-012: Background mode and global shortcuts (`Ctrl+Shift+F1/F2/F3`, macOS `⌃⇧1/2/3`; revised in H-023)](012-segundo-plano-e-atalhos-globais.md)
+- [ADR-012: Background mode and global shortcuts (`Ctrl+Shift+F1/F2/F3`, macOS `⌃⌥1/2/3`; revised in H-023 and H-024)](012-segundo-plano-e-atalhos-globais.md)
 
 ## Python cycle history (`v0.1.0`..`v0.2.0` — preserved on `legacy/python-v0.2`)
 
