@@ -3091,7 +3091,7 @@
       "depende_de": [
         "H-015"
       ],
-      "status": "em_dev",
+      "status": "pronta",
       "tarefas": [
         {
           "id": "T1",
@@ -3130,6 +3130,27 @@
           "para": "em_dev",
           "agente": "Desenvolvedor",
           "nota": ""
+        },
+        {
+          "quando": "2026-12-11 13:38",
+          "de": "em_dev",
+          "para": "em_revisao",
+          "agente": "Desenvolvedor",
+          "nota": "portao dev OK"
+        },
+        {
+          "quando": "2026-12-11 13:39",
+          "de": "em_revisao",
+          "para": "em_qa",
+          "agente": "Revisor de Codigo",
+          "nota": "equipe/revisoes/H-025.md APROVADO"
+        },
+        {
+          "quando": "2026-12-11 13:52",
+          "de": "em_qa",
+          "para": "pronta",
+          "agente": "Analista de QA",
+          "nota": "equipe/qa/relatorios/H-025.md APROVADO"
         }
       ]
     }
