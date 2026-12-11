@@ -67,3 +67,27 @@ jobs:
       - name: Estrutura do LiteGif.app (bundle-only)
         shell: bash
         run: python3 scripts/ci_run.py -- python3 scripts/package_macos.py --arch arm64 --skip-build --binary target/debug/litegif${{ runner.os == 'Windows' && '.exe' || '' }} --bundle-only
+
+  macos-installer:
+    # H-025: site/install.sh (curl | bash) instala a ultima release publicada sem quarentena.
+    name: install.sh (macOS)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instala a ultima release como um usuario faria (script vindo do stdin)
+        env:
+          LITEGIF_DIR: ${{ runner.temp }}/Apps
+          LITEGIF_NO_OPEN: "1"
+        run: cat site/install.sh | bash
+      - name: App instalado, sem quarentena e com assinatura valida
+        run: |
+          app="$RUNNER_TEMP/Apps/LiteGif.app"
+          "$app/Contents/MacOS/litegif" --check
+          if xattr -r "$app" | grep -q com.apple.quarantine; then echo "quarentena presente"; exit 1; fi
+          codesign --verify --deep --strict "$app"
+      - name: Reinstala por cima, com versao fixa
+        env:
+          LITEGIF_DIR: ${{ runner.temp }}/Apps
+          LITEGIF_NO_OPEN: "1"
+          LITEGIF_VERSION: v0.4.4
+        run: bash site/install.sh && "$RUNNER_TEMP/Apps/LiteGif.app/Contents/MacOS/litegif" --check

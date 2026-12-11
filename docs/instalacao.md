@@ -54,11 +54,21 @@ package) on Wayland or `xclip`/`xsel` on X11 — install one if *Copy GIF* says 
 
 ### macOS
 
-1. Open the `.dmg` and drag **LiteGif** to **Applications**. Pick `arm64` for Apple-chip Macs (M1
-   or newer) and `x64` for Intel Macs.
-2. **Gatekeeper warning** ("cannot be opened because Apple cannot check it"): the app has no paid
-   Apple Developer certificate. Right-click LiteGif > **Open** > **Open**. On macOS 15+, if that
-   option is missing, go to *System Settings > Privacy & Security* and click **Open Anyway**.
+1. **Recommended — install from Terminal.** LiteGif has no paid Apple Developer ID, so macOS
+   Gatekeeper blocks the app when it is downloaded with a browser. Paste this into the Terminal app:
+
+   ```sh
+   curl -fsSL https://emilianostack.github.io/litegif/install.sh | bash
+   ```
+
+   It picks Apple Silicon or Intel, downloads the latest release from GitHub, checks it against
+   `SHA256SUMS.txt`, installs `LiteGif.app` into `/Applications` and opens it. Run it again to
+   update. Options: `LITEGIF_VERSION=0.4.4`, `LITEGIF_DIR=~/Applications`, `LITEGIF_NO_OPEN=1`.
+2. **Or with the `.dmg`**: open it and drag **LiteGif** to **Applications** (`arm64` for M1 or
+   newer, `x64` for Intel). macOS then says it cannot verify LiteGif (or that it "is damaged").
+   Unblock it in Terminal with `xattr -dr com.apple.quarantine /Applications/LiteGif.app`, or try
+   to open it once, click **Done**, then *System Settings > Privacy & Security* > **Open Anyway**.
+   On macOS 15+ the old "right-click > Open" trick no longer works.
 3. **Screen Recording permission**: on the first recording, allow it in *System Settings > Privacy
    & Security > Screen Recording* and reopen LiteGif.
 4. Portable: extract the `.zip`; keep `portable.marker` in the same folder as `LiteGif.app`.
@@ -117,12 +127,22 @@ ou `xclip`/`xsel` no X11 — instale um deles se o botao *Copiar GIF* avisar que
 
 ### macOS
 
-1. Abra o `.dmg` e arraste **LiteGif** para **Aplicativos**. Escolha `arm64` para Mac com chip
-   Apple (M1 ou mais novo) e `x64` para Mac com processador Intel.
-2. **Aviso do Gatekeeper** ("nao pode ser aberto porque a Apple nao pode verificar"): o app nao
-   tem certificado Apple Developer pago. Clique com o botao direito em LiteGif > **Abrir** >
-   **Abrir**. No macOS 15+, se nao aparecer a opcao, va em *Ajustes do Sistema > Privacidade e
-   Seguranca* e clique em **Abrir Mesmo Assim**.
+1. **Recomendado — instalar pelo Terminal.** O LiteGif nao tem Apple Developer ID pago, entao o
+   Gatekeeper do macOS bloqueia o app baixado pelo navegador. Cole no app Terminal:
+
+   ```sh
+   curl -fsSL https://emilianostack.github.io/litegif/install.sh | bash
+   ```
+
+   Ele escolhe Apple Silicon ou Intel, baixa a ultima release do GitHub, confere com o
+   `SHA256SUMS.txt`, instala o `LiteGif.app` em `/Applications` e abre o app. Rode de novo para
+   atualizar. Opcoes: `LITEGIF_VERSION=0.4.4`, `LITEGIF_DIR=~/Applications`, `LITEGIF_NO_OPEN=1`.
+2. **Ou pelo `.dmg`**: abra e arraste **LiteGif** para **Aplicativos** (`arm64` para M1 ou mais
+   novo, `x64` para Intel). O macOS vai dizer que nao pode verificar o LiteGif (ou que ele "esta
+   danificado"). Libere no Terminal com `xattr -dr com.apple.quarantine /Applications/LiteGif.app`,
+   ou tente abrir uma vez, clique em **OK** e va em *Ajustes do Sistema > Privacidade e
+   Seguranca* > **Abrir Mesmo Assim**. No macOS 15+ o truque "botao direito > Abrir" nao funciona
+   mais.
 3. **Permissao de Gravacao de Tela**: na primeira gravacao, autorize em *Ajustes do Sistema >
    Privacidade e Seguranca > Gravacao de Tela* e reabra o LiteGif.
 4. Portatil: descompacte o `.zip`; mantenha `portable.marker` na mesma pasta do `LiteGif.app`.

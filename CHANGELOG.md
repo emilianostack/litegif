@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+- macOS: Terminal installer `curl -fsSL https://emilianostack.github.io/litegif/install.sh | bash`. It downloads the latest release for Apple Silicon or Intel, checks its SHA-256, installs `LiteGif.app` into `/Applications` and opens it without the Gatekeeper block that hits apps without a paid Apple certificate when they are downloaded with a browser (H-025).
+
+### Fixed
+- Install docs, manual and website: the macOS steps no longer rely on "right-click > Open", which macOS 15 removed; they explain the Terminal installer, `xattr` and **Open Anyway** (H-025).
+
 ## [0.4.4] - 2026-12-07
 
 ### Changed

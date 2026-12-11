@@ -25,6 +25,12 @@ Aplicativo desktop nativo em **Rust**, ultraleve, gratuito e **100% offline** pa
 
 Baixe pelo [site do LiteGif](https://emilianostack.github.io/litegif/) ou na pagina de [Releases](https://github.com/emilianostack/litegif/releases) o instalador ou a versao portatil da sua plataforma (Windows x64, Linux x64, macOS Apple Silicon ou Intel) e confira o `SHA256SUMS.txt`. O passo a passo em PT-BR e EN, incluindo os avisos do SmartScreen/Gatekeeper e a permissao de Gravacao de Tela do macOS, esta em [docs/instalacao.md](docs/instalacao.md).
 
+No macOS, o jeito mais facil e o instalador pelo Terminal (evita o bloqueio do Gatekeeper em apps sem certificado pago da Apple):
+
+```sh
+curl -fsSL https://emilianostack.github.io/litegif/install.sh | bash
+```
+
 ## Estrutura do Workspace Rust
 
 - `crates/litegif-core`: nucleo de dominio puro (configuracoes, modo portatil, i18n PT-BR/EN, sessoes em disco, timeline, anotacoes, renderizador e codificador GIF89a).

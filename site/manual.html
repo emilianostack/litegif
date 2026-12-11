@@ -73,9 +73,11 @@
         </div>
         <div data-only="macos">
           <ol class="steps">
-            <li>Abra o <code>.dmg</code> da sua arquitetura (<strong>arm64</strong> para Apple Silicon M1–M4, <strong>x64</strong> para Intel) e arraste o LiteGif para <strong>Aplicativos</strong>.</li>
-            <li>Na primeira vez, clique com o botão direito no app › <strong>Abrir</strong> › <strong>Abrir</strong> (Gatekeeper). Se preferir o terminal:
-              <div class="copyable"><pre><code>xattr -dr com.apple.quarantine /Applications/LiteGif.app</code></pre></div></li>
+            <li><strong>Jeito mais fácil:</strong> abra o app Terminal e cole o comando abaixo. Ele baixa a última versão oficial do GitHub (Apple Silicon ou Intel, detectado sozinho), confere o SHA-256, instala em <strong>Aplicativos</strong> e abre o LiteGif sem o bloqueio do Gatekeeper:
+              <div class="copyable"><pre><code>curl -fsSL https://emilianostack.github.io/litegif/install.sh | bash</code></pre></div></li>
+            <li>Ou pelo <code>.dmg</code>: abra o da sua arquitetura (<strong>arm64</strong> para Apple Silicon M1–M4, <strong>x64</strong> para Intel) e arraste o LiteGif para <strong>Aplicativos</strong>. Como o app não tem certificado pago da Apple, o macOS diz que “não pode verificar” o LiteGif (ou que ele “está danificado”). Para liberar, rode no Terminal:
+              <div class="copyable"><pre><code>xattr -dr com.apple.quarantine /Applications/LiteGif.app</code></pre></div>
+              Sem Terminal: tente abrir uma vez, clique em <strong>OK</strong>, vá em Ajustes do Sistema › Privacidade e Segurança, desça até o aviso do LiteGif e clique em <strong>Abrir Mesmo Assim</strong> (no macOS 15 ou mais novo o atalho “botão direito › Abrir” não funciona mais).</li>
             <li>Ao gravar pela primeira vez, permita <strong>Gravação de Tela</strong> em Ajustes do Sistema › Privacidade e Segurança e reabra o app.</li>
           </ol>
         </div>
@@ -106,9 +108,11 @@
         </div>
         <div data-only="macos">
           <ol class="steps">
-            <li>Open the <code>.dmg</code> for your Mac (<strong>arm64</strong> for Apple Silicon M1–M4, <strong>x64</strong> for Intel) and drag LiteGif to <strong>Applications</strong>.</li>
-            <li>The first time, right-click the app › <strong>Open</strong> › <strong>Open</strong> (Gatekeeper). Or in Terminal:
-              <div class="copyable"><pre><code>xattr -dr com.apple.quarantine /Applications/LiteGif.app</code></pre></div></li>
+            <li><strong>Easiest way:</strong> open the Terminal app and paste the command below. It downloads the latest official release from GitHub (Apple Silicon or Intel, detected automatically), checks its SHA-256, installs it into <strong>Applications</strong> and opens LiteGif without the Gatekeeper block:
+              <div class="copyable"><pre><code>curl -fsSL https://emilianostack.github.io/litegif/install.sh | bash</code></pre></div></li>
+            <li>Or with the <code>.dmg</code>: open the one for your Mac (<strong>arm64</strong> for Apple Silicon M1–M4, <strong>x64</strong> for Intel) and drag LiteGif to <strong>Applications</strong>. Because the app has no paid Apple certificate, macOS says it “cannot verify” LiteGif (or that it “is damaged”). To allow it, run in Terminal:
+              <div class="copyable"><pre><code>xattr -dr com.apple.quarantine /Applications/LiteGif.app</code></pre></div>
+              Without Terminal: try to open it once, click <strong>Done</strong>, go to System Settings › Privacy &amp; Security, scroll to the LiteGif message and click <strong>Open Anyway</strong> (on macOS 15 and later, “right-click › Open” no longer works).</li>
             <li>When you first record, allow <strong>Screen Recording</strong> in System Settings › Privacy &amp; Security and reopen the app.</li>
           </ol>
         </div>
