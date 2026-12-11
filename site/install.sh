@@ -68,7 +68,7 @@ main() {
   app="$dest/LiteGif.app"
 
   say "installing LiteGif $version ($arch) into $dest"
-  tmp="$(mktemp -d -t litegif-install)"
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/litegif-install.XXXXXX")"
   trap 'rm -rf "$tmp"' EXIT
 
   say "downloading $asset"
