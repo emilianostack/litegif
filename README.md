@@ -25,6 +25,12 @@ A native, ultra-light, free and **100% offline** desktop app written in **Rust**
 
 Get the installer or the portable build for your platform (Windows x64, Linux x64, macOS Apple Silicon or Intel) from the [website](https://emilianostack.github.io/litegif/) or the [Releases](https://github.com/emilianostack/litegif/releases) page, and check it against `SHA256SUMS.txt`. Step-by-step instructions in English and Portuguese — including the SmartScreen/Gatekeeper warnings and the macOS Screen Recording permission — are in [docs/instalacao.md](docs/instalacao.md) and in the [user manual](https://emilianostack.github.io/litegif/manual.html).
 
+On macOS, the easiest way is the Terminal installer (it avoids the Gatekeeper block on apps without a paid Apple certificate):
+
+```sh
+curl -fsSL https://emilianostack.github.io/litegif/install.sh | bash
+```
+
 ## Command line
 
 | Command | What it does |

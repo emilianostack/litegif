@@ -3069,6 +3069,69 @@
           "nota": "v0.4.4 publicada"
         }
       ]
+    },
+    {
+      "id": "H-025",
+      "tipo": "historia",
+      "titulo": "Instalar e abrir o LiteGif no macOS sem bloqueio do Gatekeeper",
+      "como": "pessoa que usa macOS",
+      "quero": "instalar e abrir o LiteGif sem o macOS bloquear o app",
+      "para": "usar o LiteGif sem certificado pago da Apple",
+      "criterios": [
+        "Dado um Mac (Apple Silicon ou Intel), quando roda `curl -fsSL https://emilianostack.github.io/litegif/install.sh | bash`, entao a ultima release e baixada, o SHA-256 conferido com SHA256SUMS.txt, LiteGif.app instalado em /Applications sem atributo de quarentena e aberto",
+        "Dado SHA-256 diferente ou release inexistente, quando o script roda, entao ele para com erro e nao instala nada",
+        "Dado que a pessoa le docs/instalacao.md, o manual, o site ou os READMEs, quando procura como instalar no macOS, entao encontra o instalador pelo Terminal recomendado e as alternativas xattr e Abrir Mesmo Assim, sem depender de botao direito > Abrir (removido no macOS 15)",
+        "Dado o CI em macos-15, quando o job macos-installer roda o script, entao a release publicada fica instalada com --check OK, sem quarentena e com codesign valido"
+      ],
+      "requisitos": [
+        "RNF-instalacao"
+      ],
+      "prioridade": "alta",
+      "estimativa": "P",
+      "depende_de": [
+        "H-015"
+      ],
+      "status": "em_dev",
+      "tarefas": [
+        {
+          "id": "T1",
+          "descricao": "site/install.sh (arch, versao, SHA-256, ditto, xattr, --check, open)",
+          "feita": true
+        },
+        {
+          "id": "T2",
+          "descricao": "Job macos-installer no ci.yml",
+          "feita": true
+        },
+        {
+          "id": "T3",
+          "descricao": "docs/instalacao.md, manual, site, READMEs, CHANGELOG",
+          "feita": true
+        }
+      ],
+      "historico": [
+        {
+          "quando": "2026-12-11 10:00",
+          "de": "",
+          "para": "definida",
+          "agente": "Analista de Produto",
+          "nota": "Pedido da pessoa: nao e possivel instalar ou executar o LiteGif no macOS, bloqueado pelo sistema"
+        },
+        {
+          "quando": "2026-12-11 13:37",
+          "de": "definida",
+          "para": "detalhada",
+          "agente": "Arquiteto",
+          "nota": ""
+        },
+        {
+          "quando": "2026-12-11 13:37",
+          "de": "detalhada",
+          "para": "em_dev",
+          "agente": "Desenvolvedor",
+          "nota": ""
+        }
+      ]
     }
   ]
 }
