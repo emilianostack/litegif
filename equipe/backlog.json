@@ -3091,7 +3091,7 @@
       "depende_de": [
         "H-015"
       ],
-      "status": "pronta",
+      "status": "entregue",
       "tarefas": [
         {
           "id": "T1",
@@ -3151,6 +3151,13 @@
           "para": "pronta",
           "agente": "Analista de QA",
           "nota": "equipe/qa/relatorios/H-025.md APROVADO"
+        },
+        {
+          "quando": "2026-12-11 13:52",
+          "de": "pronta",
+          "para": "entregue",
+          "agente": "Engenheiro de Release",
+          "nota": "merge na main; site com install.sh publicado pelo Pages"
         }
       ]
     }
